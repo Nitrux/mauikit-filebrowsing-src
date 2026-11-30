@@ -1226,18 +1226,18 @@ void FileOperation::clearOperation(int id)
 
 void FileOperation::cancelAll()
 {
-    const auto snapshot = m_operations;
-    for (auto *operation : snapshot)
+    QList<int> activeOperationIds;
+    for (const auto *operation : std::as_const(m_operations))
     {
-        if (!operation->active)
-            removeOperation(operation);
+        if (operation->active)
+            activeOperationIds.append(operation->id);
     }
-    notifyOperationsChanged();
 
-    for (auto *operation : snapshot)
+    for (const int id : std::as_const(activeOperationIds))
     {
-        if (m_operations.contains(operation) && operation->active)
-            cancelOperation(operation->id);
+        const Operation *operation = findOperation(id);
+        if (operation && operation->active)
+            cancelOperation(id);
     }
 }
 

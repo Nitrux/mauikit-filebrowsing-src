@@ -25,9 +25,10 @@ ToolButton
 
     Maui.Controls.badgeText: transferCount > 1 ? String(transferCount) : ""
 
-    onPressed:
+    onDownChanged:
     {
-        transferCenterWasOpenOnPress = transferCenter ? transferCenter.opened : false
+        if (down)
+            transferCenterWasOpenOnPress = transferCenter ? transferCenter.opened : false
     }
 
     onClicked:

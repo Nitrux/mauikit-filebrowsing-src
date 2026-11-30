@@ -527,6 +527,23 @@ Maui.Page
 
         Maui.InfoDialog
         {
+            id: _quitSearchDialog
+            padding: 0
+            spacing: Maui.Style.space.small
+            width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+            height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+            Binding
+            {
+                target: _quitSearchDialog.contentItem
+                property: "rightPadding"
+                value: Maui.Style.contentMargins + _quitSearchDialog.contentItem.effectiveScrollBarWidth
+            }
+            Binding
+            {
+                target: _quitSearchDialog.footer
+                property: "padding"
+                value: Maui.Style.contentMargins
+            }
             onClosed:
             {
                 control.restoreBrowserFocus()
@@ -634,6 +651,29 @@ Maui.Page
         Maui.InputDialog
         {
             id: _newDialog
+            Binding
+            {
+                target: _newDialog.textEntry.Maui.Controls
+                property: "title"
+                value: i18nd("mauikitfilebrowsing", "Name")
+            }
+            Component.onCompleted: standardButton(Dialog.Ok).text = i18nd("mauikitfilebrowsing", "Create")
+            padding: 0
+            spacing: Maui.Style.space.small
+            width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+            height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+            Binding
+            {
+                target: _newDialog.contentItem
+                property: "rightPadding"
+                value: Maui.Style.contentMargins + _newDialog.contentItem.effectiveScrollBarWidth
+            }
+            Binding
+            {
+                target: _newDialog.footer
+                property: "padding"
+                value: Maui.Style.contentMargins
+            }
             property bool selectionMade: false
             property bool createFile: false
 
@@ -663,12 +703,10 @@ Maui.Page
 
             textEntry.placeholderText: i18nd("mauikitfilebrowsing", "Name")
 
-            Maui.ToolActions
+            ActionGroup
             {
                 id: _newActions
-                expanded: true
-                autoExclusive: true
-                display: ToolButton.TextBesideIcon
+                exclusive: true
 
                 Action
                 {
@@ -694,6 +732,27 @@ Maui.Page
                         _newDialog.selectionMade = true
                         _newDialog.createFile = true
                     }
+                }
+            }
+
+            Maui.SectionItem
+            {
+                Layout.fillWidth: true
+                flat: true
+                leftPadding: 0
+                rightPadding: 0
+                label1.text: i18nd("mauikitfilebrowsing", "Item type")
+                label2.text: i18nd("mauikitfilebrowsing", "Choose whether to create a folder or a file.")
+                label2.wrapMode: Text.Wrap
+
+                RadioButton
+                {
+                    action: _newDirOp
+                }
+
+                RadioButton
+                {
+                    action: _newFileOp
                 }
             }
         }

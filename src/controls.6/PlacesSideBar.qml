@@ -441,6 +441,22 @@ Loader
         Maui.InfoDialog
         {
             id: unmountDialog
+            padding: 0
+            spacing: Maui.Style.space.small
+            width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+            height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+            Binding
+            {
+                target: unmountDialog.contentItem
+                property: "rightPadding"
+                value: Maui.Style.contentMargins + unmountDialog.contentItem.effectiveScrollBarWidth
+            }
+            Binding
+            {
+                target: unmountDialog.footer
+                property: "padding"
+                value: Maui.Style.contentMargins
+            }
             property int deviceIndex: -1
             property string deviceLabel: ""
 

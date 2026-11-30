@@ -241,6 +241,22 @@ Maui.PopupPage
     Maui.InfoDialog
     {
         id: _confirmationDialog
+        padding: 0
+        spacing: Maui.Style.space.small
+        width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+        height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+        Binding
+        {
+            target: _confirmationDialog.contentItem
+            property: "rightPadding"
+            value: Maui.Style.contentMargins + _confirmationDialog.contentItem.effectiveScrollBarWidth
+        }
+        Binding
+        {
+            target: _confirmationDialog.footer
+            property: "padding"
+            value: Maui.Style.contentMargins
+        }
         
         title: i18nd("mauikitfilebrowsing", "Error")
         message: i18nd("mauikitfilebrowsing", "A file named '%1' already exists!\n This action will overwrite '%1'. Are you sure you want to do this?", control.textField.text)

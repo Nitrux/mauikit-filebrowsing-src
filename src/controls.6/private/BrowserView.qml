@@ -348,6 +348,29 @@ Maui.AltBrowser
                 Maui.InputDialog
                 {
                     id: _mergeDialog
+                    Binding
+                    {
+                        target: _mergeDialog.textEntry.Maui.Controls
+                        property: "title"
+                        value: i18nd("mauikitfilebrowsing", "Directory name")
+                    }
+                    Component.onCompleted: standardButton(Dialog.Ok).text = i18nd("mauikitfilebrowsing", "Merge")
+                    padding: 0
+                    spacing: Maui.Style.space.small
+                    width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+                    height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+                    Binding
+                    {
+                        target: _mergeDialog.contentItem
+                        property: "rightPadding"
+                        value: Maui.Style.contentMargins + _mergeDialog.contentItem.effectiveScrollBarWidth
+                    }
+                    Binding
+                    {
+                        target: _mergeDialog.footer
+                        property: "padding"
+                        value: Maui.Style.contentMargins
+                    }
                     property var urls
 
                     readonly property string directoryName: textEntry.text.trim()

@@ -40,6 +40,29 @@ import org.mauikit.filebrowsing as FB
 Maui.InputDialog
 {
     id: control
+    Binding
+    {
+        target: control.textEntry.Maui.Controls
+        property: "title"
+        value: i18nd("mauikitfilebrowsing", "Tags")
+    }
+    Component.onCompleted: standardButton(Dialog.Ok).text = i18nd("mauikitfilebrowsing", "Create")
+    padding: 0
+    spacing: Maui.Style.space.small
+    width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
+    height: parent ? Math.min(implicitHeight, parent.height - topMargin - bottomMargin) : implicitHeight
+    Binding
+    {
+        target: control.contentItem
+        property: "rightPadding"
+        value: Maui.Style.contentMargins + control.contentItem.effectiveScrollBarWidth
+    }
+    Binding
+    {
+        target: control.footer
+        property: "padding"
+        value: Maui.Style.contentMargins
+    }
     
     /**
      * @brief The current colors picked for the new tags.
@@ -58,15 +81,26 @@ Maui.InputDialog
     
     textEntry.placeholderText: i18n("New tags")    
     
-    Maui.ColorsRow
+    Maui.SectionItem
     {
-        id: _colorsRow
         Layout.fillWidth: true
+        flat: true
+        leftPadding: 0
+        rightPadding: 0
+        label1.text: i18nd("mauikitfilebrowsing", "Color")
+        label2.text: i18nd("mauikitfilebrowsing", "Choose the color for the new tags.")
+        label2.wrapMode: Text.Wrap
+
+        Maui.ColorsRow
+        {
+            id: _colorsRow
+            Layout.fillWidth: true
         
-        colors: control.defaultColors
-        onColorPicked: (color) => currentColor = color
+            colors: control.defaultColors
+            onColorPicked: (color) => currentColor = color
+        }
     }
-    
+
     Flow
     {
         Layout.fillWidth: true
