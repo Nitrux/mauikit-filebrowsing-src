@@ -299,11 +299,11 @@ Maui.PopupPage
         let details = i18nd("mauikitfilebrowsing", "%1 of %2", Maui.Handy.formatSize(item.processedBytes), Maui.Handy.formatSize(item.totalBytes))
         if (item.speed > 0)
         {
-            details += i18nd("mauikitfilebrowsing", " · %1/s", Maui.Handy.formatSize(item.speed))
+            details += i18nd("mauikitfilebrowsing", " • %1/s", Maui.Handy.formatSize(item.speed))
             if (item.processedBytes < item.totalBytes)
             {
                 const left = Math.ceil((item.totalBytes - item.processedBytes) / item.speed)
-                details += i18nd("mauikitfilebrowsing", " · %1 left", Maui.Handy.formatTime(left))
+                details += i18nd("mauikitfilebrowsing", " • %1 left", Maui.Handy.formatTime(left))
             }
         }
         return details
@@ -319,7 +319,7 @@ Maui.PopupPage
     function summaryText()
     {
         if (FB.FileOperation.activeCount > 0 && FB.FileOperation.queuedCount > 0)
-            return i18nd("mauikitfilebrowsing", "%1 active · %2 waiting", FB.FileOperation.activeCount, FB.FileOperation.queuedCount)
+            return i18nd("mauikitfilebrowsing", "%1 active • %2 waiting", FB.FileOperation.activeCount, FB.FileOperation.queuedCount)
         if (FB.FileOperation.activeCount > 0)
             return i18np("%1 active", "%1 active", FB.FileOperation.activeCount)
         if (FB.FileOperation.queuedCount > 0)
