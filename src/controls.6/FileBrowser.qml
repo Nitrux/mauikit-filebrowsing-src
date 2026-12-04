@@ -144,6 +144,11 @@ Maui.Page
     readonly property alias settings : _browser.settings
 
     /**
+     * @brief The search field used for queries and current-folder filtering.
+     */
+    readonly property alias searchField: _searchField
+
+    /**
      * @brief The browser could be in two different view states: [1]the file browsing or [2]the search view.
      * This property gives access to the current view in use.
      */
@@ -528,6 +533,10 @@ Maui.Page
         Maui.InfoDialog
         {
             id: _quitSearchDialog
+            implicitWidth: Maui.Style.units.gridUnit * 22
+            template.iconSource: "dialog-warning"
+            template.iconSizeHint: 32
+            template.iconVisible: true
             padding: 0
             spacing: Maui.Style.space.small
             width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
@@ -549,7 +558,7 @@ Maui.Page
                 control.restoreBrowserFocus()
                 destroy()
             }
-            title: i18n("Cancel search")
+            title: i18n("Cancel Search")
             message: i18n("A file search is still in progress. Do you want to cancel it?")
             Component.onCompleted: standardButton(Dialog.Close).text = i18n("Cancel search")
             onAccepted:
@@ -569,78 +578,24 @@ Maui.Page
     {
         id: removeDialogComponent
 
-        FB.FileListingDialog
+        FB.DeleteDialog
         {
             id: _removeDialog
+            trash: control.deleteToTrash
 
-            Behavior on width { enabled: false }
-            Behavior on height { enabled: false }
-
-            title: i18nd("mauikitfilebrowsing", "Delete")
-            showList: urls.length > 1
-
-            function buildDeleteMessage(items)
+            onConfirmed: (urls) =>
             {
-                const count = items ? items.length : 0
-                const moveToTrash = control.deleteToTrash
-
-                if (count === 1)
-                {
-                    const item = FB.FM.getFileInfo(items[0])
-                    const name = item && item.label ? item.label : String(items[0])
-
-                    return moveToTrash
-                            ? i18nd("mauikitfilebrowsing", "Are you sure you want to move “%1” to Trash?\n", name)
-                            : i18nd("mauikitfilebrowsing", "Are you sure you want to delete “%1”?\n", name)
-                }
-
-                return moveToTrash
-                        ? i18nd("mauikitfilebrowsing", "Are you sure you want to move the %1 selected items to Trash?\n", count)
-                        : i18nd("mauikitfilebrowsing", "Are you sure you want to delete the %1 selected items?\n", count)
+                if (trash)
+                    control.currentFMList.moveToTrash(urls)
+                else
+                    control.currentFMList.removeFiles(urls)
             }
 
-            message: buildDeleteMessage(urls)
-            template.iconSource: "user-trash"
-            template.imageSource: ""
-            template.iconComponent: Item
-            {
-                Maui.GridItemTemplate
-                {
-                    anchors.fill: parent
-                    iconSizeHint: Maui.Style.iconSizes.large
-                    iconSource: "user-trash"
-                    imageSource: ""
-                }
-            }
-
-            template.label2.color: Maui.Theme.textColor
-            template.label2.opacity: 1
             onClosed:
             {
                 control.restoreBrowserFocus()
                 destroy()
             }
-            actions: [
-                Action
-                {
-                    text: i18nd("mauikitfilebrowsing", "Cancel")
-                    onTriggered: _removeDialog.close()
-                },
-
-                Action
-                {
-                    text: i18nd("mauikitfilebrowsing", control.deleteToTrash ? "Trash" : "Delete")
-                    Maui.Controls.status: control.deleteToTrash ? Maui.Controls.Neutral : Maui.Controls.Negative
-                    onTriggered:
-                    {
-                        if (control.deleteToTrash)
-                            control.currentFMList.moveToTrash(urls)
-                        else
-                            control.currentFMList.removeFiles(urls)
-                        close()
-                    }
-                }
-            ]
         }
     }
 
@@ -653,9 +608,24 @@ Maui.Page
             id: _newDialog
             Binding
             {
+                target: _newDialog.footer.contentItem
+                property: "layoutDirection"
+                value: Qt.RightToLeft
+            }
+            template.iconSizeHint: 32
+            Binding
+            {
                 target: _newDialog.textEntry.Maui.Controls
                 property: "title"
                 value: i18nd("mauikitfilebrowsing", "Name")
+            }
+            Binding
+            {
+                target: _newDialog.textEntry.Maui.Controls
+                property: "subtitle"
+                value: _newDialog.createFile
+                    ? i18nd("mauikitfilebrowsing", "Name of the new file, including its extension.")
+                    : i18nd("mauikitfilebrowsing", "Name of the new folder.")
             }
             Component.onCompleted: standardButton(Dialog.Ok).text = i18nd("mauikitfilebrowsing", "Create")
             padding: 0
@@ -687,10 +657,10 @@ Maui.Page
                 control.restoreBrowserFocus()
                 destroy()
             }
-            title: createFile ? i18nd("mauikitfilebrowsing", "New file") : i18nd("mauikitfilebrowsing", "New folder")
+            title: createFile ? i18nd("mauikitfilebrowsing", "New File") : i18nd("mauikitfilebrowsing", "New Folder")
             message: i18nd("mauikitfilebrowsing", "Create a new folder or a file with a custom name.")
 
-            template.iconSource: createFile ? FB.FM.getIconName(textEntry.text) : "folder"
+            template.iconSource: createFile ? (FB.FM.getIconName(textEntry.text) || "text-x-generic") : "folder"
             template.iconVisible: true
 
             onFinished: (text) =>
@@ -701,7 +671,10 @@ Maui.Page
                                 control.currentFMList.createDir(text)
                         }
 
-            textEntry.placeholderText: i18nd("mauikitfilebrowsing", "Name")
+            textEntry.icon.source: template.iconSource
+            textEntry.placeholderText: createFile
+                ? i18nd("mauikitfilebrowsing", "notes.txt")
+                : i18nd("mauikitfilebrowsing", "Documents")
 
             ActionGroup
             {
@@ -739,20 +712,77 @@ Maui.Page
             {
                 Layout.fillWidth: true
                 flat: true
+                hoverEnabled: false
                 leftPadding: 0
                 rightPadding: 0
                 label1.text: i18nd("mauikitfilebrowsing", "Item type")
                 label2.text: i18nd("mauikitfilebrowsing", "Choose whether to create a folder or a file.")
                 label2.wrapMode: Text.Wrap
 
-                RadioButton
+                ColumnLayout
                 {
-                    action: _newDirOp
-                }
+                    Layout.fillWidth: true
+                    spacing: Maui.Style.space.small
 
-                RadioButton
-                {
-                    action: _newFileOp
+                    RadioButton
+                    {
+                        id: _newDirRadio
+                        Layout.fillWidth: true
+                        action: _newDirOp
+                        icon.width: 16
+                        icon.height: 16
+
+                        contentItem: RowLayout
+                        {
+                            layoutDirection: _newDirRadio.mirrored ? Qt.RightToLeft : Qt.LeftToRight
+                            spacing: _newDirRadio.spacing
+
+                            Item
+                            {
+                                Layout.preferredWidth: _newDirRadio.indicator.width
+                            }
+
+                            Maui.ListItemTemplate
+                            {
+                                Layout.fillWidth: true
+                                text1: _newDirRadio.text
+                                text2: i18nd("mauikitfilebrowsing", "Create a folder to organize files.")
+                                label2.wrapMode: Text.WordWrap
+                                iconSource: _newDirRadio.icon.name
+                                iconSizeHint: 16
+                            }
+                        }
+                    }
+
+                    RadioButton
+                    {
+                        id: _newFileRadio
+                        Layout.fillWidth: true
+                        action: _newFileOp
+                        icon.width: 16
+                        icon.height: 16
+
+                        contentItem: RowLayout
+                        {
+                            layoutDirection: _newFileRadio.mirrored ? Qt.RightToLeft : Qt.LeftToRight
+                            spacing: _newFileRadio.spacing
+
+                            Item
+                            {
+                                Layout.preferredWidth: _newFileRadio.indicator.width
+                            }
+
+                            Maui.ListItemTemplate
+                            {
+                                Layout.fillWidth: true
+                                text1: _newFileRadio.text
+                                text2: i18nd("mauikitfilebrowsing", "Create an empty file.")
+                                label2.wrapMode: Text.WordWrap
+                                iconSource: _newFileRadio.icon.name
+                                iconSizeHint: 16
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -773,7 +803,7 @@ Maui.Page
                 maxWidth: Maui.Style.units.gridUnit * 30
                 maxHeight: Maui.Style.units.gridUnit * 32
                 height: Math.min(implicitHeight, maxHeight)
-                title: i18np("Rename 1 file", "Rename %1 files", files.length)
+                title: i18np("Rename 1 File", "Rename %1 Files", files.length)
                 persistent: false
                 closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
@@ -1105,8 +1135,7 @@ Maui.Page
             // Shortcut for removing an item
             if(event.key === Qt.Key_Delete)
             {
-                const urls = filterSelection(control.currentPath, item.path)
-                control.remove(urls)
+                control.removeSelection(item.path)
                 event.accepted = true
             }
 
@@ -1475,9 +1504,16 @@ Maui.Page
             return
         }
 
-        var dialog = removeDialogComponent.createObject(control)
-        dialog.urls = urls
+        var dialog = removeDialogComponent.createObject(control, { urls: Array.from(urls) })
         dialog.open()
+    }
+
+    /** Confirm removal of the complete selection, including other directories. */
+    function removeSelection(itemPath)
+    {
+        const urls = selectionBar && selectionBar.count > 0 && selectionBar.contains(itemPath)
+            ? Array.from(selectionBar.uris) : [itemPath]
+        control.remove(urls)
     }
 
     /**

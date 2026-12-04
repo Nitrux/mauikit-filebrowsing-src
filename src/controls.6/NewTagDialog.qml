@@ -43,6 +43,18 @@ Maui.InputDialog
     Binding
     {
         target: control.textEntry.Maui.Controls
+        property: "subtitle"
+        value: i18nd("mauikitfilebrowsing", "Separate multiple tags with commas.")
+    }
+    Binding
+    {
+        target: control.footer.contentItem
+        property: "layoutDirection"
+        value: Qt.RightToLeft
+    }
+    Binding
+    {
+        target: control.textEntry.Maui.Controls
         property: "title"
         value: i18nd("mauikitfilebrowsing", "Tags")
     }
@@ -76,10 +88,10 @@ Maui.InputDialog
      */
     readonly property var defaultColors : ["#4DD0E1", "#9575CD", "#F06292", "#DCE775", "#FFD54F", "#FF8A65", "#90A4AE"]
     
-    title: i18nd("mauikitfilebrowsing", "New tags")
+    title: i18nd("mauikitfilebrowsing", "New Tags")
     message: i18nd("mauikitfilebrowsing", "Create new tags to organize your files. You can create multiple tags separated by a comma.")
     
-    textEntry.placeholderText: i18n("New tags")    
+    textEntry.placeholderText: i18n("work, personal")
     
     Maui.SectionItem
     {

@@ -718,10 +718,10 @@ Maui.PopupPage
         }
 
         widthHint: 0.9
-        maxWidth: Maui.Style.units.gridUnit * 24
+        maxWidth: Maui.Style.units.gridUnit * 22
         maxHeight: Maui.Style.units.gridUnit * 32
         height: Math.min(implicitHeight, maxHeight)
-        title: i18nd("mauikitfilebrowsing", "File already exists")
+        title: i18nd("mauikitfilebrowsing", "File Already Exists")
         persistent: false
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
@@ -796,7 +796,7 @@ Maui.PopupPage
                     Layout.preferredWidth: 64
                     Layout.preferredHeight: 64
                     iconSource: "dialog-warning"
-                    iconSizeHint: 64
+                    iconSizeHint: 32
                 }
 
                 Label
@@ -818,6 +818,15 @@ Maui.PopupPage
         Maui.InputDialog
         {
             id: _renameConflictDialog
+            textEntry.icon.source: template.iconSource
+            Binding
+            {
+                target: _renameConflictDialog.footer.contentItem
+                property: "layoutDirection"
+                value: Qt.RightToLeft
+            }
+            template.iconSizeHint: 32
+            template.iconVisible: true
             Binding
             {
                 target: _renameConflictDialog.textEntry.Maui.Controls
@@ -847,7 +856,7 @@ Maui.PopupPage
                 property: "status"
                 value: _renameConflictDialog.nameError.length > 0 ? Maui.Controls.Negative : Maui.Controls.Normal
             }
-            textEntry.placeholderText: i18nd("mauikitfilebrowsing", "File name")
+            textEntry.placeholderText: i18nd("mauikitfilebrowsing", "notes.txt")
             textEntry.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
             Component.onCompleted:
             {

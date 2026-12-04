@@ -351,6 +351,22 @@ Maui.AltBrowser
                     Binding
                     {
                         target: _mergeDialog.textEntry.Maui.Controls
+                        property: "subtitle"
+                        value: i18nd("mauikitfilebrowsing", "Name of the folder that will contain the selected files.")
+                    }
+                    textEntry.icon.source: template.iconSource
+                    Binding
+                    {
+                        target: _mergeDialog.footer.contentItem
+                        property: "layoutDirection"
+                        value: Qt.RightToLeft
+                    }
+                    template.iconSource: "folder"
+                    template.iconSizeHint: 32
+                    template.iconVisible: true
+                    Binding
+                    {
+                        target: _mergeDialog.textEntry.Maui.Controls
                         property: "title"
                         value: i18nd("mauikitfilebrowsing", "Directory name")
                     }
@@ -401,10 +417,10 @@ Maui.AltBrowser
                     onDirectoryNameChanged: updateValidation()
                     onOpened: updateValidation()
 
-                    title: i18nd("mauikitfilebrowsing", "Merge %1 files", urls.length)
+                    title: i18nd("mauikitfilebrowsing", "Merge %1 Files", urls.length)
                     message:i18nd("mauikitfilebrowsing", "Give a name to the new directory where all files will be merge.")
 
-                    textEntry.placeholderText: i18nd("mauikitfilebrowsing", "Directory name")
+                    textEntry.placeholderText: i18nd("mauikitfilebrowsing", "Merged files")
 
                     onFinished:
                     {

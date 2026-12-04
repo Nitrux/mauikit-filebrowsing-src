@@ -441,6 +441,16 @@ Loader
         Maui.InfoDialog
         {
             id: unmountDialog
+            implicitWidth: Maui.Style.units.gridUnit * 22
+            Binding
+            {
+                target: unmountDialog.footer.contentItem
+                property: "layoutDirection"
+                value: Qt.RightToLeft
+            }
+            template.iconSource: "media-eject"
+            template.iconSizeHint: 32
+            template.iconVisible: true
             padding: 0
             spacing: Maui.Style.space.small
             width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth

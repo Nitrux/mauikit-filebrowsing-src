@@ -9,7 +9,7 @@ import org.mauikit.filebrowsing as FB
  * @inherit org::mauikit::controls::PopupPage
  * @brief A popup dialog for selecting between all the available tags to associate to a given set of file URLs.
  *
- * This popup page also allows to create new tags, edit existing ones and removing.
+ * This popup page also allows to create new tags, rename them and remove existing ones.
  *
  * To associate the set of file URLs, use the exposed property `composerList.urls`, which is an alias to TagsList::urls.
  * @see composerList
@@ -93,7 +93,7 @@ Maui.PopupPage
 
     hint: 1
 
-    maxHeight: Maui.Style.units.gridUnit * 30
+    maxHeight: Math.min(implicitHeight, Maui.Style.units.gridUnit * 30)
     maxWidth: Maui.Style.units.gridUnit * 22
 
     actions: [
@@ -115,6 +115,15 @@ Maui.PopupPage
     Maui.InfoDialog
     {
         id: _deleteDialog
+        implicitWidth: Maui.Style.units.gridUnit * 22
+        Binding
+        {
+            target: _deleteDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
+        template.iconSizeHint: 32
+        template.iconVisible: true
         padding: 0
         spacing: Maui.Style.space.small
         width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth
@@ -147,26 +156,84 @@ Maui.PopupPage
         onRejected: _deleteDialog.close()
     }
 
-    Maui.ContextualMenu
+    Maui.PopupPage
     {
-        id: _menu
+        id: _editDialog
+        property string originalTag: ""
+        property string errorMessage: ""
 
-        MenuItem
+        title: i18nd("mauikitfilebrowsing", "Edit Tag")
+        maxWidth: Maui.Style.units.gridUnit * 22
+        persistent: true
+        spacing: Maui.Style.space.small
+
+        function openForTag(tag)
         {
-            text: i18nd("mauikitfilebrowsing", "Edit")
-            icon.name: "document-edit"
+            originalTag = tag
+            errorMessage = ""
+            open()
         }
 
-        MenuItem
+        function saveTag()
         {
-            text: i18nd("mauikitfilebrowsing", "Delete")
-            icon.name: "delete"
-            onTriggered:
+            if (!_saveTagAction.enabled)
+                return
+
+            if (FB.Tagging.renameTag(originalTag, _editNameField.text))
+                close()
+            else
+                errorMessage = i18nd("mauikitfilebrowsing", "Could not rename the tag. The name may already be in use.")
+        }
+
+        onAboutToShow: _editNameField.text = originalTag
+        onOpened:
+        {
+            _editNameField.forceActiveFocus()
+            _editNameField.selectAll()
+        }
+
+        Maui.ListItemTemplate
+        {
+            Layout.fillWidth: true
+            iconSource: "edit-rename"
+            iconSizeHint: 32
+            iconVisible: true
+            label2.text: i18nd("mauikitfilebrowsing", "Enter a new name for the tag.")
+            label2.wrapMode: Text.WordWrap
+        }
+
+        Maui.TextField
+        {
+            id: _editNameField
+            Layout.fillWidth: true
+            Maui.Controls.title: i18nd("mauikitfilebrowsing", "Name")
+            Maui.Controls.subtitle: _editDialog.errorMessage.length > 0 ? _editDialog.errorMessage
+                : i18nd("mauikitfilebrowsing", "Changes the name wherever this tag is used. Spaces and line breaks are not allowed.")
+            Maui.Controls.status: _editDialog.errorMessage.length > 0 ? Maui.Controls.Negative : Maui.Controls.Normal
+            icon.source: "tag"
+            placeholderText: i18nd("mauikitfilebrowsing", "e.g. Photos")
+            validator: RegularExpressionValidator { regularExpression: /[^ \n]+/ }
+            onTextEdited: _editDialog.errorMessage = ""
+            onAccepted: _editDialog.saveTag()
+        }
+
+        actions: [
+            Action
             {
-                _deleteDialog.tag = _tagsModel.get(_listView.currentIndex).tag
-                _deleteDialog.open()
+                text: i18nd("mauikitfilebrowsing", "Cancel")
+                onTriggered: _editDialog.close()
+            },
+            Action
+            {
+                id: _saveTagAction
+                text: i18nd("mauikitfilebrowsing", "Save")
+                Maui.Controls.status: Maui.Controls.Positive
+                enabled: _editNameField.acceptableInput
+                    && _editNameField.text.trim().length > 0
+                    && _editNameField.text.trim() !== _editDialog.originalTag
+                onTriggered: _editDialog.saveTag()
             }
-        }
+        ]
     }
 
     stack: [
@@ -208,72 +275,106 @@ Maui.PopupPage
             }
         },
 
-        Maui.ListBrowser
+        Rectangle
         {
-            id: _listView
-
             Layout.fillHeight: true
             Layout.fillWidth: true
-            clip: true
-            currentIndex: -1
+            implicitHeight: _listView.implicitHeight + Maui.Style.contentMargins * 2
+            color: Maui.Theme.alternateBackgroundColor
+            radius: Maui.Style.radiusV
+            border.color: Maui.Theme.backgroundColor
 
-            holder.emoji: "tag"
-            holder.visible: _listView.count === 0
-            holder.title : i18nd("mauikitfilebrowsing", "No Tags!")
-            holder.body: i18nd("mauikitfilebrowsing", "Create new tags to organize your files.")
-
-            model: Maui.BaseModel
+            Maui.ListBrowser
             {
-                id: _tagsModel
-                sort: "tag"
-                sortOrder: Qt.AscendingOrder
-                recursiveFilteringEnabled: true
-                sortCaseSensitivity: Qt.CaseInsensitive
-                filterCaseSensitivity: Qt.CaseInsensitive
-                list: FB.TagsListModel
-                {
-                    id: _tagsList
-                    strict: false
-                }
-            }
+                id: _listView
+                anchors.fill: parent
+                anchors.margins: Maui.Style.contentMargins
+                padding: 0
+                spacing: Maui.Style.space.small
+                clip: true
+                currentIndex: -1
 
-            delegate: Maui.ListBrowserDelegate
-            {
-                width: ListView.view.width
-                label1.text: model.tag
-                iconSource: model.icon
-                iconSizeHint: Maui.Style.iconSizes.small
+                holder.emoji: "tag"
+                holder.visible: _listView.count === 0
+                holder.title: i18nd("mauikitfilebrowsing", "No Tags!")
+                holder.body: i18nd("mauikitfilebrowsing", "Create new tags to organize your files.")
 
-                template.content: Rectangle
+                model: Maui.BaseModel
                 {
-                    color: model.color ? model.color : "transparent"
-                    height: Maui.Style.iconSizes.small
-                    radius: height/2
-                    width: height
-                }
-
-                onClicked:
-                {
-                    _listView.currentIndex = index
-                    control.appendSelectedTag()
+                    id: _tagsModel
+                    sort: "tag"
+                    sortOrder: Qt.AscendingOrder
+                    recursiveFilteringEnabled: true
+                    sortCaseSensitivity: Qt.CaseInsensitive
+                    filterCaseSensitivity: Qt.CaseInsensitive
+                    list: FB.TagsListModel
+                    {
+                        id: _tagsList
+                        strict: false
+                    }
                 }
 
-                onDoubleClicked:
+                delegate: Maui.SectionItem
                 {
-                    _listView.currentIndex = index
-                    control.appendSelectedTag()
-                }
+                    id: _tagRow
+                    readonly property string tagName: model.tag
+                    width: ListView.view.width
+                    flat: true
+                    label1.text: tagName
+                    label1.elide: Text.ElideRight
+                    label1.wrapMode: Text.NoWrap
+                    iconSource: model.icon
+                    iconSizeHint: Maui.Style.iconSizes.small
 
-                onPressAndHold:
-                {
-                    _listView.currentIndex = index
-                    _menu.open()
-                }
+                    template.content: Row
+                    {
+                        spacing: Maui.Style.space.tiny
 
-                onRightClicked:
-                {
-                    _listView.currentIndex = index
-                    _menu.open()
+                        Rectangle
+                        {
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: model.color ? model.color : "transparent"
+                            height: Maui.Style.iconSizes.small
+                            radius: height / 2
+                            width: height
+                        }
+
+                        ToolButton
+                        {
+                            text: i18nd("mauikitfilebrowsing", "Edit")
+                            icon.name: "document-edit"
+                            icon.color: pressed || down || checked || highlighted || hovered
+                                        ? Maui.ColorUtils.contrastingTextColor(background.color)
+                                        : _tagRow.template.foregroundColor
+                            display: AbstractButton.IconOnly
+                            ToolTip.visible: hovered
+                            ToolTip.text: text
+                            onClicked: _editDialog.openForTag(_tagRow.tagName)
+                        }
+
+                        ToolButton
+                        {
+                            text: i18nd("mauikitfilebrowsing", "Delete")
+                            icon.name: "edit-delete"
+                            icon.color: pressed || down || checked || highlighted || hovered
+                                        ? Maui.ColorUtils.contrastingTextColor(background.color)
+                                        : _tagRow.template.foregroundColor
+                            display: AbstractButton.IconOnly
+                            ToolTip.visible: hovered
+                            ToolTip.text: text
+                            onClicked:
+                            {
+                                _deleteDialog.tag = _tagRow.tagName
+                                _deleteDialog.open()
+                            }
+                        }
+                    }
+
+                    onClicked:
+                    {
+                        _listView.currentIndex = index
+                        control.appendSelectedTag()
+                    }
                 }
             }
         }

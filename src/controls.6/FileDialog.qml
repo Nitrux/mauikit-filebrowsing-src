@@ -241,6 +241,15 @@ Maui.PopupPage
     Maui.InfoDialog
     {
         id: _confirmationDialog
+        implicitWidth: Maui.Style.units.gridUnit * 22
+        Binding
+        {
+            target: _confirmationDialog.footer.contentItem
+            property: "layoutDirection"
+            value: Qt.RightToLeft
+        }
+        template.iconSizeHint: 32
+        template.iconVisible: true
         padding: 0
         spacing: Maui.Style.space.small
         width: parent ? Math.min(implicitWidth, parent.width - leftMargin - rightMargin) : implicitWidth

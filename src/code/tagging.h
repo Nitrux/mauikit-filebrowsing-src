@@ -119,6 +119,12 @@ public Q_SLOTS:
 
     // UPDATES
     /**
+     * @brief Rename a tag while preserving its metadata and all file and application associations.
+     * Returns false if the new name is invalid, already exists, or cannot be saved.
+     */
+    bool renameTag(const QString &tag, const QString &newTag);
+
+    /**
      * @brief Updates the tags associated to a file URL. If any of the given tags doesn't exists then they get created, if a tag associated to the current file URL is missing in the new passed tags then those get removed
      * @param url the file URL
      * @param tags the new set of tags to be associated to the file URL
@@ -309,6 +315,9 @@ Q_SIGNALS:
      * @param tag
      */
     void tagRemoved(QString tag);
+
+    /** Emitted after a tag and all its associations have been renamed. */
+    void tagRenamed(QString oldTag, QString newTag);
 
     /**
      * @brief Emitted when a tag has been dissociated from a file URL

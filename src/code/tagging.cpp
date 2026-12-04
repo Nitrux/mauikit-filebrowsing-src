@@ -156,6 +156,61 @@ bool Tagging::tag(const QString &tag, const QString &color, const QString &comme
     return false;
 }
 
+bool Tagging::renameTag(const QString &tag, const QString &newTag)
+{
+    const QString name = newTag.trimmed();
+    if (tag.isEmpty() || name.isEmpty() || name.contains(QLatin1Char(' ')) || name.contains(QLatin1Char('\n')))
+        return false;
+
+    auto query = this->db()->getQuery();
+    if (!query.exec(QStringLiteral("BEGIN IMMEDIATE")))
+        return false;
+
+    const auto execute = [&query](const QString &sql, const QVariantList &values)
+    {
+        if (!query.prepare(sql))
+            return false;
+        for (const auto &value : values)
+            query.addBindValue(value);
+        return query.exec();
+    };
+    const auto rollback = [&query]()
+    {
+        query.exec(QStringLiteral("ROLLBACK"));
+        return false;
+    };
+
+    if (!execute(QStringLiteral("SELECT color, adddate, comment FROM tags WHERE tag = ?"), {tag}) || !query.next())
+        return rollback();
+
+    QVariantMap editedTag {
+        {QStringLiteral("tag"), name},
+        {QStringLiteral("color"), query.value(0)},
+        {QStringLiteral("adddate"), query.value(1)},
+        {QStringLiteral("comment"), query.value(2)}
+    };
+    query.finish();
+
+    if (name == tag)
+        return query.exec(QStringLiteral("ROLLBACK"));
+
+    // Keep both tag records until the associations have moved, including when
+    // SQLite foreign-key enforcement is enabled.
+    if (!execute(QStringLiteral("INSERT INTO tags (tag, color, adddate, comment) SELECT ?, color, adddate, comment FROM tags WHERE tag = ?"), {name, tag})
+        || !execute(QStringLiteral("UPDATE tags_urls SET tag = ? WHERE tag = ?"), {name, tag})
+        || !execute(QStringLiteral("UPDATE app_tags SET tag = ? WHERE tag = ?"), {name, tag})
+        || !execute(QStringLiteral("DELETE FROM tags WHERE tag = ?"), {tag})
+        || !query.exec(QStringLiteral("COMMIT")))
+    {
+        return rollback();
+    }
+
+    setTagIconName(editedTag);
+    Q_EMIT this->tagRenamed(tag, name);
+    Q_EMIT this->tagged(editedTag);
+    return true;
+}
+
 bool Tagging::tagUrl(const QString &url, const QString &tag, const QString &color, const QString &comment)
 {
     const auto myTag = tag.trimmed();

@@ -41,6 +41,25 @@ TagsList::TagsList(QObject *parent)
 
     connect(m_tagging, &Tagging::tagRemoved, this, &TagsList::refresh);
 
+    connect(m_tagging, &Tagging::tagRenamed, this, [this](const QString &oldTag, const QString &newTag)
+    {
+        if (this->indexOf(FMH::MODEL_KEY::TAG, oldTag) < 0)
+            return;
+
+        // Preserve pending additions and removals in tag-composer models.
+        Q_EMIT this->preListChanged();
+        for (auto &item : this->list)
+        {
+            if (item.value(FMH::MODEL_KEY::TAG) == oldTag)
+            {
+                item[FMH::MODEL_KEY::TAG] = newTag;
+                item[FMH::MODEL_KEY::ICON] = newTag == QStringLiteral("fav") ? QStringLiteral("love") : QStringLiteral("tag");
+            }
+        }
+        Q_EMIT this->postListChanged();
+        Q_EMIT this->tagsChanged();
+    });
+
     connect(m_tagging, &Tagging::urlTagged, [this](QString url, QString)
             {
 
