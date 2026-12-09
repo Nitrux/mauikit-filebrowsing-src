@@ -1,7 +1,8 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: kdeorg\n"
-"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"Report-Msgid-Bugs-To: https://github.com/Nitrux/mauikit-filebrowsing-src/issues\n"
 "POT-Creation-Date: 2025-11-17 11:51+0000\n"
 "PO-Revision-Date: 2024-04-22 16:06\n"
 "Last-Translator: \n"
@@ -11,560 +12,1596 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+"X-Crowdin-File: /kf6-trunk/messages/mauikit-filebrowsing/mauikitfilebrowsing.pot\n"
+"X-Crowdin-File-ID: 56906\n"
+"X-Crowdin-Language: zh-CN\n"
 "X-Crowdin-Project: kdeorg\n"
 "X-Crowdin-Project-ID: 269464\n"
-"X-Crowdin-Language: zh-CN\n"
-"X-Crowdin-File: /kf6-trunk/messages/mauikit-filebrowsing/mauikitfilebrowsing."
-"pot\n"
-"X-Crowdin-File-ID: 56906\n"
+"X-Generator: TolkTolk\n"
 
-#: src/code/fmlist.cpp:52 src/code/fmlist.cpp:94 src/code/fmlist.cpp:161
-#, kde-format
-msgid "Nothing here!"
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["79f326be4409d51fe60f4edc03b20c4b94de952d626e1616790e7b2384f08f00",
+# "contextual:6fbeeaf0ee79dc06ad01074de70c1687a93a226376e1310028d47a69d8461860"]]
+#: src/controls.6/private/BrowserView.qml:600
+#: src/controls.6/private/BrowserView.qml:819
+#: src/controls.6/private/MillerView.qml:156
+msgid " items"
+msgstr "项目"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["b99e0d0dd612bcb3af049af04df8116e3847051778332e529396dadaad664876",
+# "contextual:c00af2a6c64831906711bbcea8ee92b1617c395504dff2df8dc8ec3c8cb28459"]]
+#: src/controls.6/FileOperationDialog.qml:306
+msgid " • %1 left"
+msgstr "• %1 left"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["e21101e7df2d0f3f9e0f8d97b4aba7d2c3706d183a42fccc3ddf5253676972c2",
+# "contextual:137927ad9cb29362bf7b59c9fcb1cd9ab808cfe3ebba67ed00e9f97ee46e906d"]]
+#: src/controls.6/FileOperationDialog.qml:302
+msgid " • %1/s"
+msgstr "• %1/s"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["a963c57dfcff39ecc2143a908874c4fba49fe37c65d04d2fd2629c0af493f873",
+# "contextual:0a676e390bada060331f41beec647a8dbaa9f8336684f696f2e3183f2421c245"]]
+#: src/controls.6/FileOperationDialog.qml:324
+msgid "%1 active"
+msgid_plural "%1 active"
+msgstr[0] "%1 active"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["0ee34c01e35a154a35f158f437d2b5694f5f1344344f07efcc7a27340b3e9b52",
+# "contextual:d1c453cc7732340f1517eb5c809d34b5059e4fdfea1409ef324b00d90317993f"]]
+#: src/controls.6/FileOperationDialog.qml:322
+msgid "%1 active • %2 waiting"
+msgstr "%1个正在操作中 • %2个正在等待"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["85aa6e0c6c3d8190c7b056ff67ce99fac1addc2bc1839b8fe1444193e07c3363",
+# "contextual:edd26302ffb5d173a6d6f3a6b6cb81e4714123d0fd6090ff64f3fb85518f5f08"]]
+#: src/controls.6/FileOperationDialog.qml:674
+msgid "%1 failed"
+msgid_plural "%1 failed"
+msgstr[0] "%1 failed"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["815e6f9c193bb34c2d4412d41c44c8dec313196c7129b99b4c1deb087d8a68d4",
+# "contextual:0bebf806b07d9aca3b3ec8f4d222d06ac98da8baf59cd7ded76d21171260405b"]]
+#: src/controls.6/FileOperationIndicator.qml:24
+msgid "%1 file operation"
+msgid_plural "%1 file operations"
+msgstr[0] "\"%1文件操作\""
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["6d6371c7e372ebf4cfb2f60f5005283ffea432a6c052655dfb07fb28c95430bd",
+# "contextual:6962ec169eb908f5072d004f9c3a93e2b94db10e712978d6460314dc454bd9cf"]]
+#: src/controls.6/FileOperationDialog.qml:299
+msgid "%1 of %2"
+msgstr "%1 of %2"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["f85de4fc3f9af2479d24ab11fe84f7d8184b425bde4b9121c9d8dc277ee19c7e",
+# "contextual:cabf9e840559ca6cc90be39264e512e4522457461ae5d4c51cc5b6600ddd5478"]]
+#: src/controls.6/FileOperationDialog.qml:326
+msgid "%1 waiting"
+msgid_plural "%1 waiting"
+msgstr[0] "%1 waiting"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["a8dc70e079659f48807316ca5ae3b80eecbcdef24db6373378d7064181f65e67",
+# "contextual:52520cef57d63364bb78264c48329c1f5a0089305febca267fdf53fb98370eba"]]
+#: src/controls.6/FileBrowser.qml:961 src/controls.6/TagsDialog.qml:253
+msgid "1 file"
+msgid_plural "%1 files"
+msgstr[0] "1个文件"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["e5540d0d9e8db6f9f2a7a750f8e00c2556690cff52716341eaa7babd35feb21b",
+# "contextual:978f3d24c63977c30144057dc22fa842dbb04b9c354862cb6cf4b9cfde483c29"]]
+#: src/controls.6/OpenWithDialog.qml:116
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] "1项"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["0947d195aedbf58906ec466770ed832a79f682a1f91e6df443fc06388c3621e6",
+# "contextual:463299a60ee73342ccbc94b734359f250080a590509b889ef446f89de7187120"]]
+#: src/controls.6/FileDialog.qml:271
+msgid ""
+"A file named '%1' already exists!\n"
+" This action will overwrite '%1'. Are you sure you want to do this?"
 msgstr ""
+"一个名为‘’的文件已经存在！此操作将覆盖‘’。您确定要执行此操作吗？%1“已经存在！”\n"
+" 此操作将覆盖“”%1“您确定要执行此操作吗？”}"
 
-#: src/code/fmlist.cpp:52 src/code/fmlist.cpp:94 src/code/fmlist.cpp:161
-#, kde-format
-msgid "This place seems to be empty"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["330ab332e20cec2b173536fed3aed5e44eb18aa57f3cea374b10240c2e088c15",
+# "contextual:3d018cf29ead6d183bb195a9f585f667db233c802c263db8265fe01eb4800239"]]
+#: src/controls.6/FileOperationDialog.qml:703
+msgid "A file named “%1” already exists here."
+msgstr "这里已经存在一个名为“%1”的文件。"
 
-#: src/code/fmlist.cpp:83 src/code/fmlist.cpp:221 src/code/fmlist.cpp:755
-#: src/controls.6/FileDialog.qml:252
-#, kde-format
-msgid "Error"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["0a7d6d1bd878c454a2ec83561a3ced6da849cad1f17dbc285097112373274856",
+# "contextual:c33c189e439cf65948d6ceb1182471402eaa61e69e8c62f2ef491a5fb3b0f19c"]]
+#: src/controls.6/FileBrowser.qml:562
+msgid "A file search is still in progress. Do you want to cancel it?"
+msgstr "文件搜索仍在进行中。您是否要取消它？"
 
-#: src/code/fmlist.cpp:83 src/code/fmlist.cpp:221
-#, kde-format
-msgid "This URL cannot be listed"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["01e6fe14b3dc3cf4aaaf3c08a7a06185f6cf7fc262ba68117be8d7be87e6fc42",
+# "contextual:79646bda8b4e2be261d812ff52a6cf7501e7d7c31717f299b6b629896ceaddeb"]]
+#: src/controls.6/private/TagList.qml:32
+msgid "Add tags..."
+msgstr "添加标签..."
 
-#: src/code/fmlist.cpp:355
-#, kde-format
-msgid "Loading content"
-msgstr ""
-
-#: src/code/fmlist.cpp:355
-#, kde-format
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["cf86a8c2db8719e652d1b714deff94e14415a61775ad491d7b8cf53697f645f8",
+# "contextual:fdae0f2758ee7a9c118ca52d6557bc1a0bc28bbea85732ee2e29edf646c9ca90"]]
+#: src/code/fmlist.cpp:514
 msgid "Almost ready!"
-msgstr ""
+msgstr "即将准备就绪！"
 
-#: src/code/fmlist.cpp:755
-#, kde-format
-msgid "No path to perform the search"
-msgstr ""
-
-#: src/code/fmstatic.cpp:33
-#, kde-format
-msgid "Places"
-msgstr ""
-
-#: src/code/fmstatic.cpp:34
-#, kde-format
-msgid "Bookmarks"
-msgstr ""
-
-#: src/code/fmstatic.cpp:35 src/code/fmstatic.cpp:45
-#, kde-format
-msgid "Drives"
-msgstr ""
-
-#: src/code/fmstatic.cpp:36
-#, kde-format
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["63c73c4730f4473ea2beef0ad57a558a421b2505fd141f0c21ff6c8116a457a4",
+# "contextual:2bc7f27db463da7fc074253b4b09e10419a3d8032145e0dcbb59ec2433a4f47f"]]
+#: src/code/fmstatic.cpp:54
 msgid "Apps"
-msgstr ""
+msgstr "应用"
 
-#: src/code/fmstatic.cpp:37 src/code/fmstatic.cpp:44
-#, kde-format
-msgid "Remote"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["f071b7519bf27272cb89a0fd07d44846d8ffdd108cc8fea14b3684ea7c5f42e3",
+# "contextual:6471db25f0abe48cc12006ac05664f8bf82bc43b02314a971bf597e3d3f4a4e8"]]
+#: src/controls.6/DeleteDialog.qml:62
+msgid ""
+"Are you sure you want to delete these %1 files? This action cannot be "
+"undone."
+msgstr "您确定要删除这些%1文件吗？此操作不可撤销。"
 
-#: src/code/fmstatic.cpp:38
-#, kde-format
-msgid "Removable"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["4869517f1f99806d318f8650d4e2a8760557104b9ae525f9049bbcfe990330a4",
+# "contextual:9fe767890d8dc5ebc38424e193172ba847fa45cdf0ddcf099ba81dd5d8fd6dae"]]
+#: src/controls.6/DeleteDialog.qml:63
+msgid ""
+"Are you sure you want to delete this file? This action cannot be undone."
+msgstr "您确定要删除这个文件吗？此操作不可撤销。"
 
-#: src/code/fmstatic.cpp:39
-#, kde-format
-msgid "Unknown"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["836c2e7bd96b6e0636ca0080624425cb1e902456bbfa480f2b6ace6036a6d18f",
+# "contextual:e77d5c201e2a6e23e06520aea0cd97ebe966ba9419976dfca8adc4f6d428afb8"]]
+#: src/controls.6/TagsDialog.qml:146
+msgid ""
+"Are you sure you want to delete this tag? This action can not be undone."
+msgstr "您确定要删除此标签吗？此操作无法撤销。"
 
-#: src/code/fmstatic.cpp:40 src/controls.6/FileBrowser.qml:482
-#, kde-format
-msgid "Trash"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["42618a0a3349c332c71f45f71fc0b9a96b778e4b61559482bc895e4dde5c8155",
+# "contextual:0f138acb501fbcb31ff848419b4e3d1a1e27dca370b5c65fb6359c245e5727ac"]]
+#: src/controls.6/DeleteDialog.qml:60
+msgid "Are you sure you want to delete “%1”? This action cannot be undone."
+msgstr "您确定要将这些%1文件移到回收站吗？"
 
-#: src/code/fmstatic.cpp:41 src/code/placeslist.cpp:119
-#, kde-format
-msgid "Tags"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["42618a0a3349c332c71f45f71fc0b9a96b778e4b61559482bc895e4dde5c8155",
+# "contextual:f5e23bc4fe05e4cbd31192f616ba523246c6ac20700a768d2fffa7222b7acc81"]]
+#: src/controls.6/DeleteDialog.qml:55
+msgid "Are you sure you want to move these %1 files to Trash?"
+msgstr "您确定要将这些%1文件移到回收站吗？"
 
-#: src/code/fmstatic.cpp:42
-#, kde-format
-msgid "Search"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["026eaa57714c72d9547ab7a80b9a99810d4dcb3b720516ba9a18a12047ade30c",
+# "contextual:7d1f3135104ce569962e398477337fe39471402383959134feeb4eee3a3d78b6"]]
+#: src/controls.6/DeleteDialog.qml:56
+msgid "Are you sure you want to move this file to Trash?"
+msgstr "您确定要将这个文件移到回收站吗？"
 
-#: src/code/fmstatic.cpp:43
-#, kde-format
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["292cc0918301bf1e340e2e4b18ff5568182fea36f2fb45c1420a818802235b48",
+# "contextual:f7e5b4e9966624cfc977670eb89efdb2c1e0d824e3b5be2295dbf2525b59d26a"]]
+#: src/controls.6/DeleteDialog.qml:53
+msgid "Are you sure you want to move “%1” to Trash?"
+msgstr "您确定要将“%1”文件移到回收站吗？"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["54754f419643c985f16054ac33488705d9259b4fdc07396260f432bbad30f474",
+# "contextual:4156492cdd16fc11c4e996a1f9b3aac87522fca58582cbd4b3c86f38697726b1"]]
+#: src/controls.6/PlacesSideBar.qml:474
+msgid "Are you sure you want to unmount %1?"
+msgstr "您确定要卸载%1吗？"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["94b8975ca71011a200a06260b303bf71ae315f18c2684fb7031468a95c825c7a",
+# "contextual:088d568f913ddd8daf5dd60546813b55cbcc92e5f330c7242d2eab3f5ea4ecba"]]
+#: src/code/fmstatic.cpp:52 src/controls.6/PlacesSideBar.qml:206
+msgid "Bookmarks"
+msgstr "书签"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["2cd0f3be8738a86cede1a1452f874f31d569864bbb00cacd4130990f4610cb5c",
+# "contextual:7a0ef4722e9b1b0f74faf5786b3e6bc0a3605d219cc9c3b61b62690c054352d1"]]
+#: src/controls.6/FileBrowser.qml:820 src/controls.6/FileBrowser.qml:1310
+#: src/controls.6/FileDialog.qml:217
+#: src/controls.6/FileOperationDialog.qml:738
+#: src/controls.6/OpenWithDialog.qml:84 src/controls.6/TagsDialog.qml:110
+#: src/controls.6/TagsDialog.qml:223
+msgid "Cancel"
+msgstr "取消"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["6d15e60eb91f381ec9bbe74bed1f5876dcc284f2c8ac09a5d90fe46209a65a66",
+# "contextual:b0c04d8c906fd9c2b896947e98e8a95b43ce3f3da29b13034da90d05d88694a2"]]
+#: src/controls.6/FileOperationDialog.qml:536
+msgid "Cancel All"
+msgstr "取消全部"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["8aaa866240c30739c8dff7b0c8dbf315d9496f08deae8bc600bdb5466caae01a",
+# "contextual:1e9a87374e1b95198e6d7d5238bfdf602f88e745ac8577910f79ea81bfe2589f"]]
+#: src/controls.6/FileBrowser.qml:561
+msgid "Cancel Search"
+msgstr "取消搜索"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["35a890881284918f73466ef5b4fe8e6eac1d388645388ce5395927b62fb0f079",
+# "contextual:fc1819546e591f78c68dda414fcfea92aedae38a503fd74602394380b2a9b252"]]
+#: src/controls.6/FileOperationDialog.qml:488
+msgid "Cancel queued transfer"
+msgstr "取消排队传输"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["8aaa866240c30739c8dff7b0c8dbf315d9496f08deae8bc600bdb5466caae01a",
+# "contextual:588bd0159fefd8bfad791fff9b645c65a48c9a0cc5b19bdd6141269db3128958"]]
+#: src/controls.6/FileBrowser.qml:563
+msgid "Cancel search"
+msgstr "取消搜索"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["ce29be0644d097ad7b8cf79c2b4b393b83e988935fe01d7549b9662d50461e36",
+# "contextual:b7d36bb70b4214190df23052b7fa06ac5213c5d8effd89791d82fd43e12b09f4"]]
+#: src/controls.6/FileOperationDialog.qml:487
+msgid "Cancel transfer"
+msgstr "取消传输"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["ec3dc51b91d69edca61cff9584884d8073233fd10ca8e7c6744e19db37e1be07",
+# "contextual:6f17fcc03cfeed510198f8c7c04848b8f65985da844eef170f2baa814d549a18"]]
+#: src/controls.6/TagsDialog.qml:211
+msgid ""
+"Changes the name wherever this tag is used. Spaces and line breaks are not "
+"allowed."
+msgstr "此标签在所有使用处都会更名。不允许使用空格和换行符。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["d21527555100d3e80d41080290efbe11ae83c90d09b34a1fda697b851a0193f2",
+# "contextual:0af8c9c508ac83de66fbad3258104602bb1d3122252786ab354fd714efbeacac"]]
+#: src/controls.6/FileOperationDialog.qml:842
+msgid "Choose a name other than . or .."
+msgstr "请选择其他名称，不要使用 . 或 .."
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["4cc6857e13776a13d812b9eac9842a5acaca721c487ffc804b88843d6be8d5f2",
+# "contextual:cd8a84922168f9b8b598b353afcec466a6842d4348305dd826529778c3e39685"]]
+#: src/controls.6/NewTagDialog.qml:103
+msgid "Choose the color for the new tags."
+msgstr "选择新标签的颜色。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["1cef728a5380eb04f800ced0e2a5b67fb2ba114a08cd54f99ad5c354e9e537f4",
+# "contextual:d7b448f82d5475db86a9d8c776c3147901b1badad0f2bc0709d8866c4179b818"]]
+#: src/controls.6/FileBrowser.qml:719
+msgid "Choose whether to create a folder or a file."
+msgstr "选择是创建文件夹还是文件。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["55f1033fab69984267136ea40166c5b9c59286af0d1de3ca8e98300816fd2337",
+# "contextual:fb4639c6993130451e96f8b6ab3a275944673d83ab1480e2c60937b4c27253e7"]]
+#: src/controls.6/FileOperationDialog.qml:679
+msgid "Clear All"
+msgstr "清除全部"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["21cb26ee705cd4f86caaf83ec47473ba5f8f3dd78cf4b01964dec51cf7ce7788",
+# "contextual:e00126225b0e0701351d7b96db4cacd4ebb378138f19d16168d9612d835b709f"]]
+#: src/controls.6/FileOperationDialog.qml:639
+msgid "Clear operation"
+msgstr "清除操作"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["f75562426e772437a826d22e23e8abbef83b42ceb4029c427050cecfedd45b44",
+# "contextual:bca76f83290a919b82ed9ceabda00f21324214e7d06294425a78032cb70723d9"]]
+#: src/code/fmstatic.cpp:61
 msgid "Cloud"
-msgstr ""
+msgstr "云盘"
 
-#: src/code/fmstatic.cpp:46
-#, kde-format
-msgid "Others"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["070a8016fcc3dffbefd26e4d0c26cf5b7f46590ae9f1b65f0e2636581d05ffef",
+# "contextual:77b10f3ebe3d496ac6d5d6df0ea9b98e3c3780d2ad1a2a8a003af1ab021cbfe8"]]
+#: src/controls.6/NewTagDialog.qml:102
+msgid "Color"
+msgstr "颜色"
 
-#: src/code/fmstatic.cpp:47
-#, kde-format
-msgid "Quick"
-msgstr ""
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["07a8904ca67f42070d294d731fc6eb1f4a69820fd3ee38470416403ed067dc50",
+# "contextual:40802702420d41ae2ed5dd6f9b0e258658732f859098f67e4e7f307f55992530"]]
+#: src/controls.6/FileBrowser.qml:1259
+#: src/controls.6/private/BrowserView.qml:450
+msgid "Copy Here"
+msgstr "复制到这里"
 
-#: src/code/placeslist.cpp:113
-#, kde-format
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["bcda77b24ccb851bf7d97935c36b76b656a99280e478ddd9b6cd2771fc3f4519",
+# "contextual:7c8c784449e79d75ead9227d9c9d6306dea66d29a6409799fcf656aaa65c8708"]]
+#: src/controls.6/FileOperationDialog.qml:261
+msgid "Copying %1 item"
+msgid_plural "Copying %1 items"
+msgstr[0] "复制 %1 项"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["190a1d0373b8e5d0c51464282d9e7327d3f6c3d28b46e5b2406b7c04ec588383",
+# "contextual:907f146e1848e950846241cb262df813cf0f5ccaa189c7b2677d3e5dbcf787dd"]]
+#: src/controls.6/FileOperationDialog.qml:247
+msgid "Copying “%1”"
+msgstr "复制 “%1”"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["53891bfa6780a256b44eb02582eccc2c1b96576fbe6b72cb510692be37754687",
+# "contextual:1bbe68339a92d3cf131be8e36d64ae2c8b36c6c82686a25e3a386431af193747"]]
+#: src/controls.6/TagsDialog.qml:185
+msgid "Could not rename the tag. The name may already be in use."
+msgstr "无法重命名此标签。该名称可能已被使用。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["cde2cd071d25bbab4fab3c1956d3034b08c979a25c65bef0c816999e355f6561",
+# "contextual:76028f0dbb80d9f8214170357fc09b757d76ab5cd5cc63f20d9c0ff489f84d52"]]
+#: src/controls.6/FileBrowser.qml:630 src/controls.6/NewTagDialog.qml:61
+msgid "Create"
+msgstr "创建"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["043cc575a079607d879d760c3515e7a6df561f521aa121d6b1a46bbe3543f4ef",
+# "contextual:c8dd527b932b800b32de6418f9b95950507203b5509b38239e81194c8f0252fa"]]
+#: src/controls.6/FileBrowser.qml:749
+msgid "Create a folder to organize files."
+msgstr "创建一个文件夹来整理文件。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["635bd736a4bfa881730d7fa0556a56ddfead5f1a0ea298dda9fd2ef02516993c",
+# "contextual:6cfd99db1846b042b0c1ec5d9dfc6a5cbd0789eaae606bc2da071dd4b73b943b"]]
+#: src/controls.6/FileBrowser.qml:661
+msgid "Create a new folder or a file with a custom name."
+msgstr "创建一个新文件夹或一个自定义名称的文件。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["5c6e7c5659ec9a7a58cacbbd432680a4ca2d7c455dfd6a0d85f9ce44373c8de9",
+# "contextual:bb44ff13860d185b286e311f13ca89d6f3f36a830efddf045b3c797e771325ff"]]
+#: src/controls.6/FileBrowser.qml:779
+msgid "Create an empty file."
+msgstr "创建一个空文件。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["e9d61e11a75ca68a125f0a8de615aeecc4e564a9504c75f4095bb9b38af05a74",
+# "contextual:7118d454246aae2b27db5c435508a4657b133b3903eb6cf73f3ef31a8e2e6afb"]]
+#: src/controls.6/TagsDialog.qml:300
+msgid "Create new tags to organize your files."
+msgstr "创建新的标签来整理您的文件。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["7d0aa7e5800b1fb8845edecd469a76720df6e1e9ee722875493f823291b1f49e",
+# "contextual:201a59c4f47d42026b71336c9a1dddf83649ee49397a2445570ffe3406dc3376"]]
+#: src/controls.6/NewTagDialog.qml:92
+msgid ""
+"Create new tags to organize your files. You can create multiple tags "
+"separated by a comma."
+msgstr "创建新标签来整理文件。你可以用逗号分隔多个标签。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["70d0c1b33626ba4be4e1d36dd7caaff6fda083f227da2728f9afebff0c500659",
+# "contextual:77a5f9185508ea891a51e0fd5005e854f1e740e6939a070fddfd26dfd109de16"]]
+#: src/controls.6/FileDialog.qml:447
+msgid "Date"
+msgstr "日期"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["2f9daa828907b93ff8a00d41a16828e0c6388bf3a95dadf816c8ee9c3bdac37d",
+# "contextual:fb8ce66c3755eaf8eaca50215826934e0b9d65bf95b61b40383249c1b1de2720"]]
+#: src/controls.6/DeleteDialog.qml:47 src/controls.6/DeleteDialog.qml:106
+#: src/controls.6/TagsDialog.qml:149 src/controls.6/TagsDialog.qml:357
+msgid "Delete"
+msgstr "删除"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["e87a4daea2b8070e43b1d8f602f23ef0cdd95b4c00f29660f24b795ec1d2b163",
+# "contextual:3bfac73ac03650bdbe80900a43bd9e00468ba99337e9d90eea0deb2d00ad4b57"]]
+#: src/controls.6/TagsDialog.qml:145
+msgid "Delete %1"
+msgstr "删除 %1"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["32ce6f786367467e90d28b9b296004413dbf492672cb43dd04a407d588a886d9",
+# "contextual:b2e9fb7bf9bfaba82a13bc6dc5fe4f329340384f35d648dc0f072e4d72b945bf"]]
+#: src/controls.6/FileOperationDialog.qml:269
+msgid "Deleting %1 item"
+msgid_plural "Deleting %1 items"
+msgstr[0] "删除 %1 项"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["8d7bdd99a331a6503f88d48442e19c45cb2d68b7cbec15386e34c0985f27352c",
+# "contextual:b43339948417de8facb3a2a6316e225cdce5f383bb87c02b0676b7fe215f6088"]]
+#: src/controls.6/FileOperationDialog.qml:255
+msgid "Deleting “%1”"
+msgstr "删除 “%1”"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["a672a92cb38d4e9144ed215aa7f9ad1d3c7dba82f7c39323eb35fea50ff870bd",
+# "contextual:ef22f0a825108122f92e33e808dcf1207178a688312456f550e44f6bddd91e7d"]]
+#: src/controls.6/FileOperationDialog.qml:315
+msgid "Destination: %1"
+msgstr "目标路径：%1"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["2105eb517dfd10ebabecbb64f11cf53828033d7e1e65f833f9d2d0460bfcc577",
+# "contextual:9a2c90eb9449609782bddab18cde91a258bffde0a18f4727e4970113fb2e068a"]]
+#: src/controls.6/private/BrowserView.qml:409
+msgid "Directory already exists."
+msgstr "目录已存在。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["de53f6d00b25a75f032622b73ddf0bc77a750053b2737ff8904d622d7d91ddfb",
+# "contextual:b5557cbbaf0d2b60dbf98536a064cc97c225364e2b08173abe9b2059de04e6f9"]]
+#: src/controls.6/private/BrowserView.qml:371
+msgid "Directory name"
+msgstr "目录名称"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["2687ccdbb1d2288a8c7867ab8a17e3a70eade5d774aafd0d7eb7b12cbf8165cd",
+# "contextual:b7ba6d073ae7185b2fbb7ee45b59745b5f25f919d4aa52ca306c8128a4dd3aa8"]]
+#: src/controls.6/FileBrowser.qml:677
+msgid "Documents"
+msgstr "文档"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["3de8176ccbb0dccb0f17a4e24a6fcb0478f60f4cdb28020d025c9cf104e9db64",
+# "contextual:07b37c6a43fe002b6ed3a75dc98a37991b6b79c607bc86e6fbc92ce1d8ea44ee"]]
+#: src/code/fmlist.cpp:570 src/code/fmstatic.cpp:53 src/code/fmstatic.cpp:63
+#: src/controls.6/PlacesSideBar.qml:59
+msgid "Drives"
+msgstr "驱动器"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["051836569928a9f91145a70e00b212b62a06c21a97d2d828cb75acd3fbe851b9",
+# "contextual:1e5fb8f899c3025a0b13ed2f690299d03ed351cf1e0566fb26ee5d19f53d4503"]]
+#: src/controls.6/PlacesListBrowser.qml:138 src/controls.6/TagsDialog.qml:344
+msgid "Edit"
+msgstr "编辑"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["cdcd9666ff7354e7972459d565db53aa3c667617f41f44df6171d73d19180eaf",
+# "contextual:562c3350a085b0849231bbfe27e3ee3766dc91dd408722600a21213559eabe01"]]
+#: src/controls.6/TagsDialog.qml:165
+msgid "Edit Tag"
+msgstr "编辑标签"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["08735ac0d2d4fae32872cb0c6c0b84c468fd21844e7c7fc5d2fa3085aacd21dc",
+# "contextual:927422630219fb79dd73bd613a102a67f70c72cf3a0b5191960435f6c8809407"]]
+#: src/controls.6/FileBrowser.qml:518
+msgid "Empty Trash"
+msgstr "清空回收站"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["a08a29091ab86b646cc31ab6d68022081846da69ff66fea38fc55cef90d91ced",
+# "contextual:6390b902e18462ab9be03f3c1dcd01c677d19bbc885ebe07387605101dad7354"]]
+#: src/controls.6/FileOperationDialog.qml:840
+msgid "Enter a file name."
+msgstr "输入文件名。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["bdd7937be2c3e2f1ee782852f58ae30b2e1a65d5cf0f6aec0f95989c97532bec",
+# "contextual:e4de4d65ff19092ad00e028442a9898aad62f32294b4247e32fcfb0ab7446af6"]]
+#: src/controls.6/FileOperationDialog.qml:887
+msgid "Enter a new name for the file."
+msgstr "为文件输入新名称。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["d0ddb9be9980ad66ddcdb01503bfa5c0598deacd8f93d3dcb841dadcc91b6e10",
+# "contextual:62059747238b134d3f49616b1f9a2d87db3e41a6789545aa66740999c77baa8e"]]
+#: src/controls.6/TagsDialog.qml:201
+msgid "Enter a new name for the tag."
+msgstr "为标签输入一个新的名称。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["0bc1fb72ae1be5c5f95031df7a72d2dd795c5405548e9098e81f90c64190f52d",
+# "contextual:14469265f31cd1897557ed061319a70d1cd33e175f5fb6be8b5e3f2cf0923176"]]
+#: src/code/fmlist.cpp:219 src/code/fmlist.cpp:380 src/code/fmlist.cpp:1031
+#: src/controls.6/FileDialog.qml:270
+msgid "Error"
+msgstr "错误"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["28384d7afd2e4fa66084f6803b9d3cb3b1c1ebb0a4ecc4cc97706745405e5df4",
+# "contextual:2b0b58c3737d34cda87468ce4750b88ed4a2a9a9e1a5aa368adf2af2d2a9a5c3"]]
+#: src/controls.6/FileOperationDialog.qml:282
+msgid "Failed"
+msgstr "失败"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["50252b90cdcd254156707e6531742724eacf8129baeef7cf02cbcf92b29c07d0",
+# "contextual:2dfbbc84b637e210b1cdbfd3889f34d2eed1c2e8e4539a4f8ddb66c132eb8a9d"]]
+#: src/controls.6/FileOperationDialog.qml:236
+msgid "Failed: %1"
+msgstr "失败：%1"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["c0d4d842866cbefb3aee40d7b2f2d01fabd7f9f19bee1cbf7eede89a85ef27c6",
+# "contextual:b2db755ab63fb651d3faada88abbe1b1efc548a32a6f076aa155d6b414610d2e"]]
+#: src/controls.6/FileOperationDialog.qml:237
+msgid "Failed: %1 item"
+msgid_plural "Failed: %1 items"
+msgstr[0] "失败：%1 项"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["60a53514eb9228a2cee1e6914eb36819fd13716e5df64eb5e9dd1868ebda5a0b",
+# "contextual:539e74bb4efbc4d3f64be60c5687a55e5d29b19c1fb3cefade3256512a3112d6"]]
+#: src/code/placeslist.cpp:152
 msgid "Favorite"
-msgstr ""
+msgstr "收藏"
 
-#: src/code/syncing.cpp:207
-#, kde-format
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["39932f24fe11a6baf55145a8ea05e1abd8f773d4a98a0785ca27183f2ececedb",
+# "contextual:5b59f3b42aa1b1c02b4fe38eb23ec451623279efab4061bda2eb7a1e28a2fcc5"]]
+#: src/controls.6/FileBrowser.qml:701
+msgid "File"
+msgstr "文件"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["bbd2a22f3a5456cf417f3dc990e69bb55cb3612bdd396aa95eab6ac99a3a2251",
+# "contextual:168fd7f9da29681fc19d57d6b362142b399e3bf433a3aac10f60024cb5d09275"]]
+#: src/controls.6/FileOperationDialog.qml:724
+msgid "File Already Exists"
+msgstr "文件已存在"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["ad374294923768b7d26a8c62a040e91ea8e2f562908a408d7c9c4de9bff80e48",
+# "contextual:664dbc5b16b4e88e501d9d0468a1ab28a4d3be657e9180f547d7a072b77bab44"]]
+#: src/controls.6/FileDialog.qml:338
+msgid "File name..."
+msgstr "文件名…"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["b5f15473fdc0fefe54938ded6af1586874e43b8b6012627bf5fb325f75912cc3",
+# "contextual:bf1f96f02a59df96f8ec75f8058cdbc01e7e5f578ca5e686ad7d35b19901f9b6"]]
+#: src/controls.6/FileBrowser.qml:448
+msgid "Filter"
+msgstr "筛选"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["345943259109712341c48be84f0febb6ac4070cd5cdc46c9276605619344ebec",
+# "contextual:5f726ad6b630217c9fb194305ad177d24aa4f22a53ce9a922d648711e623fb97"]]
+#: src/controls.6/TagsDialog.qml:262
+msgid "Filter or add a new tag"
+msgstr "筛选或添加新的标签"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["7c7802d8adaed72ea86051956b6ce37dad9c0af105bd42bd5635f64365324e2e",
+# "contextual:45b56e18a6c2ec0b0be83dcf0c86b1abee898c7daec336c68bfa1f693d5e1e5e"]]
+#: src/controls.6/FileBrowser.qml:688
+msgid "Folder"
+msgstr "文件夹"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["967a645d58cdae2e5e2e235856f7eba4ee1b7f372af149f040148f2785f169bf",
+# "contextual:69fdec3c539722cdd007e8d9e6d23a3ff526253b2e2c99da9d4f621420244104"]]
+#: src/controls.6/private/BrowserView.qml:421
+msgid "Give a name to the new directory where all files will be merge."
+msgstr "为新的合并目录命名。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["e41ecc67ca28ade2108f332662a6c114273e20eedb963eb3ed064e2c9d0c5b0e",
+# "contextual:913c497115910e73ad6698d78566acf60cb22a3e90df72da3939f4782403c4ca"]]
+#: src/controls.6/FileDialog.qml:417
+msgid "Grid"
+msgstr "网格"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["76acfbf2e9e3914ed9ebd62e8aeac6e2bdac75d4a822dee648f59edb3aabde56",
+# "contextual:034d8e2e4e935cedb604035b2746ea18ff1913741a85b43232c9b3de08db4109"]]
+#: src/controls.6/FileDialog.qml:510
+msgid "Group"
+msgstr "组"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["10f6c8db8a48e1da638d852d92ed5f7b58eb1a4ddd18b4f5e2d2e6a5134b72a3",
+# "contextual:e3f4e2a0eefe1d4817f95cbe301bcdcb92a94dd9e6e3f93547f52f9c5566f724"]]
+#: src/controls.6/FileDialog.qml:384
+msgid "Hidden Files"
+msgstr "隐藏文件"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["145219e726b87790e7b498ab08dc15f50d1261ce1be942999aa42a87b8bc79df",
+# "contextual:2d2dc9d9711e2a3b60a9e085b8f52c5445e1f647ad4c227f55b32861f4e419a8"]]
+#: src/controls.6/PlacesListBrowser.qml:143
+msgid "Hide"
+msgstr "隐藏"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["4d9f6fa1861278ff9f973a504654a6e69602a915d2cc907fb57f5107996f940d",
+# "contextual:8ef5e5d20930ee3677f1fa224feacd9d3de490d6d8e0e762b4b563d96db5f013"]]
+#: src/controls.6/FileBrowser.qml:718
+msgid "Item type"
+msgstr "项目类型"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["0497c6bc781395bf5fd8a0468f240868de94c5a10ed8e26c4667c58f8b18bd57",
+# "contextual:89d1e4349164267a75e281329d7957ce6135ffc36cf5d3c9f7b0181fa10e3249"]]
+#: src/code/fmlist.cpp:313
+msgid "Items you delete will appear here."
+msgstr "您删除的文件将出现在这里。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["14c815ce24399e63fa3ef6f95cf5726706bd4578c90cc0506d8f785ebb8c5306",
+# "contextual:5d79c201f6379ca0c92fd2118ed817e7941a7fc36df5e015749c1cd51d1e29f4"]]
+#: src/controls.6/FileBrowser.qml:1284
+#: src/controls.6/private/BrowserView.qml:476
+msgid "Link Here"
+msgstr "点击这里"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["aedd6814ff8c516cb88154109e0ed6f00d3501228eed82427b8f52dd98d6cb80",
+# "contextual:4dc977854aae3e6ddc11d033da8940feec1026efd7f492ffb11e6500603af298"]]
+#: src/controls.6/FileDialog.qml:402
+msgid "List"
+msgstr "列表"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["aaca7d941e15324b0bf02c2a6854b3ec66bd45c3234a5be790dbde33f5df65eb",
+# "contextual:fdae0f2758ee7a9c118ca52d6557bc1a0bc28bbea85732ee2e29edf646c9ca90"]]
+#: src/code/fmlist.cpp:514
+msgid "Loading content"
+msgstr "正在加载内容"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["d14957ed3cfbeb726f7b715467b328b5d1d1399159f5ffcc4306ab48fbbed6ee",
+# "contextual:5fee93b6397fe40bc7a3bac1dd971e682979b2d3d2712206669c59b9963f504c"]]
+#: src/controls.6/private/BrowserView.qml:413
+msgid "Looks good."
+msgstr "看起来不错。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["b07ece27010021a8e34bbd8082fb463ab66baeb160b1b45be41650aac0bc409a",
+# "contextual:3554fe165c475fcb6edcfcefd91444a85f5eee1235641a1a47a1c1bd1ddc371a"]]
+#: src/controls.6/private/BrowserView.qml:373
+msgid "Merge"
+msgstr "合并"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["69e66a875c7d042e8cb8c984af95c66539d764817392709d24341affbad2c6d5",
+# "contextual:fe1b6bd868cbd64460c28e4cbfdbe2085231a7f769ddc6cad9ee208ce9f340ee"]]
+#: src/controls.6/private/BrowserView.qml:420
+msgid "Merge %1 Files"
+msgstr "合并%1个文件"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["4357d55b6eb3b3386c8cf1ee1025686be6042028bf81610d4a6992dd1d0fc44d",
+# "contextual:09fcd7c5707717a83fb995890200bdd87997366cebd5c1d82ad61eeb3945ba3a"]]
+#: src/controls.6/private/BrowserView.qml:434
+msgid "Merge Here"
+msgstr "在此处合并"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["66322a08a2856310fa9aaf8fcb8502720f9454b1daa1dcf5256de3bd97a28d16",
+# "contextual:9b05bfae8ba7a862cbc0eb226424df400ebc23c781614602fe81acd693260922"]]
+#: src/controls.6/private/BrowserView.qml:423
+msgid "Merged files"
+msgstr "合并后的文件"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["682d211b7142758a2655363b0aa593e47af92ebdb63517372601d8e43d2636ac",
+# "contextual:65db686b2a0455eeb480e06e782f4a9472b9955f7856a6ccb7e41bcfc872c488"]]
+#: src/controls.6/FileDialog.qml:459
+msgid "Modified"
+msgstr "已修改"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["d2abd027124e192d208eda31e484791bb1deaa1d81142f2d851455de367eb2c9",
+# "contextual:f00de19a707baff904fd2ecb05fcd7bfd112ce5923e950b23edc8e11e90efc31"]]
+#: src/controls.6/FileBrowser.qml:1271
+#: src/controls.6/private/BrowserView.qml:463
+msgid "Move Here"
+msgstr "移动到这里"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["6aff07949cb5fba2323d1c554550bf2b5bd99176fc86af617efb3ed8055f693b",
+# "contextual:fad6f6382a6b4c66995ae607c908ce40e4ce8cdfb51609c42350ff79aee539e4"]]
+#: src/controls.6/DeleteDialog.qml:47
+msgid "Move to Trash"
+msgstr "移至回收站"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["7d7dfddab57e1f5b55523bf5abe39088f4809b45fbb0b247096cadbbde75929a",
+# "contextual:81b647789243622f8216765a8f3e34b01eff3ed34f862ea1ba93ac605336e158"]]
+#: src/controls.6/FileOperationDialog.qml:265
+msgid "Moving %1 item"
+msgid_plural "Moving %1 items"
+msgstr[0] "正在移动 %1 个项目"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["e312bb929b215c3638e142d092f0a0d05b966d9876809c00bca2b631299f5795",
+# "contextual:63b374d70bdcefbfc5e9e9b7c538cd64a0192ef5d350df7e73779e0c3f9b1eb4"]]
+#: src/controls.6/FileOperationDialog.qml:271
+msgid "Moving %1 item to Trash"
+msgid_plural "Moving %1 items to Trash"
+msgstr[0] "正在将 %1 个项目移至回收站"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["4213182727d9acd8d0d8eb6b54f34d2f0a2eb6c594c13e0e8923b6aec3d6a5fd",
+# "contextual:3ea06e754ebcc0741a0bc2d68bca2a9d0b0df50ac35fad4c0b5c857515bab747"]]
+#: src/controls.6/FileOperationDialog.qml:257
+msgid "Moving %1 to Trash"
+msgstr "正在将 %1 移至回收站"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["c09cfeff1e18391d83cc88686e977b364dbbea2cb59c8bcd0f1695e0624adcb9",
+# "contextual:d692eae40e0e253a31860e00b72bfb77afb6f1d3d40bde299a933af7afdaecb3"]]
+#: src/controls.6/FileOperationDialog.qml:251
+msgid "Moving “%1”"
+msgstr "正在移动 “%1”"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["d44e9b3d3b31d37b4f0cd94f7861383519f9ec0cf59b953596627a3e7706bfbc",
+# "contextual:99b3fad755f54381422b588a8fabbb5d064c776003c81ff06de014b1bc15d050"]]
+#: src/controls.6/FileBrowser.qml:620 src/controls.6/FileDialog.qml:483
+#: src/controls.6/FileOperationDialog.qml:834
+#: src/controls.6/TagsDialog.qml:209
+msgid "Name"
+msgstr "名称"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["dc0d8568a2dc8c879b1f8fdfdda1a8b9af92b5fae435d9215191674f207f4145",
+# "contextual:c85ff02a0ad286e0709b134cf53b7e4c7790b535dfb21211d86b1140228aee34"]]
+#: src/controls.6/private/BrowserView.qml:355
+msgid "Name of the folder that will contain the selected files."
+msgstr "将包含所选文件的文件夹名称"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["d17717e2516062312fc1caca3324cc6c6c008a4ed3a712f06034e51590ed5600",
+# "contextual:af2f7c764b07822486f44f5231334c157b4d9bbf6f26570a3ea19ba2ad08bd0b"]]
+#: src/controls.6/FileBrowser.qml:627
+msgid "Name of the new file, including its extension."
+msgstr "新文件的名称，包括其扩展名。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["5ea400c85d7aa7c3303927f0ce1daf6bbec0faa3de652045a2a16fc4a30f5abb",
+# "contextual:ebf68678e5ae2d239252d85204732e1735a8778731c03f5e0efc7c15568c0d8c"]]
+#: src/controls.6/FileBrowser.qml:628
+msgid "Name of the new folder."
+msgstr "新文件夹的名称。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["55ae5f8ef85840d5ed9e65d25155a96fa0a7e8839bc2d835b4d2ac0aa95c5275",
+# "contextual:51dae6777744d1ea7ff4b7371989014a8194c9b29d0266c8bee2fd9660faa82f"]]
+#: src/controls.6/FileBrowser.qml:660
+msgid "New File"
+msgstr "新文件"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["97b6518a5a2f47a8807f64f8e7e562e0f419798f43754e0690181818bac1d098",
+# "contextual:2324a932a58c33677ed0e39e07595d698230143f6fbae5689fa81c251c9feabc"]]
+#: src/controls.6/FileBrowser.qml:660 src/controls.6/FileDialog.qml:393
+msgid "New Folder"
+msgstr "新文件夹"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["7b545b05f46129d5fc46bee0180b93f251fea0c4d970d9ccb65c2bfae8c8d4ab",
+# "contextual:cf2b8f22010401f7191e169c0a5dfd8f049993da224bc2469ef79f587636df6c"]]
+#: src/controls.6/NewTagDialog.qml:91
+msgid "New Tags"
+msgstr "新标签"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["92ddb51db6c45cf7c4fc851fe11f7f3a88b486bea25ce47f5211000a6083d3c2",
+# "contextual:4d9192e90a62dcd1917f6df0a7205181087e33874b4901c12d81d3e9cb9d8279"]]
+#: src/controls.6/FileBrowser.qml:991
+msgid "New name"
+msgstr "新名称"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["f65953d39c0f0fbdc6e8f85bb688b0884ed3b8b6e4f0268e48182fe262bd0bb4",
+# "contextual:c70974190179471b3313c08a82c387fa702192bea929a3e1fe9bcd7188e5bc7f"]]
+#: src/controls.6/TagsDialog.qml:299
+msgid "No Tags!"
+msgstr "没有标签！"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["f8b7c9d1a0258e5841125c7c5f55747765d2930389700ea3c12f94523b676623",
+# "contextual:70f1dbdc40dae10d599e133782762df076c4c95ff0387cc740bfc0cfe37f19ef"]]
+#: src/code/fmlist.cpp:1031
+msgid "No path to perform the search"
+msgstr "没有路径可以执行搜索"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["5c8c0ad69c25b35a72681c5f31fb2ca6bae88978181efdf11c88207bcc48459d",
+# "contextual:adf204cae575159e6844fd91081378be803cba9687ea3ad1283a0c6b95441044"]]
+#: src/controls.6/TagsDialog.qml:274
+msgid "No tags yet."
+msgstr "尚未添加标签。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["1df590699b0cc9ff7a154b758af7f1c344326df18ffd60b23c3972f19d55d92e",
+# "contextual:aac31572e9b5a865aca70df25cf40b57ed9388bcd7c869d50669f5e971f7fddd"]]
+#: src/code/fmlist.cpp:320
+msgid "Nothing here!"
+msgstr "这里什么都没有！"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["c771248e511fbf9328abdf31f3f2472d14940144c3ef819c3ec3bd8c2631738e",
+# "contextual:2b6b71d54ed1c2eacf437f02a5f8cbd5fb08e21f2d8278f2655b22dcf8cace46"]]
+#: src/controls.6/FileDialog.qml:223
+msgid "Open"
+msgstr "打开"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["b8a8aa31414a306dda203479b617b9f6ea4c9cff549a17b7791283312cd8f1e4",
+# "contextual:393d22951c3c6753b2dda13e2c40af244ad2f184637222b9dedd3ede6a9bd099"]]
+#: src/controls.6/FileBrowser.qml:1297
+msgid "Open Here"
+msgstr "在此打开"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["a10b7109136d8bcaa4b6b97c43c854e195fcc4165a8d647e791896bccd7eea0e",
+# "contextual:0a40cbe929435193e71ae77ec680ad6c666946a336fb2febe3e07d224528430e"]]
+#: src/controls.6/OpenWithDialog.qml:74
+msgid "Open with"
+msgstr "用...打开"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["0c3b4cf7aa259edb1b6f67e65a42dc91054928dcd727b159aab5f52a3ca75613",
+# "contextual:ad5a76d1e472d4f1914eb3de598f534fe52a6e445bfa0eab62932ca3579531c7"]]
+#: src/controls.6/FileOperationDialog.qml:629
+msgid "Operation failed"
+msgstr "操作失败"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["d2909f1647e7c891a8282759b2eaa961e84620ff04cda7b8b5478cb540d74fa4",
+# "contextual:296e0822599b01520ddd2efdb37987a4c0f0d747ff85ff73b53a28c79f296ad7"]]
+#: src/code/fmstatic.cpp:64
+msgid "Others"
+msgstr "其他"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["4ce4c98eb27e4b6592455094409dfaa9ea260f54f15e5f37a707692baf677ae6",
+# "contextual:46da524e0c82ad0ffbaf0e152020597fe03e94e8125adf31692915fc0bf148a9"]]
+#: src/controls.6/FileDialog.qml:275
+msgid "Overwrite"
+msgstr "覆盖"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["1d5e1deb49875502776743e11d600cf5a4b29c8349b3da30ad157f72e20babaf",
+# "contextual:ec4e1436d89b28a699a72fe4bf1b032d53912185dc4c99ce4bbc420a4c511cfc"]]
+#: src/controls.6/FileOperationDialog.qml:263
+msgid "Pasting %1 item"
+msgid_plural "Pasting %1 items"
+msgstr[0] "正在粘贴 %1 个项目"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["5d05c43c563472314c0b5d3d5618e63dcd24ec880fe2f2ecd09128ad3225b137",
+# "contextual:c9c5629682b7b81eb306b2fc05d3cb05254794483dd2c841aec1a82049db6bbb"]]
+#: src/controls.6/FileOperationDialog.qml:249
+msgid "Pasting: “%1”"
+msgstr "正在粘贴: “%1”"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["18c5afa52b0ded3ab42b93882a9defc1e6c1f6d8cb839de5f2080fbe2c61fc9f",
+# "contextual:76fdc87ec5f8d878e997ec6ff6d8c8acc28cca400ba5cf3548f59acd13806c6f"]]
+#: src/controls.6/FileOperationDialog.qml:472
+msgid "Pause transfer"
+msgstr "暂停传输"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["eb0c326b60ae897a19080c0b21565029be8da614a7dd6ecad97da24f4cb8fc90",
+# "contextual:4cd681aae7d9bfa86d9e79b7d8c9b8353c10015549304fc4091d0ab74a2fd3d7"]]
+#: src/controls.6/FileOperationDialog.qml:278
+msgid "Paused"
+msgstr "已暂停"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["72c8d16179c1ef87aa62cdfdc7defc98d601026ea321bce34bd7ba22a39d77b4",
+# "contextual:7154dcbf46c72a99d92f5d582b3d5d4b3ad35cd99755cfce7f9dead1b5b07d95"]]
+#: src/controls.6/FileBrowser.qml:960
+msgid "Pending files"
+msgstr "待处理文件"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e",
+# "contextual:5ed89cab1b3745aa1c42d3d6fec5d0af75d5b49ce6f2dc9441ec410dc71f589e"]]
+#: src/code/fmstatic.cpp:51
+msgid "Places"
+msgstr "地点"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["5ec56c17017b3b128141667477090e3cfca97556eae95fec3524495c1ad73bb0",
+# "contextual:ce897ba0af1722564038da928192e2f924c2739938ec8cd73726d167859a34c8"]]
+#: src/controls.6/FileOperationDialog.qml:297
+msgid "Preparing operation…"
+msgstr "正在准备操作…"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["db945cfe9f9f8ffeaa77a3d34d81a7deae3dfc94e96d5f618093bdeba5b4db62",
+# "contextual:ad95374d5379b3f4fd89b5133e9f6830a745b5bfc448e707488a542546b6ffec"]]
+#: src/code/fmstatic.cpp:65
+msgid "Quick"
+msgstr "快速"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["7ba00927dde9122f96860ec7221e00a828ad0c5bdcbf991373d7e0a9aa4a9279",
+# "contextual:527d6765e1c156b6d06c6d2cd738d31294a14607277e6b1e9f9f72e1c7fd4346"]]
+#: src/code/fmlist.cpp:568 src/code/fmstatic.cpp:55 src/code/fmstatic.cpp:62
+msgid "Remote"
+msgstr "远程"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["5d42f952b17a531df1c486918191d2c238ba7a390554890f12b1c1a0b748740c",
+# "contextual:a18483490a869032c54155e4cd57f26429bed7a4ce28ab2550e3b116acc5c712"]]
+#: src/code/fmstatic.cpp:56 src/controls.6/PlacesSideBar.qml:87
+#: src/controls.6/PlacesSideBar.qml:88 src/controls.6/PlacesSideBar.qml:98
+msgid "Removable"
+msgstr "可移动设备"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["2f9daa828907b93ff8a00d41a16828e0c6388bf3a95dadf816c8ee9c3bdac37d",
+# "contextual:e5c4c541f8e1c85a1f370b283af03ba1e84c3c7fb274fd31e2c3523f7f16a6bd"]]
+#: src/controls.6/PlacesListBrowser.qml:148
+msgid "Remove"
+msgstr "删除"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["0d0cbac2eee541136ec2dbba111676952076525a565f02bf688c31970ece1f1a",
+# "contextual:1ee15f5c6fb7dc0f8c27557e055f84df2c94807547d4bc89fe702681701b07da"]]
+#: src/controls.6/FileBrowser.qml:826
+#: src/controls.6/FileOperationDialog.qml:744
+#: src/controls.6/FileOperationDialog.qml:864
+#: src/controls.6/FileOperationDialog.qml:886
+msgid "Rename"
+msgstr "重命名"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["eda354f185ea7150afe0eedff61515908793b5ac0a44519eba809eaa51449c86",
+# "contextual:d07205e62ac80898b4d1353099bb156fe08ff1485465caa81101a0825300ecb7"]]
+#: src/controls.6/FileBrowser.qml:806
+msgid "Rename 1 File"
+msgid_plural "Rename %1 Files"
+msgstr[0] "重命名1个文件"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["d771db8f0b8539a539b762ab81655c8ad1c02160a776272cfcf20a1e10e9e803",
+# "contextual:46d1a7b0482408e12c58b7f80986363505b114bb2dbcae28c8a7fbdd489d2e43"]]
+#: src/controls.6/FileOperationDialog.qml:267
+msgid "Renaming %1 item"
+msgid_plural "Renaming %1 items"
+msgstr[0] "重命名%1项"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["752e26ddda269f367b0502163b9e41aee1b78eef8a28a931a7697e58430c671f",
+# "contextual:e3106cc67d5b8aa1d05950b9c8d608d7a8eb95d5e181bd35cfa052236521f5d1"]]
+#: src/controls.6/FileOperationDialog.qml:253
+msgid "Renaming “%1”"
+msgstr "重命名“%1”"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["131b13aa265996df5823e98d08c6e48659c1ff809eb97baefa528ce8e3b48021",
+# "contextual:f9ea11f837ee3bb162282fa7b9f513e43f24110f6c6f9dd7c0fb057c74e9ab6f"]]
+#: src/controls.6/FileOperationDialog.qml:744
+msgid "Replace"
+msgstr "替换"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["94c3e1c8930873353918c9ed3810a5b55ecd465af7944293f3d6989d6c1afbf5",
+# "contextual:2c684d468df40484734f547742afc343c46708ba1649b8df58ec01b651d181e2"]]
+#: src/controls.6/FileOperationDialog.qml:471
+msgid "Resume transfer"
+msgstr "恢复传输"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["42ee2863b6d776ffdd152c2b10998745c88982692a5d0bc3e9edbdcb7b144dae",
+# "contextual:59e1e4efbec3bbcfe070cc8283ace6ec3c6639ab6bb67a1b0ab20ec3615a326b"]]
+#: src/controls.6/PlacesSideBar.qml:78
+msgid "Root"
+msgstr "根目录"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["a3030bf8f16dc63c6b277564c68f78a3be5abe5f2907c51826dee7184ff793fd",
+# "contextual:4bfdd2fce3163ff8b243141bacce946a02af9e16ea62ea9616afdcf063c20576"]]
+#: src/controls.6/FileDialog.qml:223 src/controls.6/TagsDialog.qml:104
+#: src/controls.6/TagsDialog.qml:229
+msgid "Save"
+msgstr "保存"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["cdb48bb312c1a1a9bc5453cab47fd2e5cb4ef61f779a5f4ffdafe62287f81efa",
+# "contextual:eedbfa4419fb19af56b522990d504ff8c813eeaa16d54889fc37901c38ffaf5c"]]
+#: src/controls.6/private/BrowserView.qml:330
+msgid ""
+"Scanning this location for matches. Results will appear here as they are "
+"found."
+msgstr "正在扫描此位置以查找匹配项。找到结果后会显示在这里。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["44ce7ae909bbb28bbbe3cbbba8d617b71217869d62741b4c104dc123a6ef603d",
+# "contextual:4576e94d4c1a30e71c1d88972ca9981b7aac0cee0c39c38a5f61ac91455e6beb"]]
+#: src/code/fmstatic.cpp:60
+msgid "Search"
+msgstr "搜索"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["40fd35e2bdc0f27734ae5ce5265a1b45a96676c7e9b9db013c92ca522d6a2ff1",
+# "contextual:8356f35d4b7aada89b14852e962e97f356d5407ab79936036afb4d5410c15f77"]]
+#: src/controls.6/FileBrowser.qml:1782
+msgid "Search: %1"
+msgstr "搜索：%1"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["d76070b24357be060d7c332322098a374be469e63439f1d347a9f6a938e52f40",
+# "contextual:a828afbdb0c5606845343113bcd77894eb4202b437a391042c07066edbf3960b"]]
+#: src/controls.6/private/BrowserView.qml:328
+msgid "Searching files…"
+msgstr "正在搜索文件…"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["687361377626a61e8cf9fe83272996a3c966918ac17d703f522ef3c0ef127319",
+# "contextual:e827e2e11fea371fce3771980d11fa40a273e80194b1e395c25895358c0870fc"]]
+#: src/controls.6/TagsDialog.qml:252
+msgid "Selected files"
+msgstr "选中的文件"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["64139bc9c734f4244e758e3913598810b4eab65d57ad5a01e3dc96b0797e848c",
+# "contextual:07cda2e042b60566f6b633da69ad081bd3636a39e40271a555a0df1dd1e9cb5a"]]
+#: src/controls.6/NewTagDialog.qml:47
+msgid "Separate multiple tags with commas."
+msgstr "用逗号分隔多个标签。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["760e9b52553fb738c1238d23efad376a18d56d21b30ce07f9d7f92ab628beaa4",
+# "contextual:2c24ce76d504a24a2a83b2cbcdf2170eb1b14ca36ce371e8797a18ee3478d235"]]
+#: src/controls.6/FileDialog.qml:497
+msgid "Show Folders First"
+msgstr "显示文件夹优先"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["50db7447b966f5ef60a1d5fd1ad9f605ed40138f068015543745c9a227207f6b",
+# "contextual:e4c5b2c7c9b7a9bbc1749964752cbcfa133b3286a9a9b67a5a4c225a3d056cdb"]]
+#: src/controls.6/FileDialog.qml:471
+msgid "Size"
+msgstr "大小"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["a3434acddb75d8fbaaa4ab25df0f13e07e50d39b8d4e552c17cce1f25d326bd9",
+# "contextual:1656482b6a87d009f4d004c4c96d2f1e14068f87691495cad2f1c2d39e966b42"]]
+#: src/controls.6/PlacesSideBar.qml:59 src/controls.6/PlacesSideBar.qml:433
+msgid "Storage"
+msgstr "存储"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["1d0fd5f9336d9103b3ed62c663b44b847af5d14203b2259ddf35507659de5908",
+# "contextual:97781d4c511eebd8647726d9dd64c08dd6595e328f1ceed7be965470a1a40144"]]
+#: src/code/fmstatic.cpp:59 src/code/placeslist.cpp:158
+#: src/controls.6/NewTagDialog.qml:59 src/controls.6/TagsDialog.qml:55
+msgid "Tags"
+msgstr "标签"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["edce2ac89f02d6193237b8a4f3b3f203786a3b75013aa21804c215cbf43c51b8",
+# "contextual:a2047f63d548e01e61c0005a59720c7eb403e58f3926e3837839089a31044f02"]]
+#: src/controls.6/FileOperationDialog.qml:844
+msgid "The name cannot contain slashes, backslashes, or control characters."
+msgstr "名称不能包含斜杠、反斜杠或控制字符"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["0c3b4cf7aa259edb1b6f67e65a42dc91054928dcd727b159aab5f52a3ca75613",
+# "contextual:2f06f38ed6c411f37ec04429948c326404ed73758daaed22ddd6c49189f9cecc"]]
+#: src/controls.6/FileOperationDialog.qml:292
+msgid "The operation failed"
+msgstr "操作失败"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["6d09f5d7e9ef1317d03e3e7b33d34398325df285642930152a35546a157ac1a9",
+# "contextual:30f32402e1fd92e838188e145539a069449b44dd25f93a5ea362cac12441a90b"]]
+#: src/code/syncing.cpp:187
 msgid ""
 "The remote server requires authentication to serve the content but the "
 "credentials provided were not accepted (if any)"
-msgstr ""
+msgstr "远程服务器需要身份验证才能提供内容，但提供的凭据未被接受（如果有的话）"
 
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["113106dcabf5ef111cb519275724a6397d2dd873bed8ec8d90c24b4cf086d8d5",
+# "contextual:a530448c220762b37bfc103cc4c7d0dd1c2abf6b9dfb5cb3158e47354b717f8b"]]
+#: src/code/syncing.cpp:276
+msgid ""
+"There was an unknown error with the remote server or your internet "
+"connection."
+msgstr "远程服务器或您的互联网连接出现了未知错误。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["3f6c7fd6f3dec8cb1fdb5a32a49c8fc446512c5d563a15140aaf8c176747b7e4",
+# "contextual:8d298a9d12461417e08e520fd1eee523408a173e35b5c8e44c35ff339e8072e8"]]
+#: src/code/fmlist.cpp:219 src/code/fmlist.cpp:380
+msgid "This URL cannot be listed"
+msgstr "此URL无法被列出"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["357e53f7047868fe39c8000ce863ee903b8b31e46e1912c2afc60a8e79829dd8",
+# "contextual:466c5d8e4d769f303df987e369f5cef0657a488c097a6a435ed96a55f4cfea00"]]
+#: src/code/fmlist.cpp:321
+msgid "This place seems to be empty."
+msgstr "这个地方似乎是空的。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["83d7141f672eecfee619f2e58226ba6139813498fdcd162705936d0a995bc96c",
+# "contextual:351aa7159b27916f7b6f9b74070075b6f25588dbb78655d585e71c286fdfbee7"]]
+#: src/controls.6/FileDialog.qml:362
+msgid "Toogle SideBar"
+msgstr "切换侧边栏"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["ba35dc23b245e61ec1f398934861c13d8cd1d4959c1a96a50cac9de17817c7ae",
+# "contextual:9f3e3b90e956dbc200a60f04eddabb60b12f7cb9e6c6ab5f97b6908a4030fc00"]]
+#: src/code/fmstatic.cpp:58 src/controls.6/DeleteDialog.qml:106
+msgid "Trash"
+msgstr "回收站"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["510edac5620c8473ad654f96957d788fa2f865405f17f3aa6c3f0693c029eb5f",
+# "contextual:a7d3f7ddceda01c050c2e39f2cde31fc2a9a74c05f1664bcf49be0cc28d7e41d"]]
+#: src/code/fmlist.cpp:312
+msgid "Trash is empty"
+msgstr "垃圾桶是空的"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["ba40014ff496f64e755492a5c6243cc0222a5d3e4b795ecfea7c9bed809adaab",
+# "contextual:8e5d99617c6a339213d6a19e6de64bd82ede816c1f6b40bd0480da745429355d"]]
+#: src/controls.6/FileDialog.qml:435
+msgid "Type"
+msgstr "类型"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["4d8c1c5b42830791a4ce99f630fb9f02ba08c67c5299d46d6cf76661bfd03584",
+# "contextual:4a1daa4b2eafce8e0ab2eb100820ba680a433c22831acd37002df0dbf75ae9a8"]]
+#: src/code/fmstatic.cpp:57
+msgid "Unknown"
+msgstr "未知"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["06bc14b60f3598a3fde833340ee93e8c934fa6eff21bbd6a6df354528b53af01",
+# "contextual:ddb56f2d1173f13ed484ff1365c69d1805903a3a562eb74357646181d291d573"]]
+#: src/controls.6/PlacesSideBar.qml:473 src/controls.6/PlacesSideBar.qml:477
+msgid "Unmount"
+msgstr "卸载"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["251bc40e7027dfc03a2fa487e0b79afcbb5c149fcf4b14d774d6603077598100",
+# "contextual:cd2be5e9613a70c1578eeb2e5c8268f2ff4d9301de6f0203f01b94b513e197bd"]]
+#: src/controls.6/FileOperationDialog.qml:289
+msgid "Waiting"
+msgstr "等待"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["6ca7f491bb10fb48d929d6accd6996ce82b2d3d80d0c3530cd7653e9ee74bbe1",
+# "contextual:e193192fa1d11f808b43ba8719506163233d320550f0b78c8480beaa0b11843e"]]
+#: src/controls.6/FileOperationDialog.qml:242
+msgid "Waiting: %1 item"
+msgid_plural "Waiting: %1 items"
+msgstr[0] "等待：%1 项"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["283baaad8aba020cf27fd069d4ba53f4020bc4c94086d3181aad1926e135c8e8",
+# "contextual:e2142d70cf8d8e585ff110f7391d60b847885e7a2b4a7cafd3968333958e9d4b"]]
+#: src/controls.6/FileOperationDialog.qml:241
+msgid "Waiting: “%1”"
+msgstr "等待：“%1”"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["3b7e27cb4379da3c65e512641d49c0e37c3cb10d7cb7fb0d257d9e6eebcf9558",
+# "contextual:c7ed4d13625d9090f7e8c4de107ece9e9148c59fd04b0aadc149f902b3e4ee8b"]]
+#: src/controls.6/FileOperationDialog.qml:272
+msgid "Working"
+msgstr "正在处理"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["d97496ff6896065f29d21aa1f1257632a77f811e5448f32983643cfba0086d48",
+# "contextual:73b843f0da4154d7e484e08be16f4bf5db6fecc49081c116e12b1e5ddb3b146d"]]
+#: src/controls.6/PlacesSideBar.qml:207
+msgid "Your bookmarks will be listed here"
+msgstr "您的书签将列在这里"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["05279d1e3ddbcde76e1db27d8f716d9f7864872a83c506bcb2a6ba311296eb00",
+# "contextual:3e761b852be2102db729ffc12913d1157b6920ed8e332f5aff480a97a85da160"]]
+#: src/controls.6/TagsDialog.qml:214
+msgid "e.g. Photos"
+msgstr "例如：照片"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["e39538e7f27a7bf579cd9b85a103c0f0b86b60b788534295538d0301a9c5dce6",
+# "contextual:dedf16e1c0d55574bacbdce22bb1c3904348f6379b5a89d8b4f11aefe0692c53"]]
+#: src/controls.6/FileBrowser.qml:676
+#: src/controls.6/FileOperationDialog.qml:859
+msgid "notes.txt"
+msgstr "notes.txt"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["e475f3df62ff187ec0c0b57000d8a4aadcccaae6f77f17a9ce7e53e147edd9aa",
+# "contextual:11679c923dc689a353d390b54022a9215ecc93456e4e67ece03886c06a78cd40"]]
 #: src/code/syncing.cpp:211
-#, kde-format
-msgid ""
-"the remote server refused the connection (the server is not accepting "
-"requests"
-msgstr ""
-
-#: src/code/syncing.cpp:215
-#, kde-format
-msgid ""
-"the remote server closed the connection prematurely, before the entire reply "
-"was received and processed"
-msgstr ""
-
-#: src/code/syncing.cpp:219
-#, kde-format
-msgid "the remote host name was not found (invalid hostname)"
-msgstr ""
-
-#: src/code/syncing.cpp:223
-#, kde-format
-msgid "the connection to the remote server timed out"
-msgstr ""
-
-#: src/code/syncing.cpp:227
-#, kde-format
-msgid ""
-"the operation was canceled via calls to abort() or close() before it was "
-"finished."
-msgstr ""
-
-#: src/code/syncing.cpp:231
-#, kde-format
 msgid ""
 "the SSL/TLS handshake failed and the encrypted channel could not be "
 "established. The sslErrors() signal should have been emitted."
-msgstr ""
+msgstr "SSL/TLS握手失败，无法建立加密通道。应该已经发出sslErrors()信号。"
 
-#: src/code/syncing.cpp:236
-#, kde-format
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["3668696f5415699d9e9dd9f5eb24d8f362f2bb04d2943993be4f7e5fd4009df6",
+# "contextual:0c157973a75745d6087139bf9480832b681a32ea3bcb4820b7ea84ff55014000"]]
+#: src/code/syncing.cpp:256
 msgid ""
-"the connection was broken due to disconnection from the network, however the "
-"system has initiated roaming to another access point. The request should be "
-"resubmitted and will be processed as soon as the connection is re-"
-"established."
-msgstr ""
+"the access to the remote content was denied (similar to HTTP error 403)"
+msgstr "远程内容的访问被拒绝（类似于HTTP错误403）"
 
-#: src/code/syncing.cpp:240
-#, kde-format
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["dd0a53609c87f3b10f6c29266dae33c814dc98bbc75ff27b460ab524022bf5b1",
+# "contextual:14adb6250f5666e3198c51a89c98b54d1aaaa3abfd0a034386f2e7f01d08d778"]]
+#: src/code/syncing.cpp:224
+msgid ""
+"the background request is not currently allowed due to platform policy."
+msgstr "由于平台政策，当前不允许后台请求。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["bf9ca13094dc2af9700813531f69cd729a8b29bd41b486809c787d5d7a973745",
+# "contextual:aaaf8d9caaf91e19ac843109f14a9a9aa57ed8c4d79f60455096423991ab07de"]]
+#: src/code/syncing.cpp:236
+msgid ""
+"the connection to the proxy server was refused (the proxy server is not "
+"accepting requests)"
+msgstr "连接到代理服务器的请求被拒绝（代理服务器不接受请求）"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["123d4a4e3f528c3705d2e9061de806ab9c342f8acd36d24ca861509fa7c353bb",
+# "contextual:904392aeed36a63a9bb3dbd954a0dd61e873a082f942ee8386974bb76acf17b7"]]
+#: src/code/syncing.cpp:248
+msgid ""
+"the connection to the proxy timed out or the proxy did not reply in time to "
+"the request sent"
+msgstr "连接到代理服务器的超时，或者代理服务器没有及时回复发送的请求"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["f7a91e7d4afc5c1df1a56334e902a8fb1f471ce5e1d9f1e5eec786800f4b586e",
+# "contextual:1458e1c61966042271d34da9964fdd30bc2cefd85eb78c697aa6be72bdf41aee"]]
+#: src/code/syncing.cpp:203
+msgid "the connection to the remote server timed out"
+msgstr "与远程服务器的连接超时"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["322dbf4f944f4380c3f8a764b0d55ecdad0bad362e6c658e0aea2db449b8645e",
+# "contextual:a1e9661ae57646cb9f8bbddf5fcdfc3a7a55b2e9f5b8207272896741d2b4965f"]]
+#: src/code/syncing.cpp:220
 msgid ""
 "the connection was broken due to disconnection from the network or failure "
 "to start the network."
-msgstr ""
+msgstr "连接因网络断开或无法启动网络而中断。"
 
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["572453e8197edae2225ed5e9d3e021e932915bc6d395ddefcba84a26373053fc",
+# "contextual:301eb1cd393213b7b026b8d34e9ec0f7cb1ebd0fe8628e968b9073d6a0246e32"]]
+#: src/code/syncing.cpp:216
+msgid ""
+"the connection was broken due to disconnection from the network, however the"
+" system has initiated roaming to another access point. The request should be"
+" resubmitted and will be processed as soon as the connection is re-"
+"established."
+msgstr "连接因网络断开而中断，但系统已开始切换到另一个接入点。请求应重新提交，连接恢复后将会处理。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["b50c5628fa9955a35e5cce7d3a8605113bb1f28df521e7fdaacdb4dc86a1ce15",
+# "contextual:9e92628d259296fe7623b3e1abd246756207eb87c666912a75f4682627d0f7ad"]]
+#: src/code/syncing.cpp:260
+msgid "the operation requested on the remote content is not permitted"
+msgstr "不允许对远程内容执行所请求的操作。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["4c0e5cb49748bb993f1992d9fbc8520460169408aa146254aadde69b193d0cd6",
+# "contextual:3b3c0f29c1c55e42e0ea7ae1464675b8a728e66ad8459dfb541b24b0d9954e83"]]
+#: src/code/syncing.cpp:207
+msgid ""
+"the operation was canceled via calls to abort() or close() before it was "
+"finished."
+msgstr "操作在完成之前通过调用abort()或close()被取消了。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["3a217ceb63ce03c8c3af3a2bcf6b27b9786ab2648f618384d759184a60fa3f09",
+# "contextual:2d4672ddae2df58f4f1da0394a700994919d3e9ddfa26d968c08e6703746be83"]]
 #: src/code/syncing.cpp:244
-#, kde-format
-msgid "the background request is not currently allowed due to platform policy."
-msgstr ""
+msgid "the proxy host name was not found (invalid proxy hostname)"
+msgstr "未找到代理主机名（无效的代理主机名）。"
 
-#: src/code/syncing.cpp:248
-#, kde-format
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["386bb871d9779a2a8fac4014191f77a5e03c7fa53177c9d4362e45267e3f8124",
+# "contextual:86aa57afb584996688df16e4f2dd49e7a89e100f11583b871b72e83d369c3feb"]]
+#: src/code/syncing.cpp:252
+msgid ""
+"the proxy requires authentication in order to honour the request but did not"
+" accept any credentials offered (if any)"
+msgstr "代理需要身份验证才能处理请求，但未接受任何提供的凭据（如果有的话）。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["b471383bc42301026cc9142a4802cf0fd3c6faac02a4ac50e420596512333923",
+# "contextual:868725e51dd3287ccae0e2a401053691e01bffda700a589ce885942fac75912b"]]
+#: src/code/syncing.cpp:240
+msgid ""
+"the proxy server closed the connection prematurely, before the entire reply "
+"was received and processed"
+msgstr "代理服务器在收到并处理完整个响应之前就提前关闭了连接。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["0c92d87d416ed19cc08b24a9e6984278b80a2a98513b2fc6103ab19084f1d928",
+# "contextual:6d230d8abff1926eb7ea556f6dcab94aacb7e9fe9f1be2863559ae17d5477e4d"]]
+#: src/code/syncing.cpp:264
+msgid ""
+"the remote content was not found at the server (similar to HTTP error 404)"
+msgstr "在服务器上未找到远程内容（类似于HTTP错误404）。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["05f71535dde637a0580672d48b302b03b778f7f355ba314de697638462ab17e2",
+# "contextual:4dfd2b56a70fac7fc26c4c34d26484dfbe9a44cab8f5f89709364d05ef5af501"]]
+#: src/code/syncing.cpp:199
+msgid "the remote host name was not found (invalid hostname)"
+msgstr "未找到远程主机名（无效的主机名）"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["00ece1c3b834a957021fd7e74f8ba4ac324421e5e65bc76f6a83a32754e53a04",
+# "contextual:c953e6fa68378a848951070aae28e874b06614deb84517648dfdf0941a572d56"]]
+#: src/code/syncing.cpp:195
+msgid ""
+"the remote server closed the connection prematurely, before the entire reply"
+" was received and processed"
+msgstr "远程服务器在接收到并处理完整个回复之前就关闭了连接"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["a0da0efefc806e61ee70b22195390f94d9ac3e150fba88a4b73988e94de32d7a",
+# "contextual:ce33a91b4f8cbfdec2f0ac88cba1faeb587aa18c6ff534fb3b64f1238cbbc04c"]]
+#: src/code/syncing.cpp:191
+msgid ""
+"the remote server refused the connection (the server is not accepting "
+"requests"
+msgstr "远程服务器拒绝了连接请求（服务器当前不接受请求）"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["3db412acff238c5a341fac8c3fe53e9a1ab74e711b4950c437b7b01f6d0eee70",
+# "contextual:3f0bcbad0b68f388d28c929474eab230d4837be0070bbb4545ac201af1009c95"]]
+#: src/code/syncing.cpp:268
+msgid ""
+"the request needed to be sent again, but this failed for example because the"
+" upload data could not be read a second time."
+msgstr "请求需要重新发送，但失败了，例如因为上传数据无法再次读取。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["f4afa4c8054d316db179801211fab151bc97249fe3bce90d1814b03739177f9e",
+# "contextual:02e00f1996c01293d6a79bbf673509d823179113cdc856b211ef2192deac9330"]]
+#: src/code/syncing.cpp:272
+msgid "the server is unable to handle the request at this time."
+msgstr "服务器当前无法处理该请求。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["6160212f746135eacc6b7cc632dae550fa70e92a1740db9fc54b6620f0661cbf",
+# "contextual:b6bfc20e2d52bb7b138797904cef18b1544276ac09bbb1a750c0138e0040f4e6"]]
+#: src/code/syncing.cpp:228
 msgid ""
 "while following redirects, the maximum limit was reached. The limit is by "
 "default set to 50 or as set by QNetworkRequest::setMaxRedirectsAllowed(). "
 "(This value was introduced in 5.6.)"
 msgstr ""
+"在跟随重定向链接时，达到了最大限制。默认限制为50次，或者由QNetworkRequest::setMaxRedirectsAllowed()设置。（这个值是在5.6版本中引入的。）"
 
-#: src/code/syncing.cpp:252
-#, kde-format
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["9333432525fde6ee2f5af41bbd71c0cc240511f653ccb2f0f97d3f024f9b0201",
+# "contextual:fbd57e75498a74da401a81ecdc11174dc1980215bf463bee85a93317b3ee3e4a"]]
+#: src/code/syncing.cpp:232
 msgid ""
-"while following redirects, the network access API detected a redirect from a "
-"encrypted protocol (https) to an unencrypted one (http)."
-msgstr ""
-
-#: src/code/syncing.cpp:256
-#, kde-format
-msgid ""
-"the connection to the proxy server was refused (the proxy server is not "
-"accepting requests)"
-msgstr ""
-
-#: src/code/syncing.cpp:260
-#, kde-format
-msgid ""
-"the proxy server closed the connection prematurely, before the entire reply "
-"was received and processed"
-msgstr ""
-
-#: src/code/syncing.cpp:264
-#, kde-format
-msgid "the proxy host name was not found (invalid proxy hostname)"
-msgstr ""
-
-#: src/code/syncing.cpp:268
-#, kde-format
-msgid ""
-"the connection to the proxy timed out or the proxy did not reply in time to "
-"the request sent"
-msgstr ""
-
-#: src/code/syncing.cpp:272
-#, kde-format
-msgid ""
-"the proxy requires authentication in order to honour the request but did not "
-"accept any credentials offered (if any)"
-msgstr ""
-
-#: src/code/syncing.cpp:276
-#, kde-format
-msgid "the access to the remote content was denied (similar to HTTP error 403)"
-msgstr ""
-
-#: src/code/syncing.cpp:280
-#, kde-format
-msgid "the operation requested on the remote content is not permitted"
-msgstr ""
-
-#: src/code/syncing.cpp:284
-#, kde-format
-msgid ""
-"the remote content was not found at the server (similar to HTTP error 404)"
-msgstr ""
-
-#: src/code/syncing.cpp:288
-#, kde-format
-msgid ""
-"the request needed to be sent again, but this failed for example because the "
-"upload data could not be read a second time."
-msgstr ""
-
-#: src/code/syncing.cpp:292
-#, kde-format
-msgid "the server is unable to handle the request at this time."
-msgstr ""
-
-#: src/code/syncing.cpp:296
-#, kde-format
-msgid ""
-"There was an unknown error with the remote server or your internet "
-"connection."
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:345
-#, kde-format
-msgid "Back"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:358
-#, kde-format
-msgid "Filter"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:427
-#, kde-format
-msgid "Empty Trash"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:438
-#, kde-format
-msgid "Quit"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:439
-#, kde-format
-msgid "Are you sure you want to quit the current search in progress?"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:460
-#, kde-format
-msgid "Removing %1 files"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:461
-#, kde-format
-msgid ""
-"Delete %1  \n"
-"Total freed space %2"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:466 src/controls.6/FileBrowser.qml:891
-#: src/controls.6/FileDialog.qml:205 src/controls.6/OpenWithDialog.qml:79
-#: src/controls.6/private/BrowserView.qml:369 src/controls.6/TagsDialog.qml:102
-#, kde-format
-msgid "Cancel"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:472 src/controls.6/TagsDialog.qml:165
-#, kde-format
-msgid "Delete"
-msgstr ""
-
-#. i18nd("mauikitfilebrowsing", "New folder") : i18nd("mauikitfilebrowsing", "New file")
-#: src/controls.6/FileBrowser.qml:515
-#, kde-format
-msgid "Create a new folder or a file with a custom name."
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:534 src/controls.6/FileDialog.qml:447
-#, kde-format
-msgid "Name"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:547
-#, kde-format
-msgid "Folder"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:555
-#, kde-format
-msgid "File"
-msgstr ""
-
-#. i18nd("mauikitfilebrowsing", "Rename")
-#: src/controls.6/FileBrowser.qml:573
-#, kde-format
-msgid "Enter the new name for the file."
-msgstr "输入新的文件名。"
-
-#: src/controls.6/FileBrowser.qml:579
-#, kde-format
-msgid "New name"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:839
-#: src/controls.6/private/BrowserView.qml:331
-#, kde-format
-msgid "Copy Here"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:852
-#: src/controls.6/private/BrowserView.qml:343
-#, kde-format
-msgid "Move Here"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:865
-#: src/controls.6/private/BrowserView.qml:355
-#, kde-format
-msgid "Link Here"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:878
-#, kde-format
-msgid "Open Here"
-msgstr ""
-
-#: src/controls.6/FileBrowser.qml:1288
-#, kde-format
-msgid "Search: %1"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:211 src/controls.6/TagsDialog.qml:96
-#, kde-format
-msgid "Save"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:211
-#, kde-format
-msgid "Open"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:242
-#, kde-format
-msgid "File name..."
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:253
-#, kde-format
-msgid ""
-"A file named '%1' already exists!\n"
-" This action will overwrite '%1'. Are you sure you want to do this?"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:312
-#, kde-format
-msgid "Toogle SideBar"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:354
-#, kde-format
-msgid "View type"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:359
-#, kde-format
-msgid "List"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:374
-#, kde-format
-msgid "Grid"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:394
-#, kde-format
-msgid "Sort by"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:399
-#, kde-format
-msgid "Type"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:411
-#, kde-format
-msgid "Date"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:423
-#, kde-format
-msgid "Modified"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:435
-#, kde-format
-msgid "Size"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:461
-#, kde-format
-msgid "Show Folders First"
-msgstr ""
-
-#: src/controls.6/FileDialog.qml:474
-#, kde-format
-msgid "Group"
-msgstr ""
-
-#: src/controls.6/NewTagDialog.qml:56 src/controls.6/NewTagDialog.qml:59
-#, kde-format
-msgid "New tags"
-msgstr ""
-
-#: src/controls.6/NewTagDialog.qml:57
-#, kde-format
-msgid ""
-"Create new tags to organize your files. You can create multiple tags "
-"separated by a comma."
-msgstr ""
-
-#: src/controls.6/OpenWithDialog.qml:74
-#, fuzzy, kde-format
-msgid "Open with"
-msgstr "打开方式"
-
-#: src/controls.6/OpenWithDialog.qml:108 src/controls.6/TagsDialog.qml:216
-#, kde-format
-msgid "1 item"
-msgid_plural "%1 items"
-msgstr[0] ""
-
-#: src/controls.6/PlacesListBrowser.qml:117 src/controls.6/TagsDialog.qml:159
-#, kde-format
-msgid "Edit"
-msgstr ""
-
-#: src/controls.6/PlacesListBrowser.qml:122
-#, kde-format
-msgid "Hide"
-msgstr ""
-
-#: src/controls.6/PlacesListBrowser.qml:127
-#, kde-format
-msgid "Remove"
-msgstr ""
-
-#: src/controls.6/private/BrowserView.qml:296
-#, kde-format
-msgid "Directory already exists."
-msgstr ""
-
-#: src/controls.6/private/BrowserView.qml:299
-#, kde-format
-msgid "Looks good."
-msgstr ""
-
-#: src/controls.6/private/BrowserView.qml:303
-#, kde-format
-msgid "Merge %1 files"
-msgstr ""
-
-#: src/controls.6/private/BrowserView.qml:304
-#, kde-format
-msgid "Give a name to the new directory where all files will be merge."
-msgstr ""
-
-#: src/controls.6/private/BrowserView.qml:306
-#, kde-format
-msgid "Directory name"
-msgstr ""
-
-#: src/controls.6/private/BrowserView.qml:316
-#, kde-format
-msgid "Merge Here"
-msgstr ""
-
-#: src/controls.6/private/BrowserView.qml:395
-#: src/controls.6/private/BrowserView.qml:565
-#, kde-format
-msgid " items"
-msgstr ""
-
-#: src/controls.6/private/TagList.qml:32
-#, kde-format
-msgid "Add tags..."
-msgstr ""
-
-#: src/controls.6/TagsDialog.qml:114
-#, kde-format
-msgid "Filter or add a new tag"
-msgstr ""
-
-#: src/controls.6/TagsDialog.qml:141
-#, kde-format
-msgid "Delete %1"
-msgstr ""
-
-#: src/controls.6/TagsDialog.qml:142
-#, kde-format
-msgid ""
-"Are you sure you want to delete this tag? This action can not be undone."
-msgstr ""
-
-#: src/controls.6/TagsDialog.qml:188
-#, kde-format
-msgid "No Tags!"
-msgstr ""
-
-#: src/controls.6/TagsDialog.qml:189
-#, kde-format
-msgid "Create new tags to organize your files."
-msgstr ""
-
-#: src/controls.6/TagsDialog.qml:291
-#, kde-format
-msgid "No tags yet."
-msgstr ""
+"while following redirects, the network access API detected a redirect from a"
+" encrypted protocol (https) to an unencrypted one (http)."
+msgstr "在跟随重定向链接时，网络访问API检测到从加密协议（https）跳转到了未加密协议（http）。"
+
+# Machine translated by TolkTolk.
+# TolkTolk records:
+# [["13bfd966e1c32e279013a9f027343e9afff4376fba6926fa63b66502fd03bc63",
+# "contextual:92cf27c5bb763bfdfcd7419ce82b572396b8b61548569797fff89a003da80ead"]]
+#: src/controls.6/NewTagDialog.qml:94
+msgid "work, personal"
+msgstr "工作，个人"
+
+#, kde-format
+#~ msgid "Enter the new name for the file."
+#~ msgstr "输入新的文件名。"

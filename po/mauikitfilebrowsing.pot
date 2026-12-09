@@ -1,0 +1,865 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the mauikit-filebrowsing-src package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: mauikit-filebrowsing-src\n"
+"Report-Msgid-Bugs-To: https://github.com/Nitrux/mauikit-filebrowsing-src/issues\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/controls.6/private/BrowserView.qml:600
+#: src/controls.6/private/BrowserView.qml:819
+#: src/controls.6/private/MillerView.qml:156
+msgid " items"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:306
+msgid " • %1 left"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:302
+msgid " • %1/s"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:324
+msgid "%1 active"
+msgid_plural "%1 active"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationDialog.qml:322
+msgid "%1 active • %2 waiting"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:674
+msgid "%1 failed"
+msgid_plural "%1 failed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationIndicator.qml:24
+msgid "%1 file operation"
+msgid_plural "%1 file operations"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationDialog.qml:299
+msgid "%1 of %2"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:326
+msgid "%1 waiting"
+msgid_plural "%1 waiting"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileBrowser.qml:961 src/controls.6/TagsDialog.qml:253
+msgid "1 file"
+msgid_plural "%1 files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/OpenWithDialog.qml:116
+msgid "1 item"
+msgid_plural "%1 items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileDialog.qml:271
+msgid ""
+"A file named '%1' already exists!\n"
+" This action will overwrite '%1'. Are you sure you want to do this?"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:703
+msgid "A file named “%1” already exists here."
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:562
+msgid "A file search is still in progress. Do you want to cancel it?"
+msgstr ""
+
+#: src/controls.6/private/TagList.qml:32
+msgid "Add tags..."
+msgstr ""
+
+#: src/code/fmlist.cpp:514
+msgid "Almost ready!"
+msgstr ""
+
+#: src/code/fmstatic.cpp:54
+msgid "Apps"
+msgstr ""
+
+#: src/controls.6/DeleteDialog.qml:62
+msgid ""
+"Are you sure you want to delete these %1 files? This action cannot be "
+"undone."
+msgstr ""
+
+#: src/controls.6/DeleteDialog.qml:63
+msgid ""
+"Are you sure you want to delete this file? This action cannot be undone."
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:146
+msgid ""
+"Are you sure you want to delete this tag? This action can not be undone."
+msgstr ""
+
+#: src/controls.6/DeleteDialog.qml:60
+msgid "Are you sure you want to delete “%1”? This action cannot be undone."
+msgstr ""
+
+#: src/controls.6/DeleteDialog.qml:55
+msgid "Are you sure you want to move these %1 files to Trash?"
+msgstr ""
+
+#: src/controls.6/DeleteDialog.qml:56
+msgid "Are you sure you want to move this file to Trash?"
+msgstr ""
+
+#: src/controls.6/DeleteDialog.qml:53
+msgid "Are you sure you want to move “%1” to Trash?"
+msgstr ""
+
+#: src/controls.6/PlacesSideBar.qml:474
+msgid "Are you sure you want to unmount %1?"
+msgstr ""
+
+#: src/code/fmstatic.cpp:52 src/controls.6/PlacesSideBar.qml:206
+msgid "Bookmarks"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:820 src/controls.6/FileBrowser.qml:1310
+#: src/controls.6/FileDialog.qml:217
+#: src/controls.6/FileOperationDialog.qml:738
+#: src/controls.6/OpenWithDialog.qml:84 src/controls.6/TagsDialog.qml:110
+#: src/controls.6/TagsDialog.qml:223
+msgid "Cancel"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:536
+msgid "Cancel All"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:561
+msgid "Cancel Search"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:488
+msgid "Cancel queued transfer"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:563
+msgid "Cancel search"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:487
+msgid "Cancel transfer"
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:211
+msgid ""
+"Changes the name wherever this tag is used. Spaces and line breaks are not "
+"allowed."
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:842
+msgid "Choose a name other than . or .."
+msgstr ""
+
+#: src/controls.6/NewTagDialog.qml:103
+msgid "Choose the color for the new tags."
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:719
+msgid "Choose whether to create a folder or a file."
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:679
+msgid "Clear All"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:639
+msgid "Clear operation"
+msgstr ""
+
+#: src/code/fmstatic.cpp:61
+msgid "Cloud"
+msgstr ""
+
+#: src/controls.6/NewTagDialog.qml:102
+msgid "Color"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:1259
+#: src/controls.6/private/BrowserView.qml:450
+msgid "Copy Here"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:261
+msgid "Copying %1 item"
+msgid_plural "Copying %1 items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationDialog.qml:247
+msgid "Copying “%1”"
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:185
+msgid "Could not rename the tag. The name may already be in use."
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:630 src/controls.6/NewTagDialog.qml:61
+msgid "Create"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:749
+msgid "Create a folder to organize files."
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:661
+msgid "Create a new folder or a file with a custom name."
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:779
+msgid "Create an empty file."
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:300
+msgid "Create new tags to organize your files."
+msgstr ""
+
+#: src/controls.6/NewTagDialog.qml:92
+msgid ""
+"Create new tags to organize your files. You can create multiple tags "
+"separated by a comma."
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:447
+msgid "Date"
+msgstr ""
+
+#: src/controls.6/DeleteDialog.qml:47 src/controls.6/DeleteDialog.qml:106
+#: src/controls.6/TagsDialog.qml:149 src/controls.6/TagsDialog.qml:357
+msgid "Delete"
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:145
+msgid "Delete %1"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:269
+msgid "Deleting %1 item"
+msgid_plural "Deleting %1 items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationDialog.qml:255
+msgid "Deleting “%1”"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:315
+msgid "Destination: %1"
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:409
+msgid "Directory already exists."
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:371
+msgid "Directory name"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:677
+msgid "Documents"
+msgstr ""
+
+#: src/code/fmlist.cpp:570 src/code/fmstatic.cpp:53 src/code/fmstatic.cpp:63
+#: src/controls.6/PlacesSideBar.qml:59
+msgid "Drives"
+msgstr ""
+
+#: src/controls.6/PlacesListBrowser.qml:138 src/controls.6/TagsDialog.qml:344
+msgid "Edit"
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:165
+msgid "Edit Tag"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:518
+msgid "Empty Trash"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:840
+msgid "Enter a file name."
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:887
+msgid "Enter a new name for the file."
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:201
+msgid "Enter a new name for the tag."
+msgstr ""
+
+#: src/code/fmlist.cpp:219 src/code/fmlist.cpp:380 src/code/fmlist.cpp:1031
+#: src/controls.6/FileDialog.qml:270
+msgid "Error"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:282
+msgid "Failed"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:236
+msgid "Failed: %1"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:237
+msgid "Failed: %1 item"
+msgid_plural "Failed: %1 items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/code/placeslist.cpp:152
+msgid "Favorite"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:701
+msgid "File"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:724
+msgid "File Already Exists"
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:338
+msgid "File name..."
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:448
+msgid "Filter"
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:262
+msgid "Filter or add a new tag"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:688
+msgid "Folder"
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:421
+msgid "Give a name to the new directory where all files will be merge."
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:417
+msgid "Grid"
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:510
+msgid "Group"
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:384
+msgid "Hidden Files"
+msgstr ""
+
+#: src/controls.6/PlacesListBrowser.qml:143
+msgid "Hide"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:718
+msgid "Item type"
+msgstr ""
+
+#: src/code/fmlist.cpp:313
+msgid "Items you delete will appear here."
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:1284
+#: src/controls.6/private/BrowserView.qml:476
+msgid "Link Here"
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:402
+msgid "List"
+msgstr ""
+
+#: src/code/fmlist.cpp:514
+msgid "Loading content"
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:413
+msgid "Looks good."
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:373
+msgid "Merge"
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:420
+msgid "Merge %1 Files"
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:434
+msgid "Merge Here"
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:423
+msgid "Merged files"
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:459
+msgid "Modified"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:1271
+#: src/controls.6/private/BrowserView.qml:463
+msgid "Move Here"
+msgstr ""
+
+#: src/controls.6/DeleteDialog.qml:47
+msgid "Move to Trash"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:265
+msgid "Moving %1 item"
+msgid_plural "Moving %1 items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationDialog.qml:271
+msgid "Moving %1 item to Trash"
+msgid_plural "Moving %1 items to Trash"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationDialog.qml:257
+msgid "Moving %1 to Trash"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:251
+msgid "Moving “%1”"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:620 src/controls.6/FileDialog.qml:483
+#: src/controls.6/FileOperationDialog.qml:834
+#: src/controls.6/TagsDialog.qml:209
+msgid "Name"
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:355
+msgid "Name of the folder that will contain the selected files."
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:627
+msgid "Name of the new file, including its extension."
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:628
+msgid "Name of the new folder."
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:660
+msgid "New File"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:660 src/controls.6/FileDialog.qml:393
+msgid "New Folder"
+msgstr ""
+
+#: src/controls.6/NewTagDialog.qml:91
+msgid "New Tags"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:991
+msgid "New name"
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:299
+msgid "No Tags!"
+msgstr ""
+
+#: src/code/fmlist.cpp:1031
+msgid "No path to perform the search"
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:274
+msgid "No tags yet."
+msgstr ""
+
+#: src/code/fmlist.cpp:320
+msgid "Nothing here!"
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:223
+msgid "Open"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:1297
+msgid "Open Here"
+msgstr ""
+
+#: src/controls.6/OpenWithDialog.qml:74
+msgid "Open with"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:629
+msgid "Operation failed"
+msgstr ""
+
+#: src/code/fmstatic.cpp:64
+msgid "Others"
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:275
+msgid "Overwrite"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:263
+msgid "Pasting %1 item"
+msgid_plural "Pasting %1 items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationDialog.qml:249
+msgid "Pasting: “%1”"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:472
+msgid "Pause transfer"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:278
+msgid "Paused"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:960
+msgid "Pending files"
+msgstr ""
+
+#: src/code/fmstatic.cpp:51
+msgid "Places"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:297
+msgid "Preparing operation…"
+msgstr ""
+
+#: src/code/fmstatic.cpp:65
+msgid "Quick"
+msgstr ""
+
+#: src/code/fmlist.cpp:568 src/code/fmstatic.cpp:55 src/code/fmstatic.cpp:62
+msgid "Remote"
+msgstr ""
+
+#: src/code/fmstatic.cpp:56 src/controls.6/PlacesSideBar.qml:87
+#: src/controls.6/PlacesSideBar.qml:88 src/controls.6/PlacesSideBar.qml:98
+msgid "Removable"
+msgstr ""
+
+#: src/controls.6/PlacesListBrowser.qml:148
+msgid "Remove"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:826
+#: src/controls.6/FileOperationDialog.qml:744
+#: src/controls.6/FileOperationDialog.qml:864
+#: src/controls.6/FileOperationDialog.qml:886
+msgid "Rename"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:806
+msgid "Rename 1 File"
+msgid_plural "Rename %1 Files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationDialog.qml:267
+msgid "Renaming %1 item"
+msgid_plural "Renaming %1 items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationDialog.qml:253
+msgid "Renaming “%1”"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:744
+msgid "Replace"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:471
+msgid "Resume transfer"
+msgstr ""
+
+#: src/controls.6/PlacesSideBar.qml:78
+msgid "Root"
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:223 src/controls.6/TagsDialog.qml:104
+#: src/controls.6/TagsDialog.qml:229
+msgid "Save"
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:330
+msgid ""
+"Scanning this location for matches. Results will appear here as they are "
+"found."
+msgstr ""
+
+#: src/code/fmstatic.cpp:60
+msgid "Search"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:1782
+msgid "Search: %1"
+msgstr ""
+
+#: src/controls.6/private/BrowserView.qml:328
+msgid "Searching files…"
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:252
+msgid "Selected files"
+msgstr ""
+
+#: src/controls.6/NewTagDialog.qml:47
+msgid "Separate multiple tags with commas."
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:497
+msgid "Show Folders First"
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:471
+msgid "Size"
+msgstr ""
+
+#: src/controls.6/PlacesSideBar.qml:59 src/controls.6/PlacesSideBar.qml:433
+msgid "Storage"
+msgstr ""
+
+#: src/code/fmstatic.cpp:59 src/code/placeslist.cpp:158
+#: src/controls.6/NewTagDialog.qml:59 src/controls.6/TagsDialog.qml:55
+msgid "Tags"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:844
+msgid "The name cannot contain slashes, backslashes, or control characters."
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:292
+msgid "The operation failed"
+msgstr ""
+
+#: src/code/syncing.cpp:187
+msgid ""
+"The remote server requires authentication to serve the content but the "
+"credentials provided were not accepted (if any)"
+msgstr ""
+
+#: src/code/syncing.cpp:276
+msgid ""
+"There was an unknown error with the remote server or your internet "
+"connection."
+msgstr ""
+
+#: src/code/fmlist.cpp:219 src/code/fmlist.cpp:380
+msgid "This URL cannot be listed"
+msgstr ""
+
+#: src/code/fmlist.cpp:321
+msgid "This place seems to be empty."
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:362
+msgid "Toogle SideBar"
+msgstr ""
+
+#: src/code/fmstatic.cpp:58 src/controls.6/DeleteDialog.qml:106
+msgid "Trash"
+msgstr ""
+
+#: src/code/fmlist.cpp:312
+msgid "Trash is empty"
+msgstr ""
+
+#: src/controls.6/FileDialog.qml:435
+msgid "Type"
+msgstr ""
+
+#: src/code/fmstatic.cpp:57
+msgid "Unknown"
+msgstr ""
+
+#: src/controls.6/PlacesSideBar.qml:473 src/controls.6/PlacesSideBar.qml:477
+msgid "Unmount"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:289
+msgid "Waiting"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:242
+msgid "Waiting: %1 item"
+msgid_plural "Waiting: %1 items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/controls.6/FileOperationDialog.qml:241
+msgid "Waiting: “%1”"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:272
+msgid "Working"
+msgstr ""
+
+#: src/controls.6/PlacesSideBar.qml:207
+msgid "Your bookmarks will be listed here"
+msgstr ""
+
+#: src/controls.6/TagsDialog.qml:214
+msgid "e.g. Photos"
+msgstr ""
+
+#: src/controls.6/FileBrowser.qml:676
+#: src/controls.6/FileOperationDialog.qml:859
+msgid "notes.txt"
+msgstr ""
+
+#: src/code/syncing.cpp:211
+msgid ""
+"the SSL/TLS handshake failed and the encrypted channel could not be "
+"established. The sslErrors() signal should have been emitted."
+msgstr ""
+
+#: src/code/syncing.cpp:256
+msgid ""
+"the access to the remote content was denied (similar to HTTP error 403)"
+msgstr ""
+
+#: src/code/syncing.cpp:224
+msgid ""
+"the background request is not currently allowed due to platform policy."
+msgstr ""
+
+#: src/code/syncing.cpp:236
+msgid ""
+"the connection to the proxy server was refused (the proxy server is not "
+"accepting requests)"
+msgstr ""
+
+#: src/code/syncing.cpp:248
+msgid ""
+"the connection to the proxy timed out or the proxy did not reply in time to "
+"the request sent"
+msgstr ""
+
+#: src/code/syncing.cpp:203
+msgid "the connection to the remote server timed out"
+msgstr ""
+
+#: src/code/syncing.cpp:220
+msgid ""
+"the connection was broken due to disconnection from the network or failure "
+"to start the network."
+msgstr ""
+
+#: src/code/syncing.cpp:216
+msgid ""
+"the connection was broken due to disconnection from the network, however the"
+" system has initiated roaming to another access point. The request should be"
+" resubmitted and will be processed as soon as the connection is re-"
+"established."
+msgstr ""
+
+#: src/code/syncing.cpp:260
+msgid "the operation requested on the remote content is not permitted"
+msgstr ""
+
+#: src/code/syncing.cpp:207
+msgid ""
+"the operation was canceled via calls to abort() or close() before it was "
+"finished."
+msgstr ""
+
+#: src/code/syncing.cpp:244
+msgid "the proxy host name was not found (invalid proxy hostname)"
+msgstr ""
+
+#: src/code/syncing.cpp:252
+msgid ""
+"the proxy requires authentication in order to honour the request but did not"
+" accept any credentials offered (if any)"
+msgstr ""
+
+#: src/code/syncing.cpp:240
+msgid ""
+"the proxy server closed the connection prematurely, before the entire reply "
+"was received and processed"
+msgstr ""
+
+#: src/code/syncing.cpp:264
+msgid ""
+"the remote content was not found at the server (similar to HTTP error 404)"
+msgstr ""
+
+#: src/code/syncing.cpp:199
+msgid "the remote host name was not found (invalid hostname)"
+msgstr ""
+
+#: src/code/syncing.cpp:195
+msgid ""
+"the remote server closed the connection prematurely, before the entire reply"
+" was received and processed"
+msgstr ""
+
+#: src/code/syncing.cpp:191
+msgid ""
+"the remote server refused the connection (the server is not accepting "
+"requests"
+msgstr ""
+
+#: src/code/syncing.cpp:268
+msgid ""
+"the request needed to be sent again, but this failed for example because the"
+" upload data could not be read a second time."
+msgstr ""
+
+#: src/code/syncing.cpp:272
+msgid "the server is unable to handle the request at this time."
+msgstr ""
+
+#: src/code/syncing.cpp:228
+msgid ""
+"while following redirects, the maximum limit was reached. The limit is by "
+"default set to 50 or as set by QNetworkRequest::setMaxRedirectsAllowed(). "
+"(This value was introduced in 5.6.)"
+msgstr ""
+
+#: src/code/syncing.cpp:232
+msgid ""
+"while following redirects, the network access API detected a redirect from a"
+" encrypted protocol (https) to an unencrypted one (http)."
+msgstr ""
+
+#: src/controls.6/NewTagDialog.qml:94
+msgid "work, personal"
+msgstr ""
