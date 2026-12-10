@@ -25,58 +25,58 @@ msgstr " Elemente"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["4877471b9a7b8de35d799f66ca30f2e8fcecf4fa032107ebd33a62a3cbddd546",
-# "contextual:d089469619f25997cdb2c1820b57c35d66685504b4667c4052cb3567ecbec36f"]]
+# [["6a18ddddf00b2089d6b9ca37f2b35b6c26d8cd9a1fc8ba57e99b4ff1c3bec32e",
+# "contextual:6b92da08d0aaeb01c9167ecee792667162a1f4f535af116c02f2c1baa0a0839c"]]
 #: src/controls.6/FileOperationDialog.qml:306
 msgid " • %1 left"
-msgstr "• %1 verbleibt noch übrig"
+msgstr "• %1 übrig"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["e21101e7df2d0f3f9e0f8d97b4aba7d2c3706d183a42fccc3ddf5253676972c2",
-# "contextual:d9419a539723de1823621a5190920470ffade38934a03b7888fe24595ae052f0"]]
+# "contextual:f29e1d26ae1a7d3c4b13fd98041b95b5889318d521bfaadc2595b29ccf51c766"]]
 #: src/controls.6/FileOperationDialog.qml:302
 msgid " • %1/s"
 msgstr "• %1/s"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["c550d8b3231f336960b9d5cd414c3cf18a146039feb2f273a49b6ceb3091c7c4",
-# "contextual:610a24ce5bf1fa3359fdb5cfe27da276d17c744713bd1b9c157998cc9a747a02"],
+# [["d91f368d6c0633fcbe757c1de572cb01da2d5d31cefe0ef3fe92a6f412d5ef87",
+# "contextual:4055af8abb52c6fdfc3b58d9488d1c7b479fd3ec9ad9ac29643fa563dee1c81e"],
 # ["d91f368d6c0633fcbe757c1de572cb01da2d5d31cefe0ef3fe92a6f412d5ef87",
-# "contextual:16efef8fc502ffe4983ce5e0a93ad9e9581fcd04e8c158c06da75ef3198cf43e"]]
+# "contextual:dd61089579667f1127dd8541804d86a7ecc38b736d59aa4383d96b448e81b951"]]
 #: src/controls.6/FileOperationDialog.qml:324
 msgid "%1 active"
 msgid_plural "%1 active"
 msgstr[0] "%1 aktiv"
-msgstr[1] "%1 ist aktiv"
+msgstr[1] "%1 aktiv"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["58727e6c2d5b9e46adf732e6b4df17e729732863dda2db4dd07694e39e8dd020",
-# "contextual:6eb77756ecebc3da6055e9c6ce55c577c05251251ec00cd552998091c4c6d242"]]
+# [["1d941ee5ec3978a91a1c28652ee937d0a0200a18e665e18c822a2bce9de2273e",
+# "contextual:1e042b7b8224cf53e7852bb79cca8bb489fae568fa6c31bde47787b87992b37b"]]
 #: src/controls.6/FileOperationDialog.qml:322
 msgid "%1 active • %2 waiting"
-msgstr "%1 ist aktiv und %2 warten"
+msgstr "%1 aktiv • %2 warten"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["c54ca69b0df06ade21d6d4df33c47cd3cfd2dc04df024fd1a3e9e7088b06443e",
-# "contextual:2bf0da9c9f783b6e786d2bbdc55e2d8de0c4b6543a1abe519859f69874d6cb09"],
-# ["c54ca69b0df06ade21d6d4df33c47cd3cfd2dc04df024fd1a3e9e7088b06443e",
-# "contextual:a369d5eaef88f0b87160de7f3132658b1195bc8ec8fc058c1fcb060e642499dd"]]
+# [["d88529f7f29a4ead2612adb3e141659c1b81b81d769428e551ba90c716e3ff57",
+# "contextual:4c043c82b8f95cf550d43c2d8f7a0953861891b1dd0f67fba140e19ed40ffdae"],
+# ["d88529f7f29a4ead2612adb3e141659c1b81b81d769428e551ba90c716e3ff57",
+# "contextual:cd0924fa27d9e2bdb318a5a5c6c2bf2f6bb56e739ab13af3684783c479f74296"]]
 #: src/controls.6/FileOperationDialog.qml:674
 msgid "%1 failed"
 msgid_plural "%1 failed"
-msgstr[0] "%1 ist fehlgeschlagen"
-msgstr[1] "%1 ist fehlgeschlagen"
+msgstr[0] "„%1 ist fehlgeschlagen“"
+msgstr[1] "„%1 ist fehlgeschlagen“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["0b0d067d8ab89eba1c5124f94d2b2b9573a7009b08d48c396321c6e85dcda3a1",
-# "contextual:b7413a451d1dd177ebad743ac58bc189973db313979334970e9a6924bea8ec01"],
+# "contextual:0dde664a2f8d6e08f604f20d460d25ec5131f3722b3c57ab0194771c455dbb86"],
 # ["f83c5a53f69ce6743bb0f8c4cd144fd3ebdc8438c6af31bccf8bc7269dac61bf",
-# "contextual:80e40e5265e657b364c46037981916296a580a01b9f2cfc7da7874aa6fce499b"]]
+# "contextual:bd9154624b727d4dd16ec06e2bdb5fcb40a58509282fe3ba1f35f3ae8d705dab"]]
 #: src/controls.6/FileOperationIndicator.qml:24
 msgid "%1 file operation"
 msgid_plural "%1 file operations"
@@ -85,18 +85,18 @@ msgstr[1] "„%1 Dateioperationen“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["7810e41f6d85d0b7a2d2b4a9ec529c443cbed2383e63d625553529b6d390a579",
-# "contextual:52b880fd9de3f0a0ef820f723941574d8ee509669ae9e162d3cae7ee35c93da0"]]
+# [["d7373be4f0c9aa6d37fbef5f51e3bf8a06e020ba0737b912d2abc31ac26348c2",
+# "contextual:00fc38f9b45d061a67a681489040b76649178be145f52694edaf13d8c99b5469"]]
 #: src/controls.6/FileOperationDialog.qml:299
 msgid "%1 of %2"
-msgstr "%1 von %2"
+msgstr "„%1 von %2“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["714e09e31a6e82883ed91f2e6574f7e49f2c9520f9cbf729ab243a7df665b4aa",
-# "contextual:87803ff7e6a0a9ec0dfc082cfacb6669a22ad56e852de7ab2256818d497c3dc5"],
+# "contextual:6240237a19dfd2f2aa1a87aeca57e8f84663396feff9d803ab014c42f6e03c96"],
 # ["714e09e31a6e82883ed91f2e6574f7e49f2c9520f9cbf729ab243a7df665b4aa",
-# "contextual:a42a1ed84c5275d2ff9d825ca3e037cac9dbe866acb8abb60b5198f8e6f9040d"]]
+# "contextual:78683ffeda49e0a1e46e9e66d539454944dae19a1442336112a003aa6564ec1e"]]
 #: src/controls.6/FileOperationDialog.qml:326
 msgid "%1 waiting"
 msgid_plural "%1 waiting"
@@ -105,32 +105,32 @@ msgstr[1] "%1 wartet"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["8215061d317ed38e8098254d84cdb99d1165ab8909ad7f0c0917c2ac52473e4f",
-# "contextual:0a592201c73c5fb7f1e249f75601864b279c4514e90add85f629c5cf2e2b07b6"],
-# ["8fb6bf00055493efd10f648009f6eebab5bddaae777e3559ed4b65559778d3f2",
-# "contextual:11275d8f9891bc9e42c18b4bb71cf6000e777c941329b52bf9191db7f26e4379"]]
+# [["32d8c3006c9181f732bf7dc0f20b8e10b2e6929c7bd53aa600e75bd0a6119558",
+# "contextual:177a2a7317687c93d871d68045f0db3b2c83c071c51c24341cb7fdab335e2287"],
+# ["8215061d317ed38e8098254d84cdb99d1165ab8909ad7f0c0917c2ac52473e4f",
+# "contextual:e79c76af358cea5b27c9e0d993a87a8b6a5a894d582484c7390b64078385e175"]]
 #: src/controls.6/FileBrowser.qml:961 src/controls.6/TagsDialog.qml:253
 msgid "1 file"
 msgid_plural "%1 files"
 msgstr[0] "1 Datei"
-msgstr[1] "%1 Dateien"
+msgstr[1] "„%1 Dateien“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["05f64e303294550e0968ed7c02b50fb4b9e208239a6e9a8303ced36c27925c6c",
-# "contextual:aafd3d26a62a9c4fe0f461fb91cc52bef9d83465103118db807c8535b8e647fc"],
-# ["9b3744a268fe2b445591cd661526c1a395f6863cff5fdeb48d887fd3d7d83145",
-# "contextual:c76866dd0f34280d96180a5c8adf8e5e8805299c5c69ffef3d509fe10a2cbefc"]]
+# [["8e138db5c1734e373ae7a6389764abce87d4e61007f00c7891aa02bcc6473826",
+# "contextual:90cd753905fba3cade39720f413347e9b2e311972220767b9350fa0bff80f653"],
+# ["c683733d4771a0c541b08d0f22105a9efa31ca8aa7ce6795508be4952a1e7411",
+# "contextual:89d678b31af3c3533bb04169d6ab230ebf52ee8052d4f6dcd981f1ae53f14137"]]
 #: src/controls.6/OpenWithDialog.qml:116
 msgid "1 item"
 msgid_plural "%1 items"
-msgstr[0] "1 Artikel"
-msgstr[1] "%1 Artikel"
+msgstr[0] "1 Stück"
+msgstr[1] "1 Stück bzw. %1 Artikel"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["98954a44adbb145a01c67da9e4ad46caa4050bf16895d779cf026c407a10051b",
-# "contextual:7c713d6f3996d3f139c50bf797d2273341d5ff897393f5773072e36491f0e83b"]]
+# "contextual:cb767b5d71354381cdb5870f3ce832f4ec5def0cdb861098c5be16be82b250dc"]]
 #: src/controls.6/FileDialog.qml:271
 msgid ""
 "A file named '%1' already exists!\n"
@@ -142,18 +142,18 @@ msgstr ""
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["f6666328baacc06b0c0e13ea93e785895ce8fc1cbd8052c34686b733256e81b3",
-# "contextual:3cfaf0932687fd7ef89bdc3772e4888a5bd0db99d7879ff01b143b0ff119d8d0"]]
+# "contextual:3577dda949abf07710b2cfc7962c5249bfc819bb9f778cd9d131099d25478714"]]
 #: src/controls.6/FileOperationDialog.qml:703
 msgid "A file named “%1” already exists here."
 msgstr "Eine Datei mit dem Namen „%1“ existiert bereits hier."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["8d9bee46aeee6a39c61c94b6319103f15eb68dc9be1c58f93101e13392829047",
-# "contextual:baa7c837ebb1629041abee24eae2fb5332c89900861aab6fc30114657a365fe8"]]
+# [["c9b41f0cc6844f02138596c886ae3c2902718d2a6c2155cdef666c2e722d6968",
+# "contextual:a4dfe8d245009388d9572faa073e1ff161fc6f084fde95b87bd2cbe490387867"]]
 #: src/controls.6/FileBrowser.qml:562
 msgid "A file search is still in progress. Do you want to cancel it?"
-msgstr "Eine Dateisuche ist noch in Progress. Möchten Sie sie abbrechen?"
+msgstr "Eine Dateisuche ist noch im Gange. Möchten Sie sie abbrechen?"
 
 #: src/controls.6/private/TagList.qml:32
 msgid "Add tags..."
@@ -162,7 +162,7 @@ msgstr "Stichwörter hinzufügen ..."
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["d643d6b994b04f6e627a075a483219db7e0e49f9fbb3ce91dfa499f84374d4aa",
-# "contextual:01ab653bbb924a028715796d2fd9ac84355742fc1ad7c9896ff5e8c63234cbf3"]]
+# "contextual:40947020a0e1f69ec12f35d510dd9834260cc57a00e66f918981fbc13c20fba8"]]
 #: src/code/fmlist.cpp:514
 msgid "Almost ready!"
 msgstr "Fast fertig!"
@@ -174,7 +174,7 @@ msgstr "Anwendungen"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["c0933b41a95e39264882521830cf3ec1ef3f6c67b96eb604af6145b5cb77949b",
-# "contextual:4918225d28e8ba8147c93c08c4deb755d6cda1de7d34da486254b65ac5d0e5d2"]]
+# "contextual:482b6084b8092f9a15348a5333fe04c7f48fa039a131518178f81307a23ff460"]]
 #: src/controls.6/DeleteDialog.qml:62
 msgid ""
 "Are you sure you want to delete these %1 files? This action cannot be "
@@ -186,7 +186,7 @@ msgstr ""
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["fb369c6e55a982d10f18e4710547abfe8428cb0caa81201366743063e18ecf1a",
-# "contextual:de5864614b5865f5701a52a65b3654bb9a8b86de4a09ab05fedffa307bff0873"]]
+# "contextual:562892898db465171636b9c31cad69996694f87848e48374926aa3164f75599f"]]
 #: src/controls.6/DeleteDialog.qml:63
 msgid ""
 "Are you sure you want to delete this file? This action cannot be undone."
@@ -197,7 +197,7 @@ msgstr ""
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["ce3e24c1cef8be61a91d8df8b01cd5e6cfb7fe0fee6217038088450b6d6153f4",
-# "contextual:a31fac5280f2378bdf0fb0f73cc8e3f51b73529d2d1087aaa453ee3d47b46818"]]
+# "contextual:dd4b3cf4c54c798ace260d3d2f49bf0488bf8dc8e6468dfec769bb2f9f1aad91"]]
 #: src/controls.6/TagsDialog.qml:146
 msgid ""
 "Are you sure you want to delete this tag? This action can not be undone."
@@ -207,36 +207,37 @@ msgstr ""
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["feded6d14984fe9811dd586228944c8d058e7ba1e0ab88542fde1f074562a597",
-# "contextual:614c19277ad82f143b31607b08ded96f53333940a097c858ad805cd12a68e312"]]
+# [["1252691406dad738d8a180bc72f620e0d801e5ca9933145aea639ac5c6803054",
+# "contextual:5b629e030a93a0b09bd6e50b96caab78693f9392c40d8574d76e8c92e7fd2f01"]]
 #: src/controls.6/DeleteDialog.qml:60
 msgid "Are you sure you want to delete “%1”? This action cannot be undone."
 msgstr ""
-"Sind Sie sicher, dass Sie „%1“ in den Müll verschieben möchten? Diese Aktion"
-" kann nicht rückgängig gemacht werden."
+"Sind Sie sicher, dass Sie „%1“ löschen möchten? Diese Aktion kann nicht "
+"rückgängig gemacht werden."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["5b8e8b6b7f265772541107a91aa560b7bc5a68380a2790db4c77dca223a1869a",
-# "contextual:e2e7ed7112c81981bc2480a484ff2a84772410581b57bc94bc6f18ae9ad55ddc"]]
+# [["69987e4461b7610c22e1d10ea57f31d58debf295385e9ccb4e9d6e87cfde75b8",
+# "contextual:b9520b14d4365d3e1ff9ee2d2f42ee4bb5e0fb44942dbca6bb54e89ba4bdda3d"]]
 #: src/controls.6/DeleteDialog.qml:55
 msgid "Are you sure you want to move these %1 files to Trash?"
 msgstr ""
-"Sind Sie sicher, dass Sie diese %1 Dateien in den Müll verschieben möchten?"
+"Sind Sie sicher, dass Sie diese %1 Dateien in den Papierkorb verschieben "
+"möchten?"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["e292f60e47df2e5ea9a893b2516bad590fe11fe6a61f3c0c9e7bf4dc47b01237",
-# "contextual:ccf71585f56c6dd1c84180ca53fc8a394c0f304283e4aabb952b1fa860a7183e"]]
+# [["92574652c27970f021655e961fa7966eef55ca347b0d53b51bbfad2ed2ed50c1",
+# "contextual:dbf22cc26e96432c48098ec2a045a8c4b87ca795e2d147ac1e02529f813e8026"]]
 #: src/controls.6/DeleteDialog.qml:56
 msgid "Are you sure you want to move this file to Trash?"
 msgstr ""
-"Sind Sie sicher, dass Sie diese Datei in den Müll verschieben möchten?"
+"Sind Sie sicher, dass Sie diese Datei in den Papierkorb verschieben möchten?"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["f42aa4276dbb13819bc84a734c44112f2f887b7700a5e50d5a12379657ae0bb5",
-# "contextual:0efe744a334652a34159bb3eab396946beafd294d03f06540a1915afc997e9ca"]]
+# "contextual:1ce4cce89f255baea2c5f47eea8031890b2028f9b0d86d82236dfd93ed0612f1"]]
 #: src/controls.6/DeleteDialog.qml:53
 msgid "Are you sure you want to move “%1” to Trash?"
 msgstr "Sind Sie sicher, dass Sie „%1“ in den Müll verschieben möchten?"
@@ -244,7 +245,7 @@ msgstr "Sind Sie sicher, dass Sie „%1“ in den Müll verschieben möchten?"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["481f37695678522d84690965866f4fbf09e3e6730a7e095202562972c299287e",
-# "contextual:64b166c4beb318a1260123cd480d25811fced06d6193ffec46a986bce7f2e1eb"]]
+# "contextual:18509293a244a73e45868119b3cba232e80cdf58f82360a6da98e53cfa3701eb"]]
 #: src/controls.6/PlacesSideBar.qml:474
 msgid "Are you sure you want to unmount %1?"
 msgstr "Sind Sie sicher, dass Sie %1 abmontieren möchten?"
@@ -263,95 +264,96 @@ msgstr "Abbrechen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["312664c1065b2285b33a0bd6b97f64dae146dd546e02592d9dbcfa8436ca0919",
-# "contextual:9afe986dfecc5a0f824d05c282c07127dcb19fd307c4eb97e66ec150463472b6"]]
+# [["a7b3181601ad9da5d6f7133f88e8234f52e08d54681853f3717a2175b4a2da6d",
+# "contextual:a90323ecb61cc8aef3aad8e8836f163973f72be5391187fa8f767427d201dae7"]]
 #: src/controls.6/FileOperationDialog.qml:536
 msgid "Cancel All"
-msgstr "Alles canceln"
+msgstr "Alles cancelieren"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["d641c6b86d7bba651fe6348ffad8ebf6902f9d1756f71bb12ef859c550803780",
-# "contextual:923c03a6c59e895b0f8fca4df2baa22d167ce10777cf3900d06f13cafaf308e4"]]
+# [["0db3789f745ee67f7c015cad1486d1a7907692994ab2b0c4dcd1d75aaf90024c",
+# "contextual:74b6d5d03456bac2205364f2232e1a9a90fafaa30f0f6b057536426a510ea3b5"]]
 #: src/controls.6/FileBrowser.qml:561
 msgid "Cancel Search"
-msgstr "Abbrechen Suche"
+msgstr "Suche abbrechen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["ae9aa212caad5d44e36e4ba419cd68ab64bb470349a1222db72ec28a43656c18",
-# "contextual:093c9807f4802485d429fdaf379eee16992489be8930eb8f16f811c0c76c7970"]]
+# [["581065a7e67629877c5fdd32b5d21a84ac890ba803210e11f7327e2e31291f9f",
+# "contextual:1f4f86b2f431e14bd24e809363b02096e157d4188c2a9944ba0c223d7612633c"]]
 #: src/controls.6/FileOperationDialog.qml:488
 msgid "Cancel queued transfer"
-msgstr "Abgelegte Übertragung canceln"
+msgstr "Abbrechen des anstehenden Transfers"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["d641c6b86d7bba651fe6348ffad8ebf6902f9d1756f71bb12ef859c550803780",
-# "contextual:ce0e181235487a10d2e7e3516255f91812e8cbed9a772ab09b38c98020be7fa2"]]
+# [["0db3789f745ee67f7c015cad1486d1a7907692994ab2b0c4dcd1d75aaf90024c",
+# "contextual:7ae6093e9fc4b0ac63f777f78f907c6d5c9dffd06ae9dd9671e4d358fc0ade75"]]
 #: src/controls.6/FileBrowser.qml:563
 msgid "Cancel search"
-msgstr "Abbrechen Suche"
+msgstr "Suche abbrechen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["6bea631ca8d44edb4731c231a69d6aff73d078fcdbe5b38768a12bc6b56a62c5",
-# "contextual:d415768caa8ac3b5dfd1033f316b54803194fbfa3bf5e61b27de8e5eb66b582d"]]
+# [["8b1370a0d074c33a015390e62ffe8af2ac247de3382fe5faa9725487e5ef29c7",
+# "contextual:08af377ad2e8d6a965fe9c2040dae1fcc9751885099988bbb30bd4e974fee77f"]]
 #: src/controls.6/FileOperationDialog.qml:487
 msgid "Cancel transfer"
-msgstr "Übertragung canceln"
+msgstr "Transfer stornieren"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["c51ebc9e1f0e10eedcc0ba598802626c4b08a328fc1bab6b69189bbeac59ba0a",
-# "contextual:b18ac07499a6268377f85587210f531080947489678b15d00d6dd1ce4da8802d"]]
+# [["a2d58487703b1e6adb9a4fa4c9e39583fa85e5b14a40805ae20bb433af24cfc5",
+# "contextual:16774a47c529f82479e1893c73a0a7d4b7b6c9f432d703271505bb5e8fc23df6"]]
 #: src/controls.6/TagsDialog.qml:211
 msgid ""
 "Changes the name wherever this tag is used. Spaces and line breaks are not "
 "allowed."
 msgstr ""
-"Ändert den Namen an allen Stellen, an denen diese Tag verwendet wird. "
+"Ändert den Namen an allen Stellen, an denen dieses Tag verwendet wird. "
 "Leerzeichen und Zeilenumbrüche sind nicht zulässig."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["a09942020defdfd37d6f9f45d616dd459cabae6ccf1dd472714841f24df81bd0",
-# "contextual:08625c187b54463333e309702e8cc232d60f426fb4c434f60f63676e552b3497"]]
+# [["59e81d2b852de85dfee09c077a1a0efde673820f42d1be66350a7e704da6f7f8",
+# "contextual:d8447480ec8376a1995158b3262673348918f304e9df1f35d65471b493e16913"]]
 #: src/controls.6/FileOperationDialog.qml:842
 msgid "Choose a name other than . or .."
-msgstr "Wählen Sie einen anderen Namen als . oder .."
+msgstr "Wählen Sie einen Namen außer . oder .."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["2ef0c5e2463003510a111a04296efdc6a57f76117eb3046369e1b78f4611908d",
-# "contextual:27dfc2caf2b33c0cb6a6ae0a957d748778ed0cf0e41ac75e5516b09d97597193"]]
+# "contextual:de32acd1ceb062c79876deaa3d972c089133be2237fba0d1f8b8791bf06a651e"]]
 #: src/controls.6/NewTagDialog.qml:103
 msgid "Choose the color for the new tags."
 msgstr "Wählen Sie die Farbe für die neuen Tags aus."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["e4149fb930dc0e74dfb287a663501563d57d63ab6753d94f1413591d97b199a1",
-# "contextual:1d31d29100463e6f061043a44f9f8e3195cbcf087c392b2413c4977ebefef330"]]
+# [["2ed098819708dd4bc4527783cf1f8ccfc84d88769fbaf7b46054525027aee659",
+# "contextual:99cdb9b737779dcb636c8451569ada3215fe4e65dfe8ab886059b6ee39bb03ea"]]
 #: src/controls.6/FileBrowser.qml:719
 msgid "Choose whether to create a folder or a file."
-msgstr "Wählen Sie, ob Sie einen Ordner oder eine Datei erstellen möchten."
+msgstr ""
+"Wählen Sie aus, ob Sie einen Ordner oder eine Datei erstellen möchten."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["5b2c4e1f86ffba68a91fad4d946add7f28cdf35931a40678e65eecd445c9910d",
-# "contextual:10f5cd58aec222f072db6bbe4ca5c7b60e423101626470c39ea8ed538a5fbdf6"]]
+# "contextual:dc07110317f6d6e696b7ebc70abb5043098a354d857c7304ea270a8bd435bfe4"]]
 #: src/controls.6/FileOperationDialog.qml:679
 msgid "Clear All"
 msgstr "Alles löschen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["6c2d352161df580922a184a99f8f0900612154aaa4c8f7fd03df2fbec0e24f06",
-# "contextual:91890090d7bb0ce8d9e1b40e3465effa515717a61af5c8051c47035f1b3d4543"]]
+# [["833f7e91a44d6624d31a715602f5525eda2336a9ebc283c2371ce64e28552bdd",
+# "contextual:ede84daf23eb0546a3bb110f13914f54695e82c8b7e79558b67afdf7c9db489e"]]
 #: src/controls.6/FileOperationDialog.qml:639
 msgid "Clear operation"
-msgstr "Löschen"
+msgstr "Löschoperation"
 
 #: src/code/fmstatic.cpp:61
 msgid "Cloud"
@@ -360,7 +362,7 @@ msgstr "Cloud"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["a952c8f76f58ad58fe3811b4c66821ed8975886b35cc0908a8d21f5c8325068a",
-# "contextual:80fd3c20d4ad3f724f8e1f8f8f14b6f711b6c65e9e0136920a2d74f21fa04fd0"]]
+# "contextual:d4306343209df64466838d21c368879d4d4516a3fc147bf56935aa7f0e19416c"]]
 #: src/controls.6/NewTagDialog.qml:102
 msgid "Color"
 msgstr "Farbe"
@@ -368,7 +370,7 @@ msgstr "Farbe"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["0cbbeebcea78a039003ab61c40ac4a3036d4ba5c2db8d127da2409bbee8a2ea9",
-# "contextual:f6881d88f453a6f9a4309943cece1d85006ffe2f7616e028470174e357a04f5d"]]
+# "contextual:1a589c49fca9c7f3145f711d39e488b6c4bb48cc84fbacbc0c79cfaa7b77d6e7"]]
 #: src/controls.6/FileBrowser.qml:1259
 #: src/controls.6/private/BrowserView.qml:450
 msgid "Copy Here"
@@ -376,33 +378,33 @@ msgstr "Hier kopieren"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["c3a8f4bbd0f7076dbb958ba821b346233cf70946aef2ccf8e84a3f0389809fbe",
-# "contextual:a0e92baddb78545fd4dcb0526f8e29691f719b5ab24f8d5267ea2a4993938091"],
-# ["c7d53612edb66ba9c0f9873175416c668d5ff18f8dbf294a76d21d1b370b2bcc",
-# "contextual:af54303a01ea68ca9ec3e3bbee402053669d6374ad33c17314ff8719e68a0129"]]
+# [["6ea2c869505f150eb7b52f6409f36430bd90314a4f76fdffdf14a3bd40ed778f",
+# "contextual:90e64badc37fad4801e4cb1238e54085913a40a312e5abfba4e59342174bcf6c"],
+# ["bdc8d640fab50097d9116e37c5fcf6e5ce55d281029f7502f1b5cf006b950e95",
+# "contextual:efa41fbb06689af6b1d53716e7aa2fd1d91928bd9b4521ca7e2cae73bfaf46c7"]]
 #: src/controls.6/FileOperationDialog.qml:261
 msgid "Copying %1 item"
 msgid_plural "Copying %1 items"
-msgstr[0] "Ein %1-Element kopieren"
-msgstr[1] "Mehrere %1-Elemente kopieren"
+msgstr[0] "„%1 Element kopieren“"
+msgstr[1] "„%1 Artikel kopieren“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["6fff83e14fe38bbda617eebe2c3935b98015c156746d2815e80ad2245ac2e861",
-# "contextual:2232f77ee68ec3cb969f30e8f3d341f365d53250bd8b678f0d71ce392552ca87"]]
+# [["298481025882d97b964542dd5211bfaa0df379006b534a27597ae7e8b78d9961",
+# "contextual:0efe6bdcf142a57fb71c2cae083e423a5c90440c73a9df82ca4bc0a3234250c3"]]
 #: src/controls.6/FileOperationDialog.qml:247
 msgid "Copying “%1”"
-msgstr "„%1“ kopieren"
+msgstr "Kopieren von „%1“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["a65799e2af7a7570197b498cb674232d1242d7f5f94c5f9c7c909344b5560f1b",
-# "contextual:aab873947b25191132c972a680e68cb0bb923839ae8dadbeb8d86d88633c4926"]]
+# [["e370ccb71fb88e80b5d31811ac2ade75348e2f34456c9187cbed2f5a1faf7160",
+# "contextual:ba44cf70c5559a7a5d685199228a1d5e69413381cc178de80aba2e2a31632321"]]
 #: src/controls.6/TagsDialog.qml:185
 msgid "Could not rename the tag. The name may already be in use."
 msgstr ""
-"Es konnte nicht gelingen, die Tag umzubenennen. Der Name wird möglicherweise"
-" bereits verwendet."
+"Der Tag konnte nicht umbenannt werden. Der Name wird möglicherweise bereits "
+"verwendet."
 
 #: src/controls.6/FileBrowser.qml:630 src/controls.6/NewTagDialog.qml:61
 msgid "Create"
@@ -410,26 +412,25 @@ msgstr "Erstellen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["b93ca0b6bed25c2c1360ff4a653a8541c95b0ed611af1f7ece3ad867e4de609b",
-# "contextual:5cf26ad1506b9ff252883eefe03ba20de8933d87587c41c3150cac587ae86e75"]]
+# [["ad7ce17524232fc95fae58c88a411eb27697427e1cde22db07bbabd698bdeb92",
+# "contextual:7b82e7757058ab9cb3b0bc8d4338c57ffa4b1d02a90c831b7c9ae7578f0bcf80"]]
 #: src/controls.6/FileBrowser.qml:749
 msgid "Create a folder to organize files."
-msgstr "Erstellen Sie einen Ordner, um Dateien zu organisieren."
+msgstr "Erstellen Sie einen Ordner, um Ihre Dateien zu organisieren."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["4f36f2a12acce529dd14e17d9f4641f3cc609da162516365816048047a0e1f8a",
-# "contextual:1559c24e7ed277900b2829f11991ff91823bb9a483b9a9697b97cacaf19d80c1"]]
+# [["b64f096d4252cbbdc0e06d86b297d49d0f3a23cb81292086f91d42611144a068",
+# "contextual:1fa2796b81ada47a92079f5f8585885531626bdfcd5545347c681a0d19ea1321"]]
 #: src/controls.6/FileBrowser.qml:661
 msgid "Create a new folder or a file with a custom name."
 msgstr ""
-"Erstellen Sie eine neue Ordner oder Datei mit einem benutzerdefinierten "
-"Namen."
+"Erstellen Sie einen neuen Ordner oder eine Datei mit einem benannten Namen."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["9e921798fb5b7d1ecaed5c40fe03d5efaaea60135243ce9da944e4a697afdbd6",
-# "contextual:b72715dc827f5a8fbe20eeec3db4b8951ec7b448be1aa913d0fed43ba84bdf0d"]]
+# "contextual:5a3b83098e7ae98c6e0ca5c8c845f09caf6357f1daf6f3bf20630d65d75b9402"]]
 #: src/controls.6/FileBrowser.qml:779
 msgid "Create an empty file."
 msgstr "Erstellen Sie eine leere Datei."
@@ -440,15 +441,15 @@ msgstr "Erstellen Sie neue Stichwörter um Ihre Dateien zu ordnen."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["97b537f4796fa0ae0b72ecb9c269039c5f9156f8c7c754c88bc7f69449ef81f9",
-# "contextual:7ae096a73afb9b793895f60843863f1efc7a3323cc0bd6878c7186844bec423c"]]
+# [["fd68005a8e6a5f351d45022b52e992e2d207118bd5378ec725d36a8862291fd7",
+# "contextual:9962286c1160b9c6982ca7dbe9233ed0d668567224b0ba6888016052b6347fe1"]]
 #: src/controls.6/NewTagDialog.qml:92
 msgid ""
 "Create new tags to organize your files. You can create multiple tags "
 "separated by a comma."
 msgstr ""
 "Erstellen Sie neue Tags, um Ihre Dateien zu organisieren. Sie können mehrere"
-" Tags durch Kommas trennen."
+" Tags durch Kommas voneinander trennen."
 
 #: src/controls.6/FileDialog.qml:447
 msgid "Date"
@@ -465,31 +466,31 @@ msgstr "%1 löschen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["21a54c2feb7ab08be17298265ec3262454f5943191c26d8a3f25763af9f8521d",
-# "contextual:338e183a8decbb814c3ab611dd6eef5e59c6a9aab3d98ef11754bc4162c1f193"],
-# ["bb67e96ac0d359b02fe41c21a732a48f67ac84bef280c35fd64bec9881a4018a",
-# "contextual:98a328d5b54ab05f36326d2b17f98271b13889f001dada57182a5dae1995bb93"]]
+# [["a7f536ba6c0517c088ba9afe1289e97fdefde5c4df81beacd8648aa36a425d84",
+# "contextual:8d4b437ac7e0226b33060a15407678e64245f97f86134f5a7f232aee57d027d0"],
+# ["ed178420f2eb610c23cedb7c416d2352f94925936f392945125dc1fb3a3d9906",
+# "contextual:d22d01bbff2409e855795b87e09a8b1e9f02189398f499300af6e626200c27b3"]]
 #: src/controls.6/FileOperationDialog.qml:269
 msgid "Deleting %1 item"
 msgid_plural "Deleting %1 items"
-msgstr[0] "Ein %1-Element löschen"
-msgstr[1] "Mehrere %1-Elemente löschen"
+msgstr[0] "Element %1 löschen"
+msgstr[1] "„%1 Artikel löschen“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["931e8f14d57b3e1174fab5b2ffd433e662e9ded716d3e9c467f4948561f62974",
-# "contextual:b03cdcc45e11f9c01db88801023fa423b54d3d93b4888eafc234c47672a88e30"]]
+# [["3434d4f0da3e146c9d1cc01e2b9e1c7fbf40faf2e1ac6914e328fa038af7fa16",
+# "contextual:d83a5cb1838f6bf8d3b7c26bc37f31965c64e601a691f0523f4b799ba08ba340"]]
 #: src/controls.6/FileOperationDialog.qml:255
 msgid "Deleting “%1”"
-msgstr "„%1“ löschen"
+msgstr "Löschen von „%1“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["071de8542ebc0397bf71f3c11f942d4a4519df5962fac2a7747529366c003c58",
-# "contextual:f62e4976a36cd3f5d9c56e8c9ea7d31a62efabc0b6e5794988cbaf23880af3fa"]]
+# [["a5c8d4153fdce2e73d9c0df5afb8e83158beffeed75d3d63f97ba786a0b3ed1b",
+# "contextual:bb2078fa9237cdb28bffe5d2f26248e9c8c8495aa7028cf196d09f8267268062"]]
 #: src/controls.6/FileOperationDialog.qml:315
 msgid "Destination: %1"
-msgstr "Ziel: %1"
+msgstr "Zielort: %1"
 
 #: src/controls.6/private/BrowserView.qml:409
 msgid "Directory already exists."
@@ -502,7 +503,7 @@ msgstr "Ordnername"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["36f250abd259fac2c9b93336a66f626b7f9ab66cea297f2daa6813f4aee94b73",
-# "contextual:a81e72372710c59dd34fb5fc8d8d3a326aed932ca727039740a6a26086fff1c8"]]
+# "contextual:14a2211b961cc1943cefe6431616e56b310ed7708d44987f2b98729fde17ff83"]]
 #: src/controls.6/FileBrowser.qml:677
 msgid "Documents"
 msgstr "Dokumente"
@@ -518,11 +519,11 @@ msgstr "Bearbeiten"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["5ef473ee23840c2464e53d44b26f063c6987f8801aafaf2f3af75c6c93963916",
-# "contextual:59ee4729885804c6555e79bbfbfc1cf62a2ae163255986a5c7b4f3a60c9b5dbf"]]
+# [["0cdfac2759105ba5911e49d4dc8702b28cb994d7e77e8eb3a45e23567da89540",
+# "contextual:9cbb4afea2cb34677706ad0f67bbcb1a7674b914692b4a0f6cbe761fd519f34b"]]
 #: src/controls.6/TagsDialog.qml:165
 msgid "Edit Tag"
-msgstr "Bearbeiten Sie die Tag"
+msgstr "Bearbeiten von Tags"
 
 #: src/controls.6/FileBrowser.qml:518
 msgid "Empty Trash"
@@ -531,7 +532,7 @@ msgstr "Papierkorb leeren"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["85763efeb18345fb1450c7d4d88e3bbf7d124082bf587353621fa6e7767282d8",
-# "contextual:2d22e189635e24efd3e61307b875f0b181dd200930670bb169416fcae8fbbb7e"]]
+# "contextual:9d476f87cda06323a9e6998aa6979b5f0efb5643ec44a6b16a193ff1c2a51dd8"]]
 #: src/controls.6/FileOperationDialog.qml:840
 msgid "Enter a file name."
 msgstr "Geben Sie einen Dateinamen ein."
@@ -539,23 +540,23 @@ msgstr "Geben Sie einen Dateinamen ein."
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["eb29cfee7d4ca65f93d5be1d9416c5a587236ba279eb7fab2d01cd92658d249a",
-# "contextual:0c0a25af3d7c776eac0929e0011bb6f5d7d4ffa19e5bf4005b18d559b9c428a9"]]
+# "contextual:b8d139bcacc4bc2b9dc07f7498c95b1ca7ee2ab100840e4d50da2ef5dd729284"]]
 #: src/controls.6/FileOperationDialog.qml:887
 msgid "Enter a new name for the file."
 msgstr "Geben Sie einen neuen Namen für die Datei ein."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["17b0255f8c7b5d2951b7c9bef954cb76b166a0715aa5f588493267656f222cb5",
-# "contextual:e15515b80a1f3643f3a0665f804cd959680fc2a81748502f565236904b419fa1"]]
+# [["a9b9cee6e4af1a19803e01c59e41725b2eefa73d9cf4ca2c5af1e91ae95d87bf",
+# "contextual:fb7caf90e0aa06e58b7e10510703a922d73892b65919a6c7139cd221a5a51b84"]]
 #: src/controls.6/TagsDialog.qml:201
 msgid "Enter a new name for the tag."
-msgstr "Geben Sie einen neuen Namen für die Tag ein."
+msgstr "Geben Sie einen neuen Namen für die Tagging-Einstellung ein."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["f6cc01cb7edbf0a8cf6e5cccee775d1a622ea3778333031685dc79d62c157e91",
-# "contextual:19265c1e20432d82cc8363a97839490b21bfcb06aaa8c8189cdc5632034c863d"]]
+# "contextual:cbcddf11f491f9df9afed59df1465abe9fa19553dbf41e1e45864022b34ffb4b"]]
 #: src/code/fmlist.cpp:219 src/code/fmlist.cpp:380 src/code/fmlist.cpp:1031
 #: src/controls.6/FileDialog.qml:270
 msgid "Error"
@@ -563,36 +564,36 @@ msgstr "Fehler"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["e2a76ce4df37b5d65b360528ded848742a20529e14b669cd6c3d14e247490c49",
-# "contextual:c2ad93143cf2d496c81f81e879a8d96e85f8c50824d7ef1bdc2ca89ed2fc2732"]]
+# [["7564f67b01ad1ec53c86c815596f6bb691dfeafe52460ae33cad3d0cd26dd399",
+# "contextual:109e22d4bd4e2e31014e7321448b3a070b4adfcb8100586da6944fb980be6a00"]]
 #: src/controls.6/FileOperationDialog.qml:282
 msgid "Failed"
-msgstr "Fehler aufgetreten."
+msgstr "Fehler aufgetreten"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["889301784ffb78b483ff3781e126b899e080bc3ede97db11ff3633cc9994643d",
-# "contextual:133cbe21ca04b6f9bba1f66cf434e9a84e85a04114349c1a07bd24be0b689ac2"]]
+# [["1eff76780efced67858d9f0b9ebb955a5ca73ec18f08254091ce53050b3e0d07",
+# "contextual:ab88f0785ee1840622e6def1fed4553e23dd8dfd2c0f4b7c9d3f9731a70fe0ee"]]
 #: src/controls.6/FileOperationDialog.qml:236
 msgid "Failed: %1"
-msgstr "Fehler: %1"
+msgstr "Fehler aufgetreten: %1"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["07c56001f0774140a4edbd63ca07cf3bffcc4bac99858d502a3db695ebb6d705",
-# "contextual:d22d7ff42fdb7639652247da622ca2b7c1dbe036bf6970990c0e38a113f17356"],
-# ["86875fd15056fe05eefaaf7d2d2ce5deaecf7b582340d8ad1c1cd5932a7a28b7",
-# "contextual:bcfa8bd4a3e8e130c963a43c9d0ac003f1953f81b43bfe2430277c707a46964d"]]
+# [["fdc62ff99da9b1d4ec69f5c462edcedfbd1ca714d7ba8c6b1687438e1b47c6e7",
+# "contextual:2e0bbc882437b94364d10e4226956fd337a058290bc33f566e980e91db10530d"],
+# ["fdc62ff99da9b1d4ec69f5c462edcedfbd1ca714d7ba8c6b1687438e1b47c6e7",
+# "contextual:c03a4f9e813b33b3323790f8ec46f9704dc59db77d4529dd5c2891f6fafc6f27"]]
 #: src/controls.6/FileOperationDialog.qml:237
 msgid "Failed: %1 item"
 msgid_plural "Failed: %1 items"
-msgstr[0] "Fehler: %1 Element"
-msgstr[1] "Fehler: %1 Elemente"
+msgstr[0] "Fehler: %1 Artikel"
+msgstr[1] "Fehler: %1 Artikel"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["b4f83e2e6b86f646ee742485adcfa687d69bc5603ee9581020892f58066daeff",
-# "contextual:f94844d983d17e915320be84baea559c9a86a0ad47af579b8163bcda5d6a3dd8"]]
+# "contextual:4e397984f74604fbcd6eb546d13744f2d0c11ace709705033616fee81b210ea3"]]
 #: src/code/placeslist.cpp:152
 msgid "Favorite"
 msgstr "Favoriten"
@@ -604,7 +605,7 @@ msgstr "Datei"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["833cb9860823f2235662c31f52f970d9439e1d4b4f2a490e29246bf438a39c78",
-# "contextual:4e5f94aee77d7449d302d2e0e4670315b4e4bd6cae2e21d15c06312d79695e33"]]
+# "contextual:6aba9701814bf1e869c640a8ff59492b7b711860fabccd40062589b566ccd291"]]
 #: src/controls.6/FileOperationDialog.qml:724
 msgid "File Already Exists"
 msgstr "Die Datei existiert bereits."
@@ -619,11 +620,11 @@ msgstr "Filter"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["1710584989dc4e0ab3751ab2dc3f583166f32a8d35f100a0196d7f3c4fc59623",
-# "contextual:808a53f43e067ac156e5b082aeb61e29b904a9264d411970ec11a84da784cf67"]]
+# [["3a0c6e5daea0f97cb0a4233513cbc32e8a3cbdd019d313324502d07bf384a136",
+# "contextual:ceb64d22f40fa337393036c031281cf2b3e390e510c3c1dc4b80fb8708b96af6"]]
 #: src/controls.6/TagsDialog.qml:262
 msgid "Filter or add a new tag"
-msgstr "Filtern oder hinzufügen Sie eine neue Tag"
+msgstr "Filtrieren oder hinzufügen einer neuen Tag"
 
 #: src/controls.6/FileBrowser.qml:688
 msgid "Folder"
@@ -632,7 +633,7 @@ msgstr "Ordner"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["43b3f589a8b1346a71493b7ef525ae61a0f4d31cb1698ea56c8c0ce4b1812bce",
-# "contextual:be39e4876188cd7cb181f18854dcdb806e8898256a055cc02d2988c61013679a"]]
+# "contextual:a6951f955aa7582467bf4cc9591b1223457caf907e1fda394b4577e25629f496"]]
 #: src/controls.6/private/BrowserView.qml:421
 msgid "Give a name to the new directory where all files will be merge."
 msgstr ""
@@ -649,11 +650,11 @@ msgstr "Gruppe"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["4af0c48cccecf2751f6a4a7330643ab7225511ae6da184d26825e469c540e990",
-# "contextual:6580bc04696bad15423d41b6f49323d0446d191f9d4090d0b71f3a53604392d0"]]
+# [["5496d6e1a49340ecd5f2ca4a35d4bbaf9007b3e063e8c4e7d3b7d1a1de0d4e58",
+# "contextual:a9a45476f9eb25696e07d28e1b882fe0d5bf3a0067bd513c4e562fc19e016730"]]
 #: src/controls.6/FileDialog.qml:384
 msgid "Hidden Files"
-msgstr "Verborgene Dateien"
+msgstr "Versteckte Dateien"
 
 #: src/controls.6/PlacesListBrowser.qml:143
 msgid "Hide"
@@ -661,28 +662,28 @@ msgstr "Ausblenden"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["ce0ba51c063e22197cd00a31dff5b267d0bc2670592c5ece2f438479734e16ff",
-# "contextual:669728d079f4b64ff6bab46d936f2595f5b48dc9986f3129e8f2d7ac79305e20"]]
+# [["8310c0cd72b1e02f3edcaf18cb1f5a0f5550b91db8f3bbf772e9930294761b94",
+# "contextual:1824943bddeccff008c6c7ec3b58d48e43eaba634eb8aa3c6b2a07588a63d043"]]
 #: src/controls.6/FileBrowser.qml:718
 msgid "Item type"
-msgstr "Art der Datei/Ordner"
+msgstr "Art des Elements"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["c7a9dbced812dc2dcdb891e7247fcaf7c4ce488f764c5521e5ba9ae1289ccbaa",
-# "contextual:f37b3f94c2f019352920b162f8c5e6fcd380bde4961f172b402b7e263f951784"]]
+# [["573f4c60815dab126a16e1931199a3578f99e51da92bc5cbc2802fc61d987787",
+# "contextual:7d9c2c22a007d5969ef11d3ccca860f4b9a2de585d1456ade9b069e5837d5a64"]]
 #: src/code/fmlist.cpp:313
 msgid "Items you delete will appear here."
-msgstr "Die gelöschten Elemente werden hier angezeigt."
+msgstr "Die von Ihnen gelöschten Elemente werden hier angezeigt."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["b222e22e70ffe11616dadfd6e75fe51fa52e9a49ef18a61141494c5c88e30a51",
-# "contextual:141b46bf4b4f99b34dd1325749c6aa979fd4d4bdd23285805bc99634cfbf37b7"]]
+# [["65fb810084ec20bee8edf484872d8d9913a299b01894226f99e8b0eb5dcb73b8",
+# "contextual:3d391a96d302d54f3af4021dec743e37d1382126f8187da793f5190e12916ee4"]]
 #: src/controls.6/FileBrowser.qml:1284
 #: src/controls.6/private/BrowserView.qml:476
 msgid "Link Here"
-msgstr "Hier verlinken"
+msgstr "Hier klicken"
 
 #: src/controls.6/FileDialog.qml:402
 msgid "List"
@@ -690,11 +691,11 @@ msgstr "Liste"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["ff35d38d5c91b3fb30325a1b0d5d1149cacdb542236d0c2babd3278bdc4a3a93",
-# "contextual:01ab653bbb924a028715796d2fd9ac84355742fc1ad7c9896ff5e8c63234cbf3"]]
+# [["f504fb3ecdeb4e87260ea79868bfecf08e7551c707657963cf2d610ae66a8c60",
+# "contextual:40947020a0e1f69ec12f35d510dd9834260cc57a00e66f918981fbc13c20fba8"]]
 #: src/code/fmlist.cpp:514
 msgid "Loading content"
-msgstr "Inhalte laden..."
+msgstr "Inhalte laden"
 
 #: src/controls.6/private/BrowserView.qml:413
 msgid "Looks good."
@@ -702,35 +703,35 @@ msgstr "Sieht gut aus."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["531386277aa14c90f16634344d77b444aef9d7c1d1e5290f088f18dc4bd099f1",
-# "contextual:4976eb62aab345a69e8a1d488cb92257782a502ce28ab7976b7bbc7272318f73"]]
+# [["63977b981ecf6323ef89babfaa696878450275ee89c7f2c53f8174ae765fc7d5",
+# "contextual:b80ebb043a86bd524ab919e1b43b1296306b4adaedde1cb2b44ee16f224d9a9a"]]
 #: src/controls.6/private/BrowserView.qml:373
 msgid "Merge"
-msgstr "Fügen Sie hinzu"
+msgstr "Fügen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["189cc6b0a0e6c816e38031ff7c3fea0bb6910dcf453a2c65368c603e0df291e7",
-# "contextual:2a35a78f70249cfcdea6536c4f44c7f6a4210294b4147b96a189feb302443557"]]
+# [["9cdd23758b73491a59b7bc61b4b44570b5e843ca008b4844cd61959278633c02",
+# "contextual:571155d54b53a4833ba7ead8f006d6db4afe3808abf9bd9efa942845034d9a74"]]
 #: src/controls.6/private/BrowserView.qml:420
 msgid "Merge %1 Files"
-msgstr "Fügen Sie %1 Dateien hinzu"
+msgstr "Führen Sie die Vereinigung der %1 Dateien durch."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["b232079a3df694c1f776f391df280925c488c39296e3957d6d49d12f26026d5e",
-# "contextual:42163d2bc9ddc1b5c0a73335a5573ba9e6a3f7e92e1d53dd574bbb740227ac43"]]
+# "contextual:87395bcc22a3338c6f193f5e924522273a9fc7532fa6358a23fb8260016b017a"]]
 #: src/controls.6/private/BrowserView.qml:434
 msgid "Merge Here"
 msgstr "Fügen Sie hier hinzu"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["169634909e61433db2de1ee306a9340bb79b902c2e16e2c6d5cf162c9288317c",
-# "contextual:5bedd16ef1c274e253de228bcd87d1c41254972503bf60c2adc422111d5120f9"]]
+# [["dc4bfdda3bbdcddc9f866957e8997515c7d469e415b5a8b5951dbcddad0c1c8e",
+# "contextual:3d479bd8de558fa644031c0b04cd08d4f94c494d7ba602c1a2defaced6b706fe"]]
 #: src/controls.6/private/BrowserView.qml:423
 msgid "Merged files"
-msgstr "Zusammengeführte Dateien"
+msgstr "Vereinigte Dateien"
 
 #: src/controls.6/FileDialog.qml:459
 msgid "Modified"
@@ -739,7 +740,7 @@ msgstr "Geändert"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["bee54669e35cd633efac58b9edc9a7ad154b7c0f5da10b9f7405e95254db46af",
-# "contextual:cf021f3c3deb9eba73c89ea28bc110ef4fedb6257030e1259d2fa3e0f6280eaa"]]
+# "contextual:b333631588f037a6e1dd2c02a39debba1da485d2937efb984f2de8e51ffe1852"]]
 #: src/controls.6/FileBrowser.qml:1271
 #: src/controls.6/private/BrowserView.qml:463
 msgid "Move Here"
@@ -748,50 +749,50 @@ msgstr "Hier verschieben"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["4e7f3c2bc97a646d305bc17076f859859edc583e0b804379e67826dee674df31",
-# "contextual:77c980460dae5088fb7320a1994e871a0833fe87c095547451a0751f183021b7"]]
+# "contextual:671a988e59e35f040009c6476f4701a25dfb4e2e159802420e585db0620fe4ee"]]
 #: src/controls.6/DeleteDialog.qml:47
 msgid "Move to Trash"
 msgstr "In den Müll verschieben"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["119cb16721114b20d2812f78f2e1f99819e27af99d058b3fa1afefa8f82605aa",
-# "contextual:095b21e1bc237f40ce839f13d62932a683eaf051cb4e148b1515af58b28ec665"],
-# ["50fa5052f9715896fc124a6a7eeb6396641453b16a5c21dcebc24251a29fc8e2",
-# "contextual:767ce2b39a5600a465054b724bddccdd2088672214d14db0721deed32a6673b0"]]
+# [["409f01e8d2e810840e9dfde3f7fe2f946ccedfb5ecfedf98c7ad18dfe6f0a671",
+# "contextual:9a46e71cc6c4da3179925a42610b343bfa3e8255496ba5abdc35ae3571775736"],
+# ["44dd4ddbffe943e11f98c54f82c4ca259c0b88ac56693c09265e4a1a43e48923",
+# "contextual:3b6f06b0fdb1ac8747a0a762d7edbc2dc7c79b7c40e7af59d57bc270c99cffdb"]]
 #: src/controls.6/FileOperationDialog.qml:265
 msgid "Moving %1 item"
 msgid_plural "Moving %1 items"
-msgstr[0] "Das %1 Element wird bewegt."
-msgstr[1] "Verschieben %1 Elemente"
+msgstr[0] "Verschieben Sie %1 Element"
+msgstr[1] "Verschieben von %1 Elementen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["50fa5052f9715896fc124a6a7eeb6396641453b16a5c21dcebc24251a29fc8e2",
-# "contextual:83b95e8048ee8c8a399efa18fb2fe3637510fbbd7c8b98f3d90814fac4d2aa2e"],
-# ["c9dae25d345f537bd905933fffb551b395401f8958188d9a756929689897b3ea",
-# "contextual:0f53d263dcd7fb4b7d4879c4db0094a7be21fde85fdb42a44e80ce23378d5198"]]
+# [["05cefc35bfea60c4b9cc001bcdb20756498ab841480695caf52746bc1d9ba842",
+# "contextual:d0c53a9e5247a16b859d934af94935776e3e3527b6718809f17a94dadb327ce4"],
+# ["de21e4b5ced198839c76dae5420aa9556e96298c224a8b7f38dd112fa40789af",
+# "contextual:acab2deb91884b073314d2a912271686c91417969a98c47ccdebcc40b7ca7b2e"]]
 #: src/controls.6/FileOperationDialog.qml:271
 msgid "Moving %1 item to Trash"
 msgid_plural "Moving %1 items to Trash"
-msgstr[0] "Verschieben %1 Element in den Müll"
-msgstr[1] "Verschieben %1 Elemente"
+msgstr[0] "„%1 Element in den Müll verschieben“"
+msgstr[1] "„%1 Objekte in den Müll verschieben“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["c9dae25d345f537bd905933fffb551b395401f8958188d9a756929689897b3ea",
-# "contextual:bdaa411a77607f0cccc5adaff7cc5ce78cf7dcc89f2cc4c6e87304eb56537fc5"]]
+# [["68a1308fee37d2eea6b010416975e1b3131d46266515600bec0a7ca5db9c51c6",
+# "contextual:d47d478f71e6fe61a6952d724698959472e839f0df87a4f05ba74aea5cfefb0a"]]
 #: src/controls.6/FileOperationDialog.qml:257
 msgid "Moving %1 to Trash"
-msgstr "Verschieben %1 Element in den Müll"
+msgstr "„%1“ in den Mülleimer verschieben"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["2f15a292b2056b7b659005e0af159dd2d812a42da8cc94a0c30cbcb263e45a05",
-# "contextual:23bd52306bdb771b28550f4065aa9248863dd20281c8183e099b23f05cee4b2e"]]
+# [["cb0f86296b3d2d23e41c059121f87ca194f983338f71b097d80362dcf2cb0974",
+# "contextual:ea05278884a95795680b75123031daf7b6077bba7023c12b756fd64d6f2e3002"]]
 #: src/controls.6/FileOperationDialog.qml:251
 msgid "Moving “%1”"
-msgstr "Verschieben „%1“"
+msgstr "Verschieben von „%1“"
 
 #: src/controls.6/FileBrowser.qml:620 src/controls.6/FileDialog.qml:483
 #: src/controls.6/FileOperationDialog.qml:834
@@ -801,49 +802,48 @@ msgstr "Name"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["c0edbd2158a82fa0fabc9d30e1a7a581ad73ba11477920411b7afbbbe7a2623c",
-# "contextual:901b96b9aa3f72afde6666cecbdf5eb6937cc2c2592d92cb739bc1fc8ed8d39a"]]
+# [["49c1c1d82be0b3500488c98d6b07b1e09c662bcd4f342df20c4a39d843f0ce79",
+# "contextual:83a67daea64ac086a36ddf5f02dcb5f80ec963e3b132f975cc222a923979e736"]]
 #: src/controls.6/private/BrowserView.qml:355
 msgid "Name of the folder that will contain the selected files."
-msgstr ""
-"Der Name des Ordners, in den die ausgewählten Dateien gespeichert werden"
+msgstr "Name des Ordners, in dem die ausgewählten Dateien gespeichert werden."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["4b11e4cb3c82477128043219a23a8431e9d5a249311a502e52247a642ef7b40a",
-# "contextual:4ad646c1f4013442a6e4bfa894b5812b6ba3de366ecb99d5bb013fd887d620e4"]]
+# [["1a270d9916cab40942145e86bd0ec67da8a8ddf35c8486a2d3bc4fc667ae338b",
+# "contextual:265de489e51d91b8a28a1de3aa89efd81206a44bc89cb3bd180992ae5fba8a59"]]
 #: src/controls.6/FileBrowser.qml:627
 msgid "Name of the new file, including its extension."
-msgstr "Name der neuen Datei, einschließlich ihrer Erweiterung."
+msgstr "Name des neuen Files, einschließlich seiner Erweiterung."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["fe9d04bf433332d7ff80cd0c2e0f0beeaa597eee7de2cea06db86476beb4ca91",
-# "contextual:ddd4ce15678e92a46fedba8c7f5146667bb4b634c42298905136bd3d3e1f7833"]]
+# [["f5252570c0a85e0d5f1b6ae0f48eddd4e948a4ad8150cf95e8ed51a88a330637",
+# "contextual:c00061ce9d795b6db6eb83b39469cef41ccaae049f3337292e9d25be2b5a0bc7"]]
 #: src/controls.6/FileBrowser.qml:628
 msgid "Name of the new folder."
-msgstr "Name der neuen Ordner"
+msgstr "Name der neuen Ordnern."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["98c797d928c3ea95f9aed2637431f17adef27872ece812a7267f30097de56dff",
-# "contextual:f15f0951827a1dab07e40301e64c5adc2afe4f3dc9ab19aa6527b234abde9317"]]
+# [["8cf5fb0e1c00a0fadab0d105902bb35b8ada2059bc24c84f6fce0c51d0b17956",
+# "contextual:82acbb3f576068c57b52bf133ce64a43a65b22cd7d788cc303a6fd2c9e6f1d5f"]]
 #: src/controls.6/FileBrowser.qml:660
 msgid "New File"
-msgstr "Neues Datei"
+msgstr "Neuer Datei"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["b6c106f031ce477af86a56e8ea0361452d9e255d953c41ad6f226edd73fcf116",
-# "contextual:a2e061f0cee9b9b102787d71ba4709a24a03796ec49e7c11c2ba50065487958b"]]
+# [["8db66921d50bc1db6375b7567063a9ce97f7563cf8205ccbcb420e7ed5261005",
+# "contextual:17a4ac210c45c9f307ea90cbbf0a7622dccdf05b0a47c381099f1a9799ed4043"]]
 #: src/controls.6/FileBrowser.qml:660 src/controls.6/FileDialog.qml:393
 msgid "New Folder"
-msgstr "Neue Ordnung"
+msgstr "Neuer Ordner"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["1cb28a020a6d8ad7db97c1726bf800c1e7561eec3d7c80d620769b7593db739b",
-# "contextual:9210ddd611bcc1b13f5d4669ba850eaf18be17ccd49f683546c2e13278658595"]]
+# "contextual:a1fde342c54b02e76aea9461eb42089e5a1d367927d4e891b458650d66c9f685"]]
 #: src/controls.6/NewTagDialog.qml:91
 msgid "New Tags"
 msgstr "Neue Tags"
@@ -858,11 +858,11 @@ msgstr "Keine Stichwörter."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["51c84f451867d9c5b6d91c37a923c6f3c8508665f266a593f714865acf538d52",
-# "contextual:db852454c73d38a22d34c7e9db87aa62ce94c2f5338b06fdfba9b0160fbad1a8"]]
+# [["900f6912e02f0f2c14cfca7d254b614d0a5c3cd1e9e067e9d113c4cfecb19a1d",
+# "contextual:a2d032becdafa9c827e2521fbed5debe30a5bf26da888ee357bb3ac0fb2a9a2a"]]
 #: src/code/fmlist.cpp:1031
 msgid "No path to perform the search"
-msgstr "Es gibt keinen Pfad zum Suchen."
+msgstr "Es gibt keinen Pfad, um die Suche durchzuführen."
 
 #: src/controls.6/TagsDialog.qml:274
 msgid "No tags yet."
@@ -870,11 +870,11 @@ msgstr "Bisher keine Stichwörter."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["f70b8ba10fbc273635e82ef3a6a0c134c3927da6f11c6c50c389b3aa58bf0627",
-# "contextual:f1b0f9803934619611e5fbbff8b32a626262f4785593c7aa8c6efe31494a1876"]]
+# [["21799a79a1f6d4fcc731a97c2d74bf76652cd4c18661ad48b3c74b1479a737d0",
+# "contextual:836e7950988cabe5505cfee0b583edf1169ec06fc2d9efc0b003b9eaa96a384e"]]
 #: src/code/fmlist.cpp:320
 msgid "Nothing here!"
-msgstr "Hier ist nichts zu finden!"
+msgstr "Hier ist nichts!"
 
 #: src/controls.6/FileDialog.qml:223
 msgid "Open"
@@ -883,7 +883,7 @@ msgstr "Öffnen"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["6ee0177279d16d5da735f155583bbc4bb9a4eebcd33547e8fce94c11b0d05029",
-# "contextual:f585f87a0a2dea407e3d77df9ee51c0abba8b294de4faae97235fe455a2f0608"]]
+# "contextual:39a4d05efd3b8fe3c2f2b2cb0db9f13ed9d0df85715bb35909bcebb6b6540062"]]
 #: src/controls.6/FileBrowser.qml:1297
 msgid "Open Here"
 msgstr "Hier öffnen"
@@ -894,11 +894,11 @@ msgstr "Öffnen mit"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["79a8d7c8d3eed2926787114d699f68101078f0e9fb79af25b18e6135e39105ef",
-# "contextual:eb316ec19258838e4254029803fbd5dcc1173b50f09012423f1538a2d9ae11c2"]]
+# [["9960cbcd4bff7a897dc6b6d2cae166999b54fd47f25261f8a44ac711cec88a6e",
+# "contextual:4350a58f76fb4a733ac1d733dd7d136dda5e36cdd1fafcff6bbd458ed6c95287"]]
 #: src/controls.6/FileOperationDialog.qml:629
 msgid "Operation failed"
-msgstr "Die Operation ist fehlgeschlagen"
+msgstr "Operation fehlgeschlagen"
 
 #: src/code/fmstatic.cpp:64
 msgid "Others"
@@ -907,51 +907,51 @@ msgstr "Sonstige"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["2ce55d9df162fbcdafdc907646e8eb5f4e8328ba7dceca98fda440fe4029adb1",
-# "contextual:2d610a14c67e01407bbcebd34f8fe5a7aa9d6763891199a407601d42c98029ad"]]
+# "contextual:6185fb08484414e0f0d9b4f57d3c9a0bf9a16b4967fdf155f49a962f43e20434"]]
 #: src/controls.6/FileDialog.qml:275
 msgid "Overwrite"
 msgstr "Überschreiben"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["596bfe0d74af57ad330b2c184f081da575b58a673a635b72c172520828ef8d60",
-# "contextual:e4a1f2e899fea3e78878258fedb47ff3d06340f7402bed07ce3ce7ab8caa9d38"],
-# ["75071e4dd97936bb8ba24e7683f090c6dbed5a76988228dfc892a5e7cb63607e",
-# "contextual:65bec11722e6f97bbe281f152d26aecbc06f50152df42127b806f32ab7d82470"]]
+# [["b0ee656beff07908e5c7d3cf5c45cb65901d2eab88ff0e39cf5a496878aa06d8",
+# "contextual:c93da755abe2a90a3cffba3ea4d3ba884f28a015798e5346bf2082791e3462fd"],
+# ["db6811dc8a68f629090c070c695d7d2b449d548e56f9c0cd38e33567c5bf95dd",
+# "contextual:f1a6b7e7181909667a2f4bd22c439702f8d6ea5da329bfa133d1e952b74e6697"]]
 #: src/controls.6/FileOperationDialog.qml:263
 msgid "Pasting %1 item"
 msgid_plural "Pasting %1 items"
-msgstr[0] "Einfügen %1 Element"
-msgstr[1] "Einfügen %1 Elemente"
+msgstr[0] "Einfügen von %1 Element"
+msgstr[1] "Einfügen von %1 Elementen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["58ae52d359ac3483a40d44672c8bd36791144efea1bab54b125cd020bf5c4bd6",
-# "contextual:9761ffe1eda53ade57ee15d9029beea2c805e1a4e1309fe91a23dc76e377b058"]]
+# [["bbca02281c46ea1a496ca97f6980c2e388f0fb296b8d92f035c2fc2f2af6ca7c",
+# "contextual:591d9282bc79d174836de4b15c6bda6d186b7207c4c9b591c313949f65f7678a"]]
 #: src/controls.6/FileOperationDialog.qml:249
 msgid "Pasting: “%1”"
-msgstr "Pasting: „%1“"
+msgstr "Einfügen: „%1“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["7472d5dacfbc77cc10d7295f2d74447c2be9dab0f810bb4b1e96088607043be3",
-# "contextual:e036fab219efde0c2a288ee9524682ded1e393c4b30e8abd1c2e1da88d2a0391"]]
+# "contextual:a9ad8d380e05cb818078395f9b7a1196c09098a63152f4b62e588694aacbfc06"]]
 #: src/controls.6/FileOperationDialog.qml:472
 msgid "Pause transfer"
 msgstr "Übertragung pausieren"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["e159b06187d369a0615f66ce577582b5c983d4ea59b3a62b702049f61753f0bf",
-# "contextual:8bcd0de082854749cb1398e95e2333544604af26675c641fb6355c786178b34c"]]
+# [["37b2eb1837b98afeee69cf47634734c617350d6c87a004c21d74ec5c44277d18",
+# "contextual:64307a84b8f5d6156456732bd7a2f638b6bd916a9af0652bca5ec8ab0d11027e"]]
 #: src/controls.6/FileOperationDialog.qml:278
 msgid "Paused"
-msgstr "Paused"
+msgstr "Gepaust"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["8976ed726835893b3b01cd027b026f9035359894d5288925741244b6b9cf8e6c",
-# "contextual:906fddcfe3e22fb5e6a89c650c0f654e7697ee05c356fa4f07fe289f213332f6"]]
+# "contextual:0680756b928823792716dde9ae470cc0e3afef1bc4aa3467928bc8e6759df5d5"]]
 #: src/controls.6/FileBrowser.qml:960
 msgid "Pending files"
 msgstr "Wartende Dateien"
@@ -959,7 +959,7 @@ msgstr "Wartende Dateien"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["5a4e42318062defba2f148f1e52c957e1028a60d396d4ec95411858d8e9158e8",
-# "contextual:579c1b83d74b99a717e5743da081e434b671e8c0f9acb45d871ba1d61e07056c"]]
+# "contextual:3ac165e461ba3d079e1749ee0714e07d22bfc8f29180b266c7e963c53b413e55"]]
 #: src/code/fmstatic.cpp:51
 msgid "Places"
 msgstr "Orte"
@@ -967,18 +967,18 @@ msgstr "Orte"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["b1da39746ff004ae8d83706af620c4589f18349fd86a68c6a8f5e17e702c2b76",
-# "contextual:40f0956eb6fd4157544ecd8b1d44294f442fa5d83626ad52ed22d21c4482fcdc"]]
+# "contextual:f50f8b4562f12449fb96a20d337fcf0c06d7f9d09bef233ce41fced1df78ccaf"]]
 #: src/controls.6/FileOperationDialog.qml:297
 msgid "Preparing operation…"
 msgstr "Vorbereitung der Operation…"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["62481f0972220c026d0534c6d3df7d01f28f79f9e21cf8d37337b8b9fb6cedda",
-# "contextual:1079d22811db9b92f6520681254bd9b7d78fb072ea0e2923b0e563d59963b700"]]
+# [["4d1272d42b9b0e7ead64841b1cf9967d162b67c4c69b9976adce6bff581f2ab6",
+# "contextual:b29a90c34c7ce894be9448a7fdb1bd63672c8466272b540e664eaa860ea293f2"]]
 #: src/code/fmstatic.cpp:65
 msgid "Quick"
-msgstr "Schnelle Zugriffe"
+msgstr "Schnell"
 
 #: src/code/fmlist.cpp:568 src/code/fmstatic.cpp:55 src/code/fmstatic.cpp:62
 msgid "Remote"
@@ -1002,56 +1002,56 @@ msgstr "Umbenennen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["8350ffff54567aef6b3423c265e1fd3cead72a0d8e5841d58eba55b603444e45",
-# "contextual:dbd67d2c001703737b9997d68f0c5d2de8e231be81a5765b6d7bd43b3be642c6"],
-# ["d3aea659804ea2ca1fe3e32b1b1bd70ec9420031276548ae16118c4d76e89f57",
-# "contextual:20ee2cb47858092d9d4fbec17e8bbf5470f47cf51144abcf582eb2a355a3764d"]]
+# [["8c05d7b36bcd294ad3d73dbf6ee9096eddb3ba8946b39d8a03c5876fcb7b8423",
+# "contextual:c8848ac3cf3118900b39005d1860bc59d61f5929262fa559ee5fd8c2a051c884"],
+# ["dd6d9177dd8f711fcd80b715202983f77171ec715bf65e26cac094c78f1e411f",
+# "contextual:f5447dbad7310d79e7ff08c9408766984550f44237c0884a5f83afb1d34aa434"]]
 #: src/controls.6/FileBrowser.qml:806
 msgid "Rename 1 File"
 msgid_plural "Rename %1 Files"
-msgstr[0] "Einen Datei umbenennen"
-msgstr[1] "%1 Dateien umbenennen"
+msgstr[0] "Umbenennen Sie 1 Datei"
+msgstr[1] "Umbenennen %1 Dateien"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["3007e0138b83a13ae53b5e0ac7495b80e6cb3185b7bf694a9d91ebec5c34cc99",
-# "contextual:c32dba3b0cc491b8621131316c0981c0923d37f0320ef457d29bf825d01c9f7e"],
+# [["4f01e45f90d48ca37a57830311e8a98dafd1e4b652bbeade8ede358862b5a5d9",
+# "contextual:8ef7d9666bf7b468f97b8485beb1f0fa36dc20c898bc4b24d0e9a073af5303ba"],
 # ["cbb87ae0dda1599ac8bb4a47e30a72a345a82a29f551cb040470880ee3b905bb",
-# "contextual:46fb321c5363ffe46b70e857a84a206eb2c1a68c6853daea5314cd5a8e889712"]]
+# "contextual:237f72e0dc4c4c731612aa9762de62f9fc8736dff99dbac73872886e4d798d34"]]
 #: src/controls.6/FileOperationDialog.qml:267
 msgid "Renaming %1 item"
 msgid_plural "Renaming %1 items"
 msgstr[0] "Benennung von %1 Element"
-msgstr[1] "Benennung von %1 Elementen"
+msgstr[1] "Benennung von %1 Elementen um"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["a1a69bdb98bc928f00e9487d9891bea6bc259f37d9fcc5a5e424fbf25d7b9d51",
-# "contextual:6acc4a0818756f8a5dbb4414e76500bf2ea90ad838783a47577b65e4502dd813"]]
+# [["37cad9353f18f2a5389d2ed72dd7c4109db66fe577ea276941ed759a8a7626c8",
+# "contextual:5b2619de6381c82cd358b2930dfeb8d2f4a76a2788bde4a79cea0ca03e325168"]]
 #: src/controls.6/FileOperationDialog.qml:253
 msgid "Renaming “%1”"
-msgstr "Renaming “%1“"
+msgstr "„%1“ umbenennen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["95e154398a4bc0091aa4d6b607472ac5a89e41fbc84a3a49f823314d6de9eebc",
-# "contextual:2c9e4c3125ed4c63028a5e09082aa02f7b9bd7771a495aff597826e7c30dd948"]]
+# [["494905e681cce5160bbb6b3cfee8c7d9a49a63b9a6d3f83006a3155e37d42968",
+# "contextual:4dbbc375cce5a9f6e1e6fd334b0558ba3f784e270218aad36ac61370462e00c3"]]
 #: src/controls.6/FileOperationDialog.qml:744
 msgid "Replace"
-msgstr "Replace"
+msgstr "Ersetzen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["d14c468887b71d3e51ce00c77d7cb058d6bbfc4e22d24944440dbb4df5b18961",
-# "contextual:7be179595a25fa098a3eb856b05cbfe73129fe167300868c0cb7a60a42b62364"]]
+# [["4eeef763343682ee3d8ae9eea74a1e57ce7ed86d55e8752fa0a4906dce8662eb",
+# "contextual:1da3ee4810a8a2a0134d52bf2f4fee7a5743cae1624f56ea06037fc3dad16fd9"]]
 #: src/controls.6/FileOperationDialog.qml:471
 msgid "Resume transfer"
-msgstr "Wiederholen des Transfers"
+msgstr "Wiederaufnahme der Übertragung"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["e82a6d2f36b43b663762207898861b3e3f35187af17fc29057b1ddc2ca7156d3",
-# "contextual:5250ed162c1ecf16a365201cc69d689659fc5e4e3a8bcacf703c9506c6ae7217"]]
+# "contextual:d4902996705e7a15cfbfbe159f406692580dfff15d576cc7cdd528ef10c1aa0d"]]
 #: src/controls.6/PlacesSideBar.qml:78
 msgid "Root"
 msgstr "Wurzel"
@@ -1063,15 +1063,15 @@ msgstr "Speichern"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["3136f0b1a5072e6233934e3c7812821f48f1a486d278831ba312aeb10f277028",
-# "contextual:fa3025ccdbff7cefbd19ea71e94d128c91ee91418858a3e6d81de18bc94d1266"]]
+# [["f596599c4920fd008ca5d68403133006ad8cf2671a6c45a358a2a9e1260b8fd2",
+# "contextual:2f1e6a9e72da1ca78f543577d39433de2ed9d882f3170212bbb1ba722e1344d3"]]
 #: src/controls.6/private/BrowserView.qml:330
 msgid ""
 "Scanning this location for matches. Results will appear here as they are "
 "found."
 msgstr ""
-"Diese Location wird nach passenden Dateien durchsucht. Die Ergebnisse werden"
-" hier angezeigt, sobald sie gefunden werden."
+"Diese Position wird gerade nach passenden Ergebnissen durchsucht. Sobald sie"
+" gefunden werden, werden sie hier angezeigt."
 
 #: src/code/fmstatic.cpp:60
 msgid "Search"
@@ -1083,16 +1083,16 @@ msgstr "Suchen: %1"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["cfbfd00bc24bab34a62f48afcdb7ad6b52df8a481cf66a9855157a021f1ee451",
-# "contextual:3ce8e6ab4fb2279081fec94f6dd18a799f38187efccbc4ae6fc2390a0003da02"]]
+# [["830c0a816b9cda927cd1683cb37c2a98794dc445968e3fee665ffe10517aef2f",
+# "contextual:b2192a1cd2f3bd3b15ec863cd78f52a64a0ae85520ba41ac0d15f1876c668c43"]]
 #: src/controls.6/private/BrowserView.qml:328
 msgid "Searching files…"
-msgstr "Dateien werden gesucht..."
+msgstr "Dateien suchen…"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["48c4e61ebf736208a5dddc4c7c7225807c1cd4aa6b41107284ef2c5c70373a9e",
-# "contextual:9c5095f9f5256bf0d6d30e44f21f25cc86b8e0daf54421aaa3e3a58be79700e4"]]
+# "contextual:fa71c28894b922eb3c78db4f6456725272bd8393105020b940d251c8c33067c4"]]
 #: src/controls.6/TagsDialog.qml:252
 msgid "Selected files"
 msgstr "Ausgewählte Dateien"
@@ -1100,7 +1100,7 @@ msgstr "Ausgewählte Dateien"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["1bfae6060d075d02c6f2cc5b63441144a148b9ee6773b8de3c235975f95f2a6f",
-# "contextual:e7d7a3dcc7868d13105692c04bc893b2adc5a91993c697c205622b95e0da97c3"]]
+# "contextual:2ed63942baf792b0cf8f16c1d76c48ac15ba65ae682ccf4ff088a387bd2499e1"]]
 #: src/controls.6/NewTagDialog.qml:47
 msgid "Separate multiple tags with commas."
 msgstr "Trennen Sie mehrere Tags durch Kommas."
@@ -1116,7 +1116,7 @@ msgstr "Größe"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["4a6d2dcf3b9c99625bcaefc35830bd46d78a2b8af730573bc2eef0a270024fc9",
-# "contextual:69d9f8981283d2746dfe8254f72d1ab26e2c2cfcbf0d111f49155435a4649e7b"]]
+# "contextual:dff23c288ff7c7203ff7d53b48c3a49e54878456d62efdab7d5df313b200dcfd"]]
 #: src/controls.6/PlacesSideBar.qml:59 src/controls.6/PlacesSideBar.qml:433
 msgid "Storage"
 msgstr "Speicher"
@@ -1128,25 +1128,25 @@ msgstr "Stichwörter"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["2cf256731a211b1d96aebd75003184be347c8f41bc9390971f46c04f74f27fbc",
-# "contextual:3ef7e9a6b09850c991bc6a4e9a7652a572f1dee1aa90c4edae3699094d547337"]]
+# [["72b6cce609b0f9cf3fea210f67985d01e1b650cf8d99407462e81e7b74092b2f",
+# "contextual:0581198711f6230bdbfb03777f857675b896bdbedcd7913bbae191500b99de05"]]
 #: src/controls.6/FileOperationDialog.qml:844
 msgid "The name cannot contain slashes, backslashes, or control characters."
 msgstr ""
-"Der Name darf keine Schrägstriche, Backslashes oder Steuertasten enthalten."
+"Der Name darf keine Schrägstriche, Backslashes oder Steuerzeichen enthalten."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["a623b44fb3c4a0d4684692c3704ec1f46e658286cf73f7b2d3ee6783913f2408",
-# "contextual:3f7f1e9bd4bb3d2170fd7a32e853b5da42a808700f4800375b0484bc81066ba8"]]
+# "contextual:84ebb52025f62c1db53bd66b878da746b824e5de670458d9f616b179bdd83fcb"]]
 #: src/controls.6/FileOperationDialog.qml:292
 msgid "The operation failed"
 msgstr "Die Operation ist fehlgeschlagen."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["97a07fc337f641c1a6ed09f642f41af38f13216d1f760abe71dcfe7001170c3d",
-# "contextual:8672aa132c0dbe86b78fe10d8666794dafe5c30ea60789ae364a08ace5e13f34"]]
+# [["5664bbe8cd00e1a884caf3e765cab9593fb9df4caba6c93bc28a589b4091b2cb",
+# "contextual:784bd710954e0b18353af07c8983436f36c6467364cb1c300d2305ff937ebea0"]]
 #: src/code/syncing.cpp:187
 msgid ""
 "The remote server requires authentication to serve the content but the "
@@ -1154,12 +1154,12 @@ msgid ""
 msgstr ""
 "Der entfernte Server erfordert Authentifizierung, um den Inhalt "
 "bereitzustellen, aber die angegebenen Anmeldeinformationen wurden nicht "
-"akzeptiert (falls überhaupt angegeben)."
+"akzeptiert (sofern überhaupt welche eingereicht wurden)."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["3d5ea90da60f2e9f86407c9f39a1839ebb0985f8f0bade8cb616ae5f6eb24010",
-# "contextual:0900c9fc95a7a9d487a0f589a57557c0f3ff657717e46cabc4950ac99909d97f"]]
+# "contextual:d353e8aa85c2d9c4252e3282ea7c87af9a3e06d5a434afb9a935e62aab635401"]]
 #: src/code/syncing.cpp:276
 msgid ""
 "There was an unknown error with the remote server or your internet "
@@ -1170,16 +1170,16 @@ msgstr ""
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["a4383743acdc20455d8a9a6bbe53cbb92eb1752dd47795b48daf38338dbbc557",
-# "contextual:69e0b38df539a15d82f2c8bad57101e621e59cfc8c3bf885b93428dc111e470e"]]
+# [["842bde112dd9ce4ccc1961ad83a1c36b69f50971e75609fb6f9d72a317b1a309",
+# "contextual:a7f125cb11f4c1c91c3923255d23342144be6edf01f111a6b28af40099676eee"]]
 #: src/code/fmlist.cpp:219 src/code/fmlist.cpp:380
 msgid "This URL cannot be listed"
-msgstr "Diese URL kann nicht aufgelistet werden."
+msgstr "Diese URL kann nicht in die Liste aufgenommen werden."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["e6f79a203d3a29f66e99197f992d77d2bfec348b546c9a55fc60194a57a76c8b",
-# "contextual:9d22e2408a64053fa5e9155e4df659b38fef3878314a1d1d3c3530e4b4de809e"]]
+# "contextual:6d8fc0c8cd718aad7b099cfd7564dcbbb061b67a09e079c52028aba6e6a5fb70"]]
 #: src/code/fmlist.cpp:321
 msgid "This place seems to be empty."
 msgstr "Dieser Ort scheint leer zu sein."
@@ -1195,7 +1195,7 @@ msgstr "Papierkorb"
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["67f2bd045fe41be054e93b706d45101f36da65cf18e7275ef9343a41e150e6fa",
-# "contextual:f0db396e2a33a6c91249e28da074189fcfac2bd770edf929a40dde4e16da0321"]]
+# "contextual:c3273686554709700e8f1e44d74482724fc9acad90e1eb1f4cf89d5fd58c42a9"]]
 #: src/code/fmlist.cpp:312
 msgid "Trash is empty"
 msgstr "Der Müll ist leer"
@@ -1210,68 +1210,68 @@ msgstr "Unbekannt"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["2b3cc2efbf0103c015a574ad576cc8e3d4281548ebca01585fcffa392ac99fc4",
-# "contextual:2bcbef8c3bb39068c2943c688ee46dd35a78dfc0b6f4a5eb5ca1aeccb8c10759"]]
+# [["3828375a2d45384bdec08982937014b61da700bb3503ecb859b8f97398f8c198",
+# "contextual:1bb8f76289f21cbdf96ef9db99d00ee47047a9a86c0d4aea13be9145611486b9"]]
 #: src/controls.6/PlacesSideBar.qml:473 src/controls.6/PlacesSideBar.qml:477
 msgid "Unmount"
-msgstr "Abmontieren"
+msgstr "Entfernen"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["6a61e4e02dfb4d7cbdfd12cd9c15814c47486648fb0c5f85259a028cc902fcf3",
-# "contextual:70845decb3ab0fa2bcd1c4038296b8586abdcabadb9930b32728d06cc826a4ee"]]
+# "contextual:13a3ec9d387960b57c488882e835a967b04cb70e1f6794514d9ec68a80597a4b"]]
 #: src/controls.6/FileOperationDialog.qml:289
 msgid "Waiting"
 msgstr "Wartend"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["3e054129677ad441172a3909a9a0b6466288316ce51622d1d2b72ce5aefa4795",
-# "contextual:4d90bb5cdeef3a0dc5733466c1c37df39c78364157db20943e0168e40670ef87"],
-# ["4569b070ba17b9817e23847e35477ed8bee4fedb31a5919ee6c0df89ccb4ecde",
-# "contextual:bdaecceee84cfa2097d1d2b37518b4c202a6c034879aed592fb101569d5c9c54"]]
+# [["1dac54b4fe0e006b8859d1f6bac7a33178e8294ea44250ac0d26b1d2eb078a60",
+# "contextual:647b5576231684e5fa4d32760205899da618df03cdd038f432af99f427a9dc76"],
+# ["58665621a103e1e3335e446943cf47c83399c807ea734e2dc6282e2bf91f5be9",
+# "contextual:68fdacd5e42de23dd869952861962d1d1d1b1ef6f355215fcbf5e6370f5e8460"]]
 #: src/controls.6/FileOperationDialog.qml:242
 msgid "Waiting: %1 item"
 msgid_plural "Waiting: %1 items"
-msgstr[0] "Wartend: %1 Element"
-msgstr[1] "Wartend: %1 Elemente"
+msgstr[0] "Wartend auf: %1 Artikel"
+msgstr[1] "Wartend auf %1 Artikel"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["2a223c95b721ed9d8ed37b0c48629a2b29d86660895214bb5f9b355dfdd4d28b",
-# "contextual:2b536ecab8f423aa743bd40a3098a7de93b19db06d51a6c670e625c356d86c35"]]
+# "contextual:c4f89e17141bee0ffd1272971aa41c77fea8fe6895621fce8a8e9823f284c177"]]
 #: src/controls.6/FileOperationDialog.qml:241
 msgid "Waiting: “%1”"
 msgstr "Wartend: „%1“"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["d5d2ffdcd409c6f4187e87ec9e740d4e920c2609b3cb27b51f99f95764f6444f",
-# "contextual:fb31500cadb59a921f8eb58a0e0f30e5f0baaadab8c402c0f50d1db5d4ab4040"]]
+# [["579054f9257340d54e00af151edf8e9d2a4498954f2955bfaa41558c5e09a0e0",
+# "contextual:dac9bfdf99a2463d150415286a8299be7d8cf5055b704e6a212af8e97c3b65a4"]]
 #: src/controls.6/FileOperationDialog.qml:272
 msgid "Working"
-msgstr "Arbeitet"
+msgstr "Arbeitend"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["76ee6997ea069bf3934fa761a9c9ebdb9e9a0638abfd71d3f7fc37c3a575320f",
-# "contextual:4dac19d5500bf0163cb95df336e4df37b8900de4046609b9d4658d67cb6166df"]]
+# [["19493f2ca36fcd10d4a2824cdfb06561754684687b0073c0f987f21a2561eea8",
+# "contextual:ac9c9ff41d4fa06a0db1ea2457860acf2a03e883cd31bfcd2bcbce46d2468548"]]
 #: src/controls.6/PlacesSideBar.qml:207
 msgid "Your bookmarks will be listed here"
-msgstr "Ihre Lesezeichen werden hier aufgelistet"
+msgstr "Ihre Bookmarks werden hier aufgelistet."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["003657fd9a585b43fc2bba1f020161cc64ba54fc8bc4f4e39d21458003819db8",
-# "contextual:4ab09a1ae531652104611cc8c9b03dd5a37ce07d51e2c6b5d71e089791aa14c2"]]
+# [["4abefe19cdc018b512cdd8bb26b3fe0c7a3dcb2329f4958137146f53034e4b7a",
+# "contextual:be6eb31f657cc71655c52fb0de7cd380f2b443309e2b38d756ea0ee0d1666a29"]]
 #: src/controls.6/TagsDialog.qml:214
 msgid "e.g. Photos"
-msgstr "z. B. Fotos"
+msgstr "e.g. Fotos"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["e39538e7f27a7bf579cd9b85a103c0f0b86b60b788534295538d0301a9c5dce6",
-# "contextual:3530d81e2e6b07483f2243205e80fff6ceb56049b7b591324532a77c7fc541ca"]]
+# "contextual:f03a2504544d1b1b13fd281a655c4e676a1b415d2df9a85a2962d63adedf038e"]]
 #: src/controls.6/FileBrowser.qml:676
 #: src/controls.6/FileOperationDialog.qml:859
 msgid "notes.txt"
@@ -1279,21 +1279,21 @@ msgstr "notes.txt"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["5738a41f9b596788661ecf21806654d2a13f3aa98bafc81ef89775fe3093a512",
-# "contextual:230490eedea55c41dd66315ed3d74a2c1f1e183e7eaf03c5fa229c8f50aec3e1"]]
+# [["ecd6d803f68676e1c910dcd1913a7ff9620bbe1e8b02c69d2df4f9e280295827",
+# "contextual:ab212129dae52b45e2a6c9c1d666755cafc7453e45c09fdc21a8bd19eb320939"]]
 #: src/code/syncing.cpp:211
 msgid ""
 "the SSL/TLS handshake failed and the encrypted channel could not be "
 "established. The sslErrors() signal should have been emitted."
 msgstr ""
-"Die SSL/TLS-Handshake-Fehler verhinderte die Einrichtung eines "
-"verschlüsselten Kommunikationskanals. Das Signal sslErrors() hätte ausgelöst"
-" werden sollen."
+"Die SSL/TLS-Verhandlung ist fehlgeschlagen und es konnte kein "
+"verschlüsselter Kanal eingerichtet werden. Das Signal sslErrors() hätte "
+"ausgelöst werden sollen."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["42ce012b0d9a814399d8371dff051d3d89f390f20025ecfa90edac856bdbe50d",
-# "contextual:d4c84eb104e49497e641482cd79d99e9792e73853e327112132460d383e5ebbd"]]
+# "contextual:71e204ba5cab19739719aba462a27244e8dde905b69f1ec5b15bae9ce968574f"]]
 #: src/code/syncing.cpp:256
 msgid ""
 "the access to the remote content was denied (similar to HTTP error 403)"
@@ -1303,63 +1303,63 @@ msgstr ""
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["5ea236fd9eb54c89f17c9c7eea52563e9884a0aef8861469073246c74cb17f3c",
-# "contextual:bd9ddc5b30716aeb484e391704ceda9dc12b191b1009b8216a5b2a2191c2ea3a"]]
+# [["e5266f59c015f955544d80d4bbd5200dbc567e20b8ecb82fdd78562b8f935bb4",
+# "contextual:573043a2c8bab69f7d9d077ba55c808440c127f38ffdd349668a6ee6f8e575be"]]
 #: src/code/syncing.cpp:224
 msgid ""
 "the background request is not currently allowed due to platform policy."
 msgstr ""
-"Aufgrund von Plattformrichtlinien ist der Hintergrundzugriff derzeit nicht "
+"Die Hintergrundanfrage ist derzeit aufgrund von Plattformrichtlinien nicht "
 "erlaubt."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["eb30a76319b3c9a767ae557ab907ee18b536ab5de75bbf59248d5632d803f03c",
-# "contextual:41c6e6a1bd31b6c712c5bda5733b2ea41b188373e88172b5a19c9970364ad469"]]
+# [["a22be82b05c7c98bd09f8376ac2477e7c05863c0256cd01f01508912a619d255",
+# "contextual:0d59aba211daf1607afa394f389288839e5d6664a6391ea55fa1eebc8c8434b3"]]
 #: src/code/syncing.cpp:236
 msgid ""
 "the connection to the proxy server was refused (the proxy server is not "
 "accepting requests)"
 msgstr ""
-"Die Verbindung zum Proxyserver wurde abgelehnt (der Proxyserver akzeptiert "
-"keine Anfragen)."
+"Die Verbindung zum Proxy-Server wurde abgelehnt (der Proxy-Server akzeptiert"
+" keine Anfragen)."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["093bcad62e74c967b52838f384bb96fdfd66be267aa2589c9fa6a8799f803fdc",
-# "contextual:eddffb8aa4b5d49b4d8671383beebe5f4272685a10e8e93413b0312fa40779da"]]
+# [["81f50f144bc8e7151bd2aff190cf3aab4fac48d229fdd82c2d448434a070373d",
+# "contextual:eb4aff3e5e63ecade46a14d46cc334bcdf5d85790929842340eeda1226d7b10e"]]
 #: src/code/syncing.cpp:248
 msgid ""
 "the connection to the proxy timed out or the proxy did not reply in time to "
 "the request sent"
 msgstr ""
-"Die Verbindung zum Proxyserver zeitete aus oder der Proxy reagierte nicht "
-"rechtzeitig auf die gesendete Anfrage."
+"Die Verbindung zum Proxy ist abgelaufen oder der Proxy hat nicht rechtzeitig"
+" auf die gesendete Anfrage reagiert."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["38d120eb226db5d7f2dd8a8d509980c329dcd2adec34bc3fef379e4f4513edef",
-# "contextual:5dd1ebf6febd5ff325b51f772e2923728e5e1038968d69bce9dbf65d1ce4e114"]]
+# [["5958abeade4ccffc5397225388ad50e69cc9472959e84dbb4a5875ed081e20d5",
+# "contextual:b45072e87f53b7cc102586063bc3a7c47f18e913d5020f6fef0318ba0808998f"]]
 #: src/code/syncing.cpp:203
 msgid "the connection to the remote server timed out"
-msgstr "Die Verbindung zum entfernten Server zeitete aus."
+msgstr "Die Verbindung zum entfernten Server ist abgebrochen."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["3f35a50f346b5cc66ff69da538f6d258ee8685d7689abea8e9b1ad8a64e0245f",
-# "contextual:ba5269a0641b4814c85a6d2f017f06fec8cbb5bf65ab5772fdeea32124ac140a"]]
+# [["3da98afdd537015e05ffb78e3a9263dd157664ea3ad86f9e0f6886bcca9f1ccf",
+# "contextual:2873e076723ce563275458e2cc75ed5a7799cb19d8d984fa28a1a5bfab1109c6"]]
 #: src/code/syncing.cpp:220
 msgid ""
 "the connection was broken due to disconnection from the network or failure "
 "to start the network."
 msgstr ""
-"Die Verbindung wurde wegen Trennung vom Netzwerk oder wegen eines Fehlers "
-"beim Starten des Netzwerks unterbrochen."
+"Die Verbindung wurde wegen Trennung vom Netzwerk oder aufgrund eines Fehlers"
+" beim Starten des Netzwerks unterbrochen."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["bc46763361c2bd62c4156c326ad1cca8d7ed6dc6d049eb1f11421d1a50145b2d",
-# "contextual:503c60709fd467c0b03e53a316cd263d2ffb2cf6b3d18967932b1ccef10777d2"]]
+# [["f7f89328f58ae1b3358e931f0759b2082fa4384123047b33e24ace9229294dff",
+# "contextual:ac17b3d590717edd3791603deb82c3f175e8a3e9100bf90864d7a6fab3d37cb2"]]
 #: src/code/syncing.cpp:216
 msgid ""
 "the connection was broken due to disconnection from the network, however the"
@@ -1368,23 +1368,23 @@ msgid ""
 "established."
 msgstr ""
 "Die Verbindung wurde wegen Trennung vom Netzwerk unterbrochen, jedoch hat "
-"das System einen Neustart des Netzwerkzugriffs versucht. Die Anfrage sollte "
-"erneut gestellt werden und wird so bald wie die Verbindung wiederhergestellt"
-" ist, verarbeitet."
+"das System den Wechsel zu einem anderen Zugangspunkt eingeleitet. Die "
+"Anfrage sollte erneut gestellt werden und wird so bald wie die Verbindung "
+"wiederhergestellt, bearbeitet."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["593b7e987d1074129a3af44dd011a1f46f44335fad5fd6b0dc6df73836c099cb",
-# "contextual:66ff3cbeac0e75bbf3d95cb2d0a00ce91ab80eeb3513e3832f8719ea57cf1a14"]]
+# [["f654f7d5bd4ecd46476165069c4b3946a6ececd35f22d30e305e6433cb402b6f",
+# "contextual:f15c7489cfa3ff74b0f606f048925742d1bc3b4102515dfb6de14952b52bea7f"]]
 #: src/code/syncing.cpp:260
 msgid "the operation requested on the remote content is not permitted"
 msgstr ""
-"Die auf dem entfernten Inhalt durchgeführte Operation ist nicht zulässig."
+"Die angeforderte Operation auf dem entfernten Inhalt ist nicht gestattet."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["a25ee261c07f8a85c509c0f8a07549f3f352d4087f6d00c5ed057cdeea59131d",
-# "contextual:fa162e31a4d28909c83140d7c2782160e29694e8ee7100d792bae4baf004b285"]]
+# "contextual:8578602f9bb6a558c0cd063f5b5f119c9c9fd41934723aa3f1051e9c00387d08"]]
 #: src/code/syncing.cpp:207
 msgid ""
 "the operation was canceled via calls to abort() or close() before it was "
@@ -1396,7 +1396,7 @@ msgstr ""
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["c0b23ed7367cbc0e700175480e1cbafa5779fed11d90ebff84125d1cec5eeafc",
-# "contextual:bc3a33cbfe5a5fa36b81a3204b41386d65c70835bfc4eae09fcefec02677bfbf"]]
+# "contextual:b6eed95478a0bcf360a02980517cb575ae34cce79605bc3e669aacbe6d27cd8a"]]
 #: src/code/syncing.cpp:244
 msgid "the proxy host name was not found (invalid proxy hostname)"
 msgstr "Der Proxy-Hostname wurde nicht gefunden (ungültiger Proxy-Hostname)."
@@ -1404,7 +1404,7 @@ msgstr "Der Proxy-Hostname wurde nicht gefunden (ungültiger Proxy-Hostname)."
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["33ce0115003094c0819fa8fe234ce3c4df8c25dbca2c7411258f0e527ccf2b3f",
-# "contextual:b89b895769013e3be73523ae820c790f20ea3711d348be870d0c66d0ba2f7d73"]]
+# "contextual:47ad378ae9d957b4d712f6d418e7259de0edb26743fb1ec003f08fbbac64353c"]]
 #: src/code/syncing.cpp:252
 msgid ""
 "the proxy requires authentication in order to honour the request but did not"
@@ -1417,7 +1417,7 @@ msgstr ""
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["2a91e504b55e98ebdeed6d0272d82d1c906eeb32501d0a7270e8be4f02bccaba",
-# "contextual:a5bbe0f9aa23ea832788f23baa13fcb141ebfdebec03199b322463c543610761"]]
+# "contextual:eb3a6d3220b07f154858340cc6c36213b03f7e893165a250bc1a9b2a086e6e83"]]
 #: src/code/syncing.cpp:240
 msgid ""
 "the proxy server closed the connection prematurely, before the entire reply "
@@ -1429,7 +1429,7 @@ msgstr ""
 # Machine translated by TolkTolk.
 # TolkTolk records:
 # [["34a56b255c0f5514d8d16da1a02ab40b24814f35fcf2c778a5876138399a56fd",
-# "contextual:559b6102b7835fd012ae6a8eb21eb676ec6482ae6736f55a6736e5d30f4d266d"]]
+# "contextual:87343bfd874338fb50fa2d8487001f60daa6b776ca529f0d76487996edb85271"]]
 #: src/code/syncing.cpp:264
 msgid ""
 "the remote content was not found at the server (similar to HTTP error 404)"
@@ -1439,40 +1439,40 @@ msgstr ""
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["329c8d56d58c0220ed5849ff0f8be61241a04f4b373a0a0e4c6954aace907a9e",
-# "contextual:c2d838f1cd974204b1104aad48c4b724dbabed2b1af83e4dafc5f5e4feadfc75"]]
+# [["28800ec1741af07671b97b65e01882a869415dbd3703bcf3d912cf502cfa2776",
+# "contextual:f6f1dd676100d385e0367f9bc7cfe1623104c245f1a7d3c3390f9711858f077b"]]
 #: src/code/syncing.cpp:199
 msgid "the remote host name was not found (invalid hostname)"
-msgstr "Der remote Hostname wurde nicht gefunden (ungültiger Hostname)"
+msgstr "Der Remote-Hostname wurde nicht gefunden (ungültiger Hostname)."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["10d4ca891977bbb011583d9059529e645ce3ceac5a1099851cb47b17b361f62f",
-# "contextual:c1bf1d3702fea968ac2cb75789677a7697b9a8fc85cf7c202c0cc4790be585a6"]]
+# [["6142a84bcd2731112253c60b0341bdd6d0d8fb3226d06e461b9738874f38a731",
+# "contextual:e531e8aded073426b3d09945d1976ba8859a4369e1705ffe13cf9f2a274f5014"]]
 #: src/code/syncing.cpp:195
 msgid ""
 "the remote server closed the connection prematurely, before the entire reply"
 " was received and processed"
 msgstr ""
-"Der remote Server schloss die Verbindung vorzeitig ab, bevor die gesamte "
-"Antwort empfangen und verarbeitet werden konnte"
+"Der entfernte Server schloss die Verbindung vorzeitig ab, bevor die gesamte "
+"Antwort empfangen und verarbeitet werden konnte."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["33df088f506dde3b25c7fc1fe13f69a862cba6a9808eccb53e7608f42f046278",
-# "contextual:5ccd5635d59e35af3277af0636911b809364abace12de88174cd4b42cc50ca04"]]
+# [["119b5efdef8902735369545b61a44e3e09d08242c3360f6c3a62d4881276614e",
+# "contextual:69acb71dda9b44950174fa8d44c5dfb2f2e812c5d0130814d214cd66d467c0c5"]]
 #: src/code/syncing.cpp:191
 msgid ""
 "the remote server refused the connection (the server is not accepting "
 "requests"
 msgstr ""
-"Der remote Server lehnte die Verbindung ab (der Server nimmt keine Anfragen "
-"entgegen)"
+"Der entfernte Server lehnte die Verbindung ab (der Server akzeptiert keine "
+"Anfragen)."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["cd2ef884b6b58dc468bc66558e00789d7056eff92e619d25500fcbae954539cd",
-# "contextual:b3ce709d70f6fc467d4e9d0cb591d5f54660a79523c2024d22694f2553798be9"]]
+# [["abea28ebb85fb53b3cd6d5309c7b60379b1cd7c70f5fd6253f68b2b6ae4fcc2e",
+# "contextual:d48f5e5433107a792ba6ddfabdef59a4e6857f0f5e6bc9907f44b25d4418c7a8"]]
 #: src/code/syncing.cpp:268
 msgid ""
 "the request needed to be sent again, but this failed for example because the"
@@ -1480,51 +1480,51 @@ msgid ""
 msgstr ""
 "Die Anfrage musste erneut gesendet werden, aber dies scheiterte "
 "beispielsweise, weil die Upload-Daten nicht ein zweites Mal gelesen werden "
-"konnten"
+"konnten."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["40519966e6f5a0c8d1532a64884838313584180d589f11650d775db322ce210f",
-# "contextual:00c8e38aa07ef5cc5af580881201978463e990fd80854a7152fbaa2a949448a2"]]
+# [["eb53cbdf12b9225fbe12c6bbb06921de87c566130bc14c6318906cce2a9b284b",
+# "contextual:eb408828da7b9903ffad0cec946ba14f978d03e58063360d8fe25bc3a6e26349"]]
 #: src/code/syncing.cpp:272
 msgid "the server is unable to handle the request at this time."
-msgstr "Der Server ist derzeit nicht in der Lage, die Anfrage zu bearbeiten"
+msgstr "Der Server ist derzeit nicht in der Lage, die Anfrage zu bearbeiten."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["0ff8865348fe9ce37b295254b4b43a733eea8db763ac7b29f41874df4d698835",
-# "contextual:0111f56d29558bc5be3c36f838c182641b6d81b3bf6205c0e99ba586cfe5f96f"]]
+# [["80386560fb30e22c2224ff76b9f2a1d4128325d5f760d43b00ddf826828816ac",
+# "contextual:d384a109407d625e4329f753e8864fa4ebb47f59b37a1b75090e55f4d3f481ae"]]
 #: src/code/syncing.cpp:228
 msgid ""
 "while following redirects, the maximum limit was reached. The limit is by "
 "default set to 50 or as set by QNetworkRequest::setMaxRedirectsAllowed(). "
 "(This value was introduced in 5.6.)"
 msgstr ""
-"Während der Weiterleitung von Links wurde die maximale Anzahl an Umleitungen"
-" erreicht. Die Standardgrenze liegt bei 50 oder kann durch "
-"QNetworkRequest::setMaxRedirectsAllowed() angepasst werden. (Dieser Wert "
-"wurde in Version 5.6 eingeführt.)"
+"Während der Ausführung von Umleitungen wurde die maximale Anzahl erreicht. "
+"Standardmäßig liegt diese Grenze bei 50 oder kann durch "
+"QNetworkRequest::setMaxRedirectsAllowed() angepasst werden. (Diese "
+"Einstellung wurde in Version 5.6 eingeführt.)"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["51b02100775c97f8c8ddcd63d1a257fcf3d4149c480c1cd7a4b79758d346db75",
-# "contextual:d5b5369e15d798fab98ec5a69b6e39940298285f236b5607f3516e7fddd68a98"]]
+# [["26bf41dde996eb9157ce4e83f4dc59855b92632fdf0df8b0d67d6776db899778",
+# "contextual:3a17630a247e0b0b69190ada70831a418801da5d49128a1936d80c3cd46df19a"]]
 #: src/code/syncing.cpp:232
 msgid ""
 "while following redirects, the network access API detected a redirect from a"
 " encrypted protocol (https) to an unencrypted one (http)."
 msgstr ""
-"Während der Weiterleitung von Links erkannte die Netzwerkzugriffs-API eine "
-"Umleitung von einem verschlüsselten Protokoll (https) zu einem "
-"unverschlüsselten Protokoll (http)."
+"Beim Folgen von Weiterleitungen hat die Netzwerkzugriffs-API eine Umleitung "
+"von einem verschlüsselten Protokoll (https) zu einem unverschlüsselten "
+"Protokoll (http) erkannt."
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["7c301c1b1ea6b98a246f76dc3814462f9cfe3a851c9f952d5de4ea19d63f49e6",
-# "contextual:5e2cc4531210b49a6954b29b9adc9fbdacc293e1eac6028fceb8a32d54e7dd90"]]
+# [["260f27b62e55b869ea612372da1dc069c3d69932859dd81a95e39eb977a2baab",
+# "contextual:0a1ed67c1309b62e697564be274da604eff0257806612a672b74b4c6d78bc428"]]
 #: src/controls.6/NewTagDialog.qml:94
 msgid "work, personal"
-msgstr "Arbeit, persönlich"
+msgstr "Arbeits-, persönliche"
 
 #, kde-format
 #~ msgid "Back"
