@@ -1149,12 +1149,11 @@ msgstr "Tipo"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
-# [["b764cdc0eab7137467211272fa539f1260d1bf2e71bcf6ff3bdc960f5c16aa14",
+# [["2669e033a1213e64066c7dae4bf54c2ad82db2bf4cea7a05f5883edb32a6d409",
 # "contextual:65f5f2486b9af701893cecb7996ba63b72e4754429d826a57f226f4dc6262216"]]
 #: src/code/fmstatic.cpp:57
-#, fuzzy
 msgid "Unknown"
-msgstr "Unknown"
+msgstr "Desconocido"
 
 # Machine translated by TolkTolk.
 # TolkTolk records:
