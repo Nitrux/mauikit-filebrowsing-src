@@ -709,6 +709,7 @@ public Q_SLOTS:
      * @return the file info packed into a model
      */
     static const FMH::MODEL getFileInfo(const KFileItem &kfile);
+    static const FMH::MODEL getFileInfo(const KFileItem &kfile, bool countDirectory);
 #endif
 
     /**
@@ -717,6 +718,7 @@ public Q_SLOTS:
      * @return
      */
     static const FMH::MODEL getFileInfoModel(const QUrl &path);
+    static const FMH::MODEL getFileInfoModel(const QUrl &path, bool countDirectory);
 
     /**
      * @brief getFileInfo

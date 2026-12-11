@@ -89,7 +89,7 @@ QDirLister::QDirLister(QObject *parent)
     , m_watcher(new QFileSystemWatcher(this))
 {
     m_loader->setBatchCount(20);
-    m_loader->informer = &FMStatic::getFileInfoModel;
+    m_loader->informer = [](const QUrl &url) { return FMStatic::getFileInfoModel(url, false); };
     connect(m_loader, &FMH::FileLoader::itemsReady, [this](FMH::MODEL_LIST items, QList<QUrl> urls) {
         Q_EMIT this->itemsReady(items, urls.first());
     });
@@ -127,7 +127,7 @@ void QDirLister::reviewChanges()
 
     this->m_checking = true;
     auto checkLoader = new FMH::FileLoader;
-    checkLoader->informer = &FMStatic::getFileInfoModel;
+    checkLoader->informer = [](const QUrl &url) { return FMStatic::getFileInfoModel(url, false); };
 
 
     FMH::MODEL_LIST removedItems;
@@ -281,7 +281,7 @@ FM::FM(QObject *parent)
             return {};
 
         return std::accumulate(items.constBegin(), items.constEnd(), FMH::MODEL_LIST(), [](FMH::MODEL_LIST &res, const KFileItem &item) -> FMH::MODEL_LIST {
-            res << FMStatic::getFileInfo(item);
+            res << FMStatic::getFileInfo(item, false);
             return res;
         });
     };
@@ -319,7 +319,7 @@ FM::FM(QObject *parent)
 
         const auto res = std::accumulate(
             items.constBegin(), items.constEnd(), QVector<QPair<FMH::MODEL, FMH::MODEL>>(), [](QVector<QPair<FMH::MODEL, FMH::MODEL>> &list, const QPair<KFileItem, KFileItem> &pair) -> QVector<QPair<FMH::MODEL, FMH::MODEL>> {
-                list << QPair<FMH::MODEL, FMH::MODEL> {FMStatic::getFileInfo(pair.first), FMStatic::getFileInfo(pair.second)};
+                list << QPair<FMH::MODEL, FMH::MODEL> {FMStatic::getFileInfo(pair.first, false), FMStatic::getFileInfo(pair.second, false)};
                 return list;
             });
 

@@ -20,6 +20,7 @@
 
 #include <QObject>
 #include <QImage>
+#include <QHash>
 #include <QAtomicInt>
 #include <QSharedPointer>
 #include <QFutureWatcher>
@@ -443,12 +444,21 @@ public:
     bool mergeFilters() const;
 
     Q_INVOKABLE void cancelSearch();
+    Q_INVOKABLE void requestFolderCount(const QUrl &url);
 
 private:
     FM *fm;
     Tagging *m_tagging;
     QSharedPointer<QAtomicInt> m_searchCancel;
     QFutureWatcher<FMStatic::PATH_CONTENT> *m_searchWatcher = nullptr;
+
+    void startFolderCount();
+    QList<QUrl> m_folderCountQueue;
+    QHash<QString, quint64> m_folderCountRevisions;
+    QUrl m_countingFolder;
+    QSharedPointer<QAtomicInt> m_folderCountCancel;
+    QFutureWatcher<QString> *m_folderCountWatcher = nullptr;
+    quint64 m_folderCountGeneration = 0;
 
     void clear();
     void reset();

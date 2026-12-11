@@ -565,6 +565,8 @@ Maui.AltBrowser
     {
         id: delegate
         readonly property string path : model.path
+        readonly property string folderCountRevision: path + "|" + String(model.modified || "") + "|" + String(model.count || "")
+        onFolderCountRevisionChanged: if (model.isdir === true || model.isdir === "true") control.currentFMList.requestFolderCount(path)
 
         function pathForDisplay(path)
         {
@@ -626,7 +628,9 @@ Maui.AltBrowser
             visible: false
             asynchronous: true
             cache: false
-            source: String(model.thumbnail || "")
+            source: settings.showThumbnails && String(model.mime || "").startsWith("audio/")
+                    && delegate.rawImageSource.startsWith("image://thumbnailer/")
+                    ? delegate.rawImageSource : ""
             sourceSize.width: 256
             sourceSize.height: 256
         }
@@ -781,6 +785,8 @@ Maui.AltBrowser
         {
             id: delegate
             readonly property string path : model.path
+            readonly property string folderCountRevision: path + "|" + String(model.modified || "") + "|" + String(model.count || "")
+            onFolderCountRevisionChanged: if (model.isdir === true || model.isdir === "true") control.currentFMList.requestFolderCount(path)
             readonly property string resolvedIconSource: (() =>
                                                          {
                                                              const icon = String(model.icon || "")
@@ -832,7 +838,9 @@ Maui.AltBrowser
                 visible: false
                 asynchronous: true
                 cache: false
-                source: String(model.thumbnail || "")
+                source: settings.showThumbnails && String(model.mime || "").startsWith("audio/")
+                        && delegate.rawImageSource.startsWith("image://thumbnailer/")
+                        ? delegate.rawImageSource : ""
                 sourceSize.width: 256
                 sourceSize.height: 256
             }

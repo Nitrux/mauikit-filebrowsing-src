@@ -1,14 +1,10 @@
 #pragma once
-#include <QString>
 #include <QQuickImageProvider>
-#include <QPointer>
+#include <QMutex>
 #include "filebrowsing_export.h"
 
 #ifdef KIO_AVAILABLE
-namespace KIO
-{
-class PreviewJob;
-}
+class KFileItem;
 #endif
 
 /**
@@ -17,28 +13,22 @@ class PreviewJob;
 class AsyncImageResponse : public QQuickImageResponse
 {
 public:
-    AsyncImageResponse(const QString &id, const QSize &requestedSize);
     QQuickTextureFactory *textureFactory() const override;
-    QString errorString() const override;
     void cancel() override;
+    void complete(const QImage &image);
 
 private:
-    void finish();
-    QString m_id;
-    QSize m_requestedSize;
+    mutable QMutex m_mutex;
     QImage m_image;
-    QString m_error;
-#ifdef KIO_AVAILABLE
-    QString m_cacheKey;
-#endif
     bool m_done = false;
-#ifdef KIO_AVAILABLE
-    QPointer<KIO::PreviewJob> m_job;
-#endif
 };
 
 class FILEBROWSING_EXPORT Thumbnailer : public QQuickAsyncImageProvider
 {
 public:
+    Thumbnailer();
     QQuickImageResponse *requestImageResponse(const QString &id, const QSize &requestedSize) override;
+#ifdef KIO_AVAILABLE
+    static void rememberItem(const KFileItem &item);
+#endif
 };

@@ -6,7 +6,7 @@
 
 using namespace FMH;
 
-std::function<FMH::MODEL(const QUrl &url)> FileLoader::informer = &FMStatic::getFileInfoModel;
+std::function<FMH::MODEL(const QUrl &url)> FileLoader::informer = [](const QUrl &url) { return FMStatic::getFileInfoModel(url, false); };
 
 FileLoader::FileLoader(QObject *parent) : QObject(nullptr)
   , m_thread(new QThread)

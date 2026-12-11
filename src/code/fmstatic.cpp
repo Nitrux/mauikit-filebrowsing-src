@@ -2,6 +2,7 @@
 #include "fileoperation.h"
 #include "placeslist.h"
 #include "tagging.h"
+#include "thumbnailer.h"
 
 #include <QDesktopServices>
 #include <QDirIterator>
@@ -569,10 +570,14 @@ const QString FMStatic::getMime(const QUrl &path)
     return mimedb.mimeTypeForFile(path.toLocalFile()).name();
 }
 
-static const QUrl thumbnailUrl(const QUrl &url, const QString &mimetype)
+static const QUrl thumbnailUrl(const QUrl &url, const QString &mimetype, const QString &revision = QString())
 {
 #ifdef KIO_AVAILABLE
     if (FMStatic::checkFileType(FMStatic::FILTER_TYPE::FONT, mimetype) || FMStatic::checkFileType(FMStatic::FILTER_TYPE::TEXT, mimetype) || FMStatic::checkFileType(FMStatic::FILTER_TYPE::AUDIO, mimetype) || FMStatic::checkFileType(FMStatic::FILTER_TYPE::DOCUMENT, mimetype) || FMStatic::checkFileType(FMStatic::FILTER_TYPE::VIDEO, mimetype) || FMStatic::checkFileType(FMStatic::FILTER_TYPE::IMAGE, mimetype)) {
+        if (!revision.isEmpty())
+            return QUrl(QStringLiteral("image://thumbnailer/item?url=")
+                        + QString::fromLatin1(QUrl::toPercentEncoding(url.toString(QUrl::FullyEncoded)))
+                        + QStringLiteral("&revision=") + revision);
         return QUrl(QStringLiteral("image://thumbnailer/") + url.toString());
     }
 #endif
@@ -587,6 +592,11 @@ static const QUrl thumbnailUrl(const QUrl &url, const QString &mimetype)
 #ifdef KIO_AVAILABLE
 const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile)
 {
+    return getFileInfo(kfile, true);
+}
+
+const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile, bool countDirectory)
+{
     QUrl itemUrl = kfile.url();
     if (!itemUrl.isLocalFile())
     {
@@ -594,7 +604,7 @@ const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile)
         itemUrl.setPassword(QString());
     }
 
-    return FMH::MODEL {
+    const FMH::MODEL result {
         {FMH::MODEL_KEY::LABEL, kfile.name()},
         {FMH::MODEL_KEY::NAME, kfile.name()},
         {FMH::MODEL_KEY::DATE, kfile.time(KFileItem::FileTimes::CreationTime).toString(Qt::TextDate)},
@@ -602,7 +612,7 @@ const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile)
         {FMH::MODEL_KEY::LAST_READ, kfile.time(KFileItem::FileTimes::AccessTime).toString(Qt::TextDate)},
         {FMH::MODEL_KEY::PATH, itemUrl.toString()},
         {FMH::MODEL_KEY::URL, itemUrl.toString()},
-        {FMH::MODEL_KEY::THUMBNAIL, thumbnailUrl(kfile.mostLocalUrl(), kfile.mimetype()).toString()},
+        {FMH::MODEL_KEY::THUMBNAIL, thumbnailUrl(kfile.mostLocalUrl(), kfile.mimetype(), QString::number(kfile.time(KFileItem::ModificationTime).toMSecsSinceEpoch()) + QLatin1Char('-') + QString::number(kfile.size())).toString()},
         {FMH::MODEL_KEY::SYMLINK, kfile.linkDest()},
         {FMH::MODEL_KEY::IS_SYMLINK, QVariant(kfile.isLink()).toString()},
         {FMH::MODEL_KEY::HIDDEN, QVariant(kfile.isHidden()).toString()},
@@ -611,15 +621,22 @@ const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile)
         {FMH::MODEL_KEY::MIME, kfile.mimetype()},
         {FMH::MODEL_KEY::ICON, kfile.iconName()},
         {FMH::MODEL_KEY::SIZE, QString::number(kfile.size())},
-        {FMH::MODEL_KEY::COUNT, kfile.isLocalFile() && kfile.isDir() ? QString::number(QDir(kfile.localPath()).count()-2) : QStringLiteral("0")}};
+        {FMH::MODEL_KEY::COUNT, kfile.isLocalFile() && kfile.isDir() ? (countDirectory ? QString::number(QDir(kfile.localPath()).count()-2) : QString()) : QStringLiteral("0")}};
+    Thumbnailer::rememberItem(kfile);
+    return result;
         }
 #endif
 
         const FMH::MODEL FMStatic::getFileInfoModel(const QUrl &path)
         {
+            return getFileInfoModel(path, true);
+        }
+
+        const FMH::MODEL FMStatic::getFileInfoModel(const QUrl &path, bool countDirectory)
+        {
             FMH::MODEL res;
 #ifdef KIO_AVAILABLE
-            res = FMStatic::getFileInfo(KFileItem(path, KFileItem::MimeTypeDetermination::NormalMimeTypeDetermination));
+            res = FMStatic::getFileInfo(KFileItem(path, KFileItem::MimeTypeDetermination::NormalMimeTypeDetermination), countDirectory);
 #else
             if(FMStatic::getPathType(path) == FMStatic::PATHTYPE_KEY::TAGS_PATH)
             {
@@ -658,7 +675,7 @@ const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile)
                 {FMH::MODEL_KEY::PATH, path.toString()},
                 {FMH::MODEL_KEY::URL, path.toString()},
                 {FMH::MODEL_KEY::THUMBNAIL, thumbnailUrl(path, mime).toString()},
-                {FMH::MODEL_KEY::COUNT, file.isDir() ? QString::number(QDir(path.toLocalFile()).count()) : QStringLiteral("0")}};
+                {FMH::MODEL_KEY::COUNT, file.isDir() ? (countDirectory ? QString::number(QDir(path.toLocalFile()).count()) : QString()) : QStringLiteral("0")}};
         }
         #endif
 

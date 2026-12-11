@@ -1,0 +1,5 @@
+find_package(Qt6 ${REQUIRED_QT_VERSION} REQUIRED COMPONENTS Test)
+add_executable(thumbnailertest thumbnailertest.cpp)
+target_link_libraries(thumbnailertest PRIVATE MauiKit4::FileBrowsing Qt6::Test Qt6::Quick)
+add_test(NAME thumbnailertest COMMAND thumbnailertest)
+set_tests_properties(thumbnailertest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

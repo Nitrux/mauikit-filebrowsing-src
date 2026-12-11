@@ -25,6 +25,7 @@
 #endif
 
 #include <QDebug>
+#include <QDirIterator>
 #include <QFuture>
 #include <QThread>
 #include <QtConcurrent/QtConcurrentRun>
@@ -192,6 +193,7 @@ FMList::FMList(QObject *parent)
             if (changedRoles.isEmpty())
                 continue;
 
+            ++m_folderCountRevisions[item.second.value(FMH::MODEL_KEY::PATH)];
             current = item.second;
             Q_EMIT this->updateModel(index, changedRoles);
         }
@@ -287,6 +289,8 @@ FMList::FMList(QObject *parent)
 FMList::~FMList()
 {
     this->cancelSearch();
+    if (m_folderCountCancel)
+        m_folderCountCancel->storeRelaxed(1);
     m_tagging->disconnect();
     m_tagging = nullptr;
 }
@@ -334,6 +338,12 @@ void FMList::appendToList(const FMH::MODEL_LIST &list)
 
 void FMList::clear()
 {
+    cancelSearch();
+    ++m_folderCountGeneration;
+    if (m_folderCountCancel)
+        m_folderCountCancel->storeRelaxed(1);
+    m_folderCountQueue.clear();
+    m_folderCountRevisions.clear();
     Q_EMIT this->preListChanged();
     this->list.clear();
     Q_EMIT this->postListChanged();
@@ -506,6 +516,7 @@ void FMList::applyPath(const QUrl &path_, bool addToHistory, bool emitPathChange
     if (this->path == path_)
         return;
 
+    cancelSearch();
     this->path = path_;
 
     if (addToHistory)
@@ -1014,82 +1025,158 @@ void FMList::componentComplete()
 
 void FMList::cancelSearch()
 {
-    if (this->m_searchCancel)
-        this->m_searchCancel->storeRelaxed(1);
-
-    if (this->m_searchWatcher && this->m_searchWatcher->future().isRunning())
-        this->m_searchWatcher->future().waitForFinished();
+    if (m_searchCancel)
+        m_searchCancel->storeRelaxed(1);
+    m_searchCancel.clear();
+    m_searchWatcher = nullptr;
 }
 
 void FMList::search(const QString &query, bool recursive)
 {
-    this->cancelSearch();
-    const auto cancelToken = QSharedPointer<QAtomicInt>::create(0);
-    this->m_searchCancel = cancelToken;
-    if(this->path.isEmpty())
+    cancelSearch();
+    if (path.isEmpty())
     {
-        this->setStatus({PathStatus::ERROR, i18n("Error"), i18n("No path to perform the search"), QStringLiteral("document-info"), true, false});
-    }
-
-    if (!this->path.isLocalFile() || !recursive)
-    { //if the path is not local then search will not be performed and instead will be filtered
-        qWarning() << "URL recived is not a local file. So search will only filter the content" << this->path;
-        this->filterContent(query, this->path);
+        setStatus({PathStatus::ERROR, i18n("Error"), i18n("No path to perform the search"), QStringLiteral("document-info"), true, false});
         return;
     }
 
-    QFutureWatcher<FMStatic::PATH_CONTENT> *watcher = new QFutureWatcher<FMStatic::PATH_CONTENT>(this);
-    this->m_searchWatcher = watcher;
-    connect(watcher, &QFutureWatcher<FMH::MODEL_LIST>::finished, [=]() {
-        const auto res = watcher->future().result();
+    m_searchCancel = QSharedPointer<QAtomicInt>::create(0);
+    if (!path.isLocalFile() || !recursive)
+    {
+        filterContent(query, path);
+        return;
+    }
 
-        if (!cancelToken->loadRelaxed())
-            this->assignList(res.content);
-        if (this->m_searchCancel == cancelToken)
-            this->m_searchCancel.clear();
-        if (this->m_searchWatcher == watcher)
-            this->m_searchWatcher = nullptr;
+    const auto cancelToken = m_searchCancel;
+    const auto searchPath = path;
+    const auto searchHidden = hidden;
+    const auto searchOnlyDirs = onlyDirs;
+    const auto searchFilters = filters;
+    auto *watcher = new QFutureWatcher<FMStatic::PATH_CONTENT>(this);
+    m_searchWatcher = watcher;
+    connect(watcher, &QFutureWatcher<FMStatic::PATH_CONTENT>::finished, this, [this, watcher, cancelToken, searchPath]() {
+        if (!cancelToken->loadRelaxed() && m_searchCancel == cancelToken && path == searchPath)
+            assignList(watcher->result().content);
+        if (m_searchCancel == cancelToken)
+            m_searchCancel.clear();
+        if (m_searchWatcher == watcher)
+            m_searchWatcher = nullptr;
         watcher->deleteLater();
     });
-
-    QFuture<FMStatic::PATH_CONTENT> t1 = QtConcurrent::run([=]() -> FMStatic::PATH_CONTENT {
-        FMStatic::PATH_CONTENT res;
-        res.path = path;
-        res.content = FMStatic::search(query, this->path, this->hidden, this->onlyDirs, this->filters, [cancelToken]() { return cancelToken->loadRelaxed(); });
-        return res;
-    });
-    watcher->setFuture(t1);
+    watcher->setFuture(QtConcurrent::run([query, searchPath, searchHidden, searchOnlyDirs, searchFilters, cancelToken]() {
+        FMStatic::PATH_CONTENT result;
+        result.path = searchPath;
+        result.content = FMStatic::search(query, searchPath, searchHidden, searchOnlyDirs, searchFilters,
+                                         [cancelToken]() { return cancelToken->loadRelaxed(); });
+        return result;
+    }));
 }
 
-void FMList::filterContent(const QString &query, const QUrl &path)
+void FMList::filterContent(const QString &query, const QUrl &filterPath)
 {
-    if (this->list.isEmpty())
-        return;
-
-    QFutureWatcher<FMStatic::PATH_CONTENT> *watcher = new QFutureWatcher<FMStatic::PATH_CONTENT>;
-    connect(watcher, &QFutureWatcher<FMH::MODEL_LIST>::finished, [=]() {
-        const auto res = watcher->future().result();
-
-        this->assignList(res.content);
+    const auto cancelToken = m_searchCancel;
+    const auto content = list;
+    auto *watcher = new QFutureWatcher<FMStatic::PATH_CONTENT>(this);
+    m_searchWatcher = watcher;
+    connect(watcher, &QFutureWatcher<FMStatic::PATH_CONTENT>::finished, this, [this, watcher, cancelToken, filterPath]() {
+        if (!cancelToken->loadRelaxed() && m_searchCancel == cancelToken && path == filterPath)
+            assignList(watcher->result().content);
+        if (m_searchCancel == cancelToken)
+            m_searchCancel.clear();
+        if (m_searchWatcher == watcher)
+            m_searchWatcher = nullptr;
         watcher->deleteLater();
     });
-
-    QFuture<FMStatic::PATH_CONTENT> t1 = QtConcurrent::run([=]() -> FMStatic::PATH_CONTENT {
-        FMH::MODEL_LIST m_content;
-        FMStatic::PATH_CONTENT res;
-
-        for (const auto &item : std::as_const(this->list))
+    watcher->setFuture(QtConcurrent::run([query, filterPath, content, cancelToken]() {
+        FMStatic::PATH_CONTENT result;
+        result.path = filterPath;
+        for (const auto &item : content)
         {
-            if (item[FMH::MODEL_KEY::LABEL].contains(query, Qt::CaseInsensitive) || item[FMH::MODEL_KEY::SUFFIX].contains(query, Qt::CaseInsensitive) || item[FMH::MODEL_KEY::MIME].contains(query, Qt::CaseInsensitive)) {
-                m_content << item;
+            if (cancelToken->loadRelaxed())
+                break;
+            if (item[FMH::MODEL_KEY::LABEL].contains(query, Qt::CaseInsensitive)
+                || item[FMH::MODEL_KEY::SUFFIX].contains(query, Qt::CaseInsensitive)
+                || item[FMH::MODEL_KEY::MIME].contains(query, Qt::CaseInsensitive))
+                result.content << item;
+        }
+        return result;
+    }));
+}
+
+void FMList::requestFolderCount(const QUrl &url)
+{
+    if (!url.isLocalFile())
+        return;
+    const auto index = indexOf(FMH::MODEL_KEY::PATH, url.toString());
+    if (index < 0 || index >= list.size())
+        return;
+    const auto &item = list.at(index);
+    if (item.value(FMH::MODEL_KEY::IS_DIR) != QStringLiteral("true")
+        || !item.value(FMH::MODEL_KEY::COUNT).isEmpty()
+        || m_folderCountQueue.contains(url) || m_countingFolder == url)
+        return;
+    m_folderCountQueue.prepend(url);
+    if (m_folderCountQueue.size() > 512)
+        m_folderCountQueue.removeLast();
+    startFolderCount();
+}
+
+void FMList::startFolderCount()
+{
+    if (m_folderCountWatcher || m_folderCountQueue.isEmpty())
+        return;
+    const auto url = m_folderCountQueue.takeFirst();
+    const auto index = indexOf(FMH::MODEL_KEY::PATH, url.toString());
+    if (index < 0 || index >= list.size())
+    {
+        startFolderCount();
+        return;
+    }
+    const auto revision = m_folderCountRevisions.value(url.toString());
+    m_countingFolder = url;
+    const auto generation = m_folderCountGeneration;
+    const auto cancelToken = QSharedPointer<QAtomicInt>::create(0);
+    m_folderCountCancel = cancelToken;
+    auto *watcher = new QFutureWatcher<QString>(this);
+    m_folderCountWatcher = watcher;
+    connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, url, generation, revision]() {
+        bool retry = false;
+        if (generation == m_folderCountGeneration)
+        {
+            const auto index = indexOf(FMH::MODEL_KEY::PATH, url.toString());
+            if (index >= 0 && index < list.size())
+            {
+                if (m_folderCountRevisions.value(url.toString()) == revision)
+                {
+                    list[index][FMH::MODEL_KEY::COUNT] = watcher->result();
+                    Q_EMIT updateModel(index, {FMH::MODEL_KEY::COUNT});
+                }
+                else
+                    retry = true;
             }
         }
-
-        res.path = path;
-        res.content = m_content;
-        return res;
+        m_folderCountWatcher = nullptr;
+        m_countingFolder = QUrl();
+        watcher->deleteLater();
+        if (retry || generation != m_folderCountGeneration)
+            requestFolderCount(url);
+        startFolderCount();
     });
-    watcher->setFuture(t1);
+    watcher->setFuture(QtConcurrent::run([url, cancelToken]() {
+        QDirIterator iterator(url.toLocalFile(), QDir::AllEntries | QDir::NoDotAndDotDot);
+        quint64 count = 0;
+        while (!cancelToken->loadRelaxed() && iterator.hasNext())
+        {
+            iterator.next();
+            ++count;
+        }
+        if (cancelToken->loadRelaxed())
+            return QString();
+#ifndef KIO_AVAILABLE
+        count += 2; // Preserve the fallback model's existing dot-entry count.
+#endif
+        return QString::number(count);
+    }));
 }
 
 int FMList::getCloudDepth() const

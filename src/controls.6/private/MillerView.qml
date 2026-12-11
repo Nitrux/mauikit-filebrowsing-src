@@ -383,6 +383,8 @@ Item
                 delegate: Maui.ListBrowserDelegate
                 {
                     id: _parentDelegate
+                    readonly property string folderCountRevision: String(model.path || "") + "|" + String(model.modified || "") + "|" + String(model.count || "")
+                    onFolderCountRevisionChanged: if (control.isDirectory(model)) _parentModel.list.requestFolderCount(model.path)
                     width: ListView.view.width
                     flat: true
                     iconSource: control.iconFor(model)
@@ -510,6 +512,8 @@ Item
                 delegate: Maui.ListBrowserDelegate
                 {
                     id: _currentDelegate
+                    readonly property string folderCountRevision: String(model.path || "") + "|" + String(model.modified || "") + "|" + String(model.count || "")
+                    onFolderCountRevisionChanged: if (control.isDirectory(model)) control.currentFMList.requestFolderCount(model.path)
                     width: ListView.view.width
                     flat: true
                     iconSource: control.iconFor(model)
@@ -651,6 +655,8 @@ Item
                 delegate: Maui.ListBrowserDelegate
                 {
                     id: _previewDelegate
+                    readonly property string folderCountRevision: String(model.path || "") + "|" + String(model.modified || "") + "|" + String(model.count || "")
+                    onFolderCountRevisionChanged: if (control.isDirectory(model)) _previewModel.list.requestFolderCount(model.path)
                     width: ListView.view.width
                     flat: true
                     iconSource: control.iconFor(model)

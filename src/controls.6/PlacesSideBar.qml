@@ -331,7 +331,7 @@ Loader
 
                                 Maui.Theme.colorSet: Maui.Theme.Button
                                 Maui.Theme.inherit: false
-                                Layout.preferredHeight: hiddenPlace ? 0 : Math.min(50, width)
+                                Layout.preferredHeight: hiddenPlace ? 0 : Math.min(50, width) // width can be 0 during initial layout, collapsing the grid until layout completes.
                                 Layout.preferredWidth: hiddenPlace ? 0 : 50
                                 Layout.fillWidth: !hiddenPlace
                                 Layout.fillHeight: !hiddenPlace

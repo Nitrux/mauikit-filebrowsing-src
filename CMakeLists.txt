@@ -8,7 +8,7 @@ set(QT_MAJOR_VERSION 6)
 set(REQUIRED_QT_VERSION 6.4)
 
 set(KF_MAJOR_VERSION 6)
-set(REQUIRED_KF_VERSION 6.13.0)
+set(REQUIRED_KF_VERSION 6.15.0)
 
 set(MAUI_MAJOR_VERSION 4)
 set(MAUIKIT_VERSION 4.0.5)
@@ -152,6 +152,12 @@ ki18n_install(po)
 add_compile_definitions(QT_DISABLE_DEPRECATED_UP_TO=0x050F00)
 
 add_subdirectory(src)
+
+option(MAUIKIT_FILEBROWSING_BUILD_TESTS "Build asynchronous file-browsing tests" OFF)
+if(MAUIKIT_FILEBROWSING_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
 
 file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES *.cpp *.h)
 kde_clang_format(${ALL_CLANG_FORMAT_SOURCE_FILES})

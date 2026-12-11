@@ -71,6 +71,9 @@ target_sources(MauiKitFileBrowsing${MAUI_MAJOR_VERSION}
     code/fmstatic.cpp
     code/fmstatic.h
 
+    code/thumbnailer.cpp
+    code/thumbnailer.h
+
     code/fmlist.cpp
     code/fmlist.h
 
@@ -99,9 +102,6 @@ target_sources(MauiKitFileBrowsing${MAUI_MAJOR_VERSION}plugin
     PRIVATE
     code/filebrowsing_plugin.cpp
     code/filebrowsing_plugin.h
-
-    code/thumbnailer.cpp
-    code/thumbnailer.h
 
     code/tagslist.cpp
     code/tagslist.h
