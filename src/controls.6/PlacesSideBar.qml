@@ -292,6 +292,17 @@ Loader
             {
                 width: parent.width
                 spacing: Maui.Style.space.small
+                property real previousHeight: 0
+
+                onHeightChanged:
+                {
+                    // The asynchronous grid can grow after the initial scroll reset.
+                    const view = listBrowser.flickable
+                    const wasAtBeginning = view.contentY <= view.originY + height - previousHeight
+                    previousHeight = height
+                    if (wasAtBeginning)
+                        Qt.callLater(control.positionAtBeginning)
+                }
 
                 Loader
                 {
