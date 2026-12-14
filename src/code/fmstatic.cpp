@@ -370,6 +370,11 @@ void FMStatic::moveToTrash(const QList<QUrl> &urls)
 #endif
 }
 
+bool FMStatic::restoreFromTrash(const QList<QUrl> &urls)
+{
+    return FileOperation::startRestore(urls);
+}
+
 QObject *FMStatic::emptyTrash()
 {
 #ifdef KIO_AVAILABLE

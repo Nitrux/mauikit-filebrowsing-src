@@ -1398,3 +1398,13 @@ msgstr "Trabalho, pessoal"
 
 #~ msgid "Add"
 #~ msgstr "Adicionar"
+
+#: src/controls.6/DeleteDialog.qml
+#, kde-format
+msgid "“%1” is too large for Trash. Do you want to permanently delete it instead? This action cannot be undone."
+msgstr "“%1” é grande demais para a Lixeira. Deseja excluí-lo permanentemente em vez disso? Esta ação não pode ser desfeita."
+
+#: src/controls.6/DeleteDialog.qml
+#, kde-format
+msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
+msgstr "Um ou mais itens selecionados são grandes demais para a Lixeira. Deseja excluir permanentemente todos os %1 itens selecionados em vez disso? Esta ação não pode ser desfeita."

@@ -1606,3 +1606,13 @@ msgstr "工作、个人"
 #, kde-format
 #~ msgid "Enter the new name for the file."
 #~ msgstr "输入新的文件名。"
+
+#: src/controls.6/DeleteDialog.qml
+#, kde-format
+msgid "“%1” is too large for Trash. Do you want to permanently delete it instead? This action cannot be undone."
+msgstr "“%1”太大，无法移入回收站。是否改为永久删除？此操作无法撤销。"
+
+#: src/controls.6/DeleteDialog.qml
+#, kde-format
+msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
+msgstr "一个或多个所选项目太大，无法移入回收站。是否改为永久删除全部 %1 个所选项目？此操作无法撤销。"

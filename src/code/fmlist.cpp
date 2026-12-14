@@ -20,6 +20,11 @@
 #include "fm.h"
 #include "tagging.h"
 
+#ifdef KIO_AVAILABLE
+#include <KIO/FileSystemFreeSpaceJob>
+#include <sys/stat.h>
+#endif
+
 #ifdef COMPONENT_SYNCING
 #include "syncing.h"
 #endif
@@ -39,6 +44,39 @@
 
 namespace
 {
+#ifdef KIO_AVAILABLE
+// Measure the logical size used by KIO's Trash limit without following symlinks.
+qint64 trashEntrySize(const QString &path)
+{
+    const QFileInfo info(path);
+    if (!info.exists())
+        return 0;
+    if (info.isSymLink())
+    {
+        struct stat entry;
+        return ::lstat(QFile::encodeName(path).constData(), &entry) == 0 ? entry.st_size : -1;
+    }
+    if (info.isFile())
+        return info.size();
+    if (!info.isDir())
+        return 0;
+
+    qint64 size = 0;
+    QDirIterator entries(path, QDirIterator::NoIteratorFlags);
+    while (entries.hasNext())
+    {
+        entries.next();
+        if (entries.fileName() == QLatin1String(".") || entries.fileName() == QLatin1String(".."))
+            continue;
+        const qint64 entrySize = trashEntrySize(entries.filePath());
+        if (entrySize < 0)
+            return -1;
+        size += entrySize;
+    }
+    return size;
+}
+#endif
+
 QList<QUrl> normalizeUrls(const QStringList &urls)
 {
     QList<QUrl> normalizedUrls;
@@ -747,6 +785,62 @@ void FMList::moveToTrash(const QStringList& urls)
         return;
 
     FMStatic::moveToTrash(normalizeUrls(urls));
+}
+
+void FMList::checkTrashSize(const QStringList &urls)
+{
+    checkTrashSizeAt(urls, 0);
+}
+
+void FMList::checkTrashSizeAt(const QStringList &urls, int index)
+{
+#ifdef KIO_AVAILABLE
+    const auto sources = normalizeUrls(urls);
+    while (index < sources.size() && !sources.at(index).isLocalFile())
+        ++index;
+    if (index < sources.size())
+    {
+        const QString path = sources.at(index).toLocalFile();
+        QUrl trashUrl;
+        trashUrl.setScheme(QStringLiteral("trash"));
+        // The Trash worker resolves the appropriate Trash and its configured limit
+        // from the original local path, including files on removable drives.
+        trashUrl.setPath(path);
+        auto *spaceJob = KIO::fileSystemFreeSpace(trashUrl);
+        spaceJob->setUiDelegate(nullptr);
+        spaceJob->setUiDelegateExtension(nullptr);
+        connect(spaceJob, &KJob::result, this, [this, urls, index, path, spaceJob]() {
+            if (spaceJob->error())
+            {
+                checkTrashSizeAt(urls, index + 1);
+                return;
+            }
+            const auto capacity = spaceJob->size();
+            auto *watcher = new QFutureWatcher<qint64>(this);
+            connect(watcher, &QFutureWatcher<qint64>::finished, this, [this, urls, index, capacity, watcher]() {
+                const qint64 size = watcher->result();
+                watcher->deleteLater();
+                if (size >= 0 && static_cast<quint64>(size) >= capacity)
+                    Q_EMIT trashSizeChecked(urls, true);
+                else
+                    checkTrashSizeAt(urls, index + 1);
+            });
+            watcher->setFuture(QtConcurrent::run([path]() { return trashEntrySize(path); }));
+        });
+        return;
+    }
+#else
+    Q_UNUSED(index)
+#endif
+    Q_EMIT trashSizeChecked(urls, false);
+}
+
+void FMList::restoreFromTrash(const QStringList &urls)
+{
+    if (m_readOnly)
+        return;
+
+    FMStatic::restoreFromTrash(normalizeUrls(urls));
 }
 
 void FMList::removeFiles(const QStringList& urls)

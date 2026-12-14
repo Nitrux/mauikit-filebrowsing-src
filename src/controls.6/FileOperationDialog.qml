@@ -253,6 +253,8 @@ Maui.PopupPage
                 return i18nd("mauikitfilebrowsing", "Renaming “%1”", source)
             if (operation === "delete")
                 return i18nd("mauikitfilebrowsing", "Deleting “%1”", source)
+            if (operation === "restore")
+                return i18nd("mauikitfilebrowsing", "Restoring “%1”", source)
             if (operation === "trash")
                 return i18nd("mauikitfilebrowsing", "Moving %1 to Trash", source)
         }
@@ -267,6 +269,8 @@ Maui.PopupPage
             return i18np("Renaming %1 item", "Renaming %1 items", count)
         if (operation === "delete")
             return i18np("Deleting %1 item", "Deleting %1 items", count)
+        if (operation === "restore")
+            return i18np("Restoring %1 item", "Restoring %1 items", count)
         if (operation === "trash")
             return i18np("Moving %1 item to Trash", "Moving %1 items to Trash", count)
         return i18nd("mauikitfilebrowsing", "Working")

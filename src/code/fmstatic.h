@@ -640,6 +640,9 @@ public Q_SLOTS:
      */
     static void moveToTrash(const QList<QUrl> &urls);
 
+    /** @brief Restore trash URLs to their original locations. */
+    static bool restoreFromTrash(const QList<QUrl> &urls);
+
     /**
      * @brief Empty the trashcan
      */

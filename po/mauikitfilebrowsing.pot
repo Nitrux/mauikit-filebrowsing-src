@@ -863,3 +863,13 @@ msgstr ""
 #: src/controls.6/NewTagDialog.qml:94
 msgid "work, personal"
 msgstr ""
+
+#: src/controls.6/DeleteDialog.qml
+#, kde-format
+msgid "“%1” is too large for Trash. Do you want to permanently delete it instead? This action cannot be undone."
+msgstr ""
+
+#: src/controls.6/DeleteDialog.qml
+#, kde-format
+msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
+msgstr ""

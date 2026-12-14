@@ -1581,3 +1581,13 @@ msgstr "Arbeits-, persönliche"
 
 #~ msgid "Change the name of a file or folder"
 #~ msgstr "Eine Datei oder einen Ordner umbenennen"
+
+#: src/controls.6/DeleteDialog.qml
+#, kde-format
+msgid "“%1” is too large for Trash. Do you want to permanently delete it instead? This action cannot be undone."
+msgstr "„%1“ ist zu groß für den Papierkorb. Möchten Sie es stattdessen unwiderruflich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+
+#: src/controls.6/DeleteDialog.qml
+#, kde-format
+msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
+msgstr "Mindestens eines der ausgewählten Elemente ist zu groß für den Papierkorb. Möchten Sie stattdessen alle %1 ausgewählten Elemente unwiderruflich löschen? Diese Aktion kann nicht rückgängig gemacht werden."

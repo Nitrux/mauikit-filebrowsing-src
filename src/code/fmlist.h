@@ -452,6 +452,7 @@ private:
     QSharedPointer<QAtomicInt> m_searchCancel;
     QFutureWatcher<FMStatic::PATH_CONTENT> *m_searchWatcher = nullptr;
 
+    void checkTrashSizeAt(const QStringList &urls, int index);
     void startFolderCount();
     QList<QUrl> m_folderCountQueue;
     QHash<QString, quint64> m_folderCountRevisions;
@@ -557,6 +558,12 @@ public Q_SLOTS:
      */
     void moveToTrash(const QStringList &urls);
 
+    /** @brief Check selected items against their configured Trash capacities. */
+    void checkTrashSize(const QStringList &urls);
+
+    /** @brief Restore trash URLs to their original locations. */
+    void restoreFromTrash(const QStringList &urls);
+
     /**
      * @brief Whether the clipboard has a supported type of content.
      * @return whether the clipboard content is a supported file URL or a text or image raw data.
@@ -626,6 +633,7 @@ public Q_SLOTS:
     int indexOfFile(const QString &url);
 
 Q_SIGNALS:
+    void trashSizeChecked(const QStringList &urls, bool tooLarge);
     void pathChanged();
     void pathNameChanged();
     void pathTypeChanged();

@@ -53,6 +53,7 @@ public:
     static bool startMove(const QList<QUrl> &urls, const QUrl &destination, const QString &operation = QStringLiteral("move"));
     static bool startDelete(const QList<QUrl> &urls);
     static bool startTrash(const QList<QUrl> &urls);
+    static bool startRestore(const QList<QUrl> &urls);
 
     bool running() const;
     int progress() const;

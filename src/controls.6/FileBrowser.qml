@@ -510,6 +510,22 @@ Maui.Page
 
     footerPositioning: ListView.InlineFooter
 
+    footBar.leftContent: Button
+    {
+        visible: control.currentPath.replace(/\/+$/, "") === "trash:"
+        readonly property var urls:
+        {
+            const selection = control.selectionBar && control.selectionBar.count > 0
+                ? Array.from(control.selectionBar.uris)
+                : (control.currentIndex >= 0 ? [control.currentFMModel.get(control.currentIndex).path] : [])
+            return selection.filter(url => /^trash:\/+[^/]+\/?$/.test(String(url)))
+        }
+        enabled: !control.readOnly && urls.length > 0
+        text: i18nd("mauikitfilebrowsing", "Restore")
+        icon.name: "edit-undo"
+        onClicked: control.currentFMList.restoreFromTrash(urls)
+    }
+
     footBar.rightContent: Button
     {
         visible: control.currentPath.startsWith("trash:/")
@@ -571,6 +587,21 @@ Maui.Page
                 control.cancelSearch()
                 close()
             }
+        }
+    }
+
+    Connections
+    {
+        target: control.currentFMList
+
+        function onTrashSizeChecked(urls, tooLarge)
+        {
+            const dialog = removeDialogComponent.createObject(control, {
+                urls: Array.from(urls),
+                trash: !tooLarge,
+                trashTooLarge: tooLarge
+            })
+            dialog.open()
         }
     }
 
@@ -1504,7 +1535,14 @@ Maui.Page
             return
         }
 
-        var dialog = removeDialogComponent.createObject(control, { urls: Array.from(urls) })
+        const sources = Array.from(urls)
+        if (control.deleteToTrash)
+        {
+            control.currentFMList.checkTrashSize(sources)
+            return
+        }
+
+        const dialog = removeDialogComponent.createObject(control, { urls: sources, trash: false })
         dialog.open()
     }
 

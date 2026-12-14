@@ -1440,3 +1440,13 @@ msgstr "Trabajo, personal"
 
 #~ msgid "Add new tags for the selected files."
 #~ msgstr "Añadir nuevas etiquetas para los archivos seleccionados."
+
+#: src/controls.6/DeleteDialog.qml
+#, kde-format
+msgid "“%1” is too large for Trash. Do you want to permanently delete it instead? This action cannot be undone."
+msgstr "«%1» es demasiado grande para la papelera. ¿Desea eliminarlo permanentemente en su lugar? Esta acción no se puede deshacer."
+
+#: src/controls.6/DeleteDialog.qml
+#, kde-format
+msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
+msgstr "Uno o más elementos seleccionados son demasiado grandes para la papelera. ¿Desea eliminar permanentemente los %1 elementos seleccionados en su lugar? Esta acción no se puede deshacer."

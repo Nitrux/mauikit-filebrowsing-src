@@ -15,6 +15,7 @@ Maui.InfoDialog
 
     property var urls: []
     property bool trash: false
+    property bool trashTooLarge: false
 
     signal confirmed(var urls)
 
@@ -47,6 +48,13 @@ Maui.InfoDialog
     title: trash ? i18nd("mauikitfilebrowsing", "Move to Trash") : i18nd("mauikitfilebrowsing", "Delete")
     message:
     {
+        if (trashTooLarge)
+        {
+            if (urls.length === 1)
+                return i18nd("mauikitfilebrowsing", "“%1” is too large for Trash. Do you want to permanently delete it instead? This action cannot be undone.", itemName)
+            return i18nd("mauikitfilebrowsing", "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone.", urls.length)
+        }
+
         if (trash)
         {
             if (itemName.length)

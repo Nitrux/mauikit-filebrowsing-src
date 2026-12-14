@@ -13,6 +13,7 @@
 #include <KIO/DeleteJob>
 #include <KIO/Global>
 #include <KIO/Job>
+#include <KIO/RestoreJob>
 #include <KJob>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -227,9 +228,20 @@ bool FileOperation::startTrash(const QList<QUrl> &urls)
     return instance()->enqueueOperation(QStringLiteral("trash"), QStringLiteral("trash"), urls, {});
 }
 
+bool FileOperation::startRestore(const QList<QUrl> &urls)
+{
+    for (const QUrl &url : urls)
+    {
+        // KIO restores whole trash entries using their recorded original paths.
+        if (url.scheme() != QStringLiteral("trash") || url.path().split(QLatin1Char('/'), Qt::SkipEmptyParts).size() != 1)
+            return false;
+    }
+    return instance()->enqueueOperation(QStringLiteral("restore"), QStringLiteral("restore"), urls, {});
+}
+
 bool FileOperation::enqueueOperation(const QString &kind, const QString &operationName, const QList<QUrl> &urls, const QUrl &destination)
 {
-    if (urls.isEmpty() || ((kind != QStringLiteral("delete") && kind != QStringLiteral("trash")) && destination.isEmpty()))
+    if (urls.isEmpty() || ((kind != QStringLiteral("delete") && kind != QStringLiteral("trash") && kind != QStringLiteral("restore")) && destination.isEmpty()))
         return false;
 
 #ifndef KIO_AVAILABLE
@@ -356,6 +368,8 @@ bool FileOperation::startOperation(Operation *operation, QString *errorMessage)
         job = KIO::del(operation->urls, KIO::HideProgressInfo);
     else if (operation->kind == QStringLiteral("trash"))
         job = KIO::trash(operation->urls, KIO::HideProgressInfo);
+    else if (operation->kind == QStringLiteral("restore"))
+        job = KIO::restoreFromTrash(operation->urls, KIO::HideProgressInfo);
     else if (operation->kind == QStringLiteral("move"))
     {
         QUrl destination = operation->destinationUrl;
@@ -818,6 +832,7 @@ void FileOperation::finishKioOperation(Operation *operation, KJob *job)
     operation->job = nullptr;
     const bool conflict = operation->kind != QStringLiteral("delete")
             && operation->kind != QStringLiteral("trash")
+            && operation->kind != QStringLiteral("restore")
             && !operation->overwriteExisting
             && job
             && (job->error() == KIO::ERR_FILE_ALREADY_EXIST || job->error() == KIO::ERR_DIR_ALREADY_EXIST);
@@ -979,7 +994,8 @@ QList<QUrl> FileOperation::operationTargets(const Operation *operation) const
     if (!operation)
         return {};
 
-    if (operation->kind == QStringLiteral("delete") || operation->kind == QStringLiteral("trash"))
+    if (operation->kind == QStringLiteral("delete") || operation->kind == QStringLiteral("trash")
+            || operation->kind == QStringLiteral("restore"))
         return operation->urls;
 
     if (operation->operation == QStringLiteral("rename"))
