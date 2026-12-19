@@ -201,14 +201,7 @@ FMList::FMList(QObject *parent)
         if (normalizedPath(path) != normalizedPath(this->path))
             return;
 
-        this->list = contentForPath(this->list, this->path);
-
-        Q_EMIT this->preListChanged();
-        this->sortList();
-        const auto status = this->emptyStateStatus();
-        this->setStatus(status);
-        Q_EMIT this->postListChanged();
-        Q_EMIT this->countChanged();
+        assignList(contentForPath(this->list, this->path));
     });
 
     connect(this->fm, &FM::pathContentItemsChanged, [this](QVector<QPair<FMH::MODEL, FMH::MODEL>> res)
@@ -283,7 +276,7 @@ FMList::FMList(QObject *parent)
     connect(this->fm, &FM::pathContentChanged, [this](const QUrl &path) {
         if (path != this->path)
             return;
-        this->sortList();
+        assignList(this->list);
     });
 
     connect(this->fm, &FM::newItem, [this](const FMH::MODEL &item, const QUrl &url) {
@@ -335,12 +328,18 @@ FMList::~FMList()
 
 void FMList::assignList(const FMH::MODEL_LIST &list)
 {
-    Q_EMIT this->preListChanged();
-    this->list = list;
-    this->sortList();
-    this->setStatus(this->emptyStateStatus());
-    Q_EMIT this->postListChanged();
-    Q_EMIT this->countChanged();
+    auto sorted = list;
+    sortItems(sorted, static_cast<FMH::MODEL_KEY>(this->sort), foldersFirst);
+    if (sorted == this->list)
+    {
+        setStatus(emptyStateStatus());
+        return;
+    }
+    Q_EMIT preListChanged();
+    this->list = std::move(sorted);
+    setStatus(emptyStateStatus());
+    Q_EMIT postListChanged();
+    Q_EMIT countChanged();
 }
 
 PathStatus FMList::emptyStateStatus() const
@@ -383,9 +382,12 @@ void FMList::clear()
     m_folderCountQueue.clear();
     m_folderCountRevisions.clear();
     Q_EMIT this->preListChanged();
-    this->list.clear();
+    FMH::MODEL_LIST retired;
+    retired.swap(this->list);
     Q_EMIT this->postListChanged();
     Q_EMIT this->countChanged();
+    if (!retired.isEmpty())
+        (void)QtConcurrent::run([retired = std::move(retired)]() mutable { retired.clear(); });
 }
 
 FMH::MODEL_LIST FMList::getTagContent(const QString &tag, const QStringList &filters)
@@ -475,8 +477,13 @@ void FMList::setSortBy(const FMList::SORTBY &key)
 
 void FMList::sortList()
 {
-    const FMH::MODEL_KEY key = static_cast<FMH::MODEL_KEY>(this->sort);
-    auto it = this->list.begin();
+    invalidateLookupIndexes();
+    sortItems(list, static_cast<FMH::MODEL_KEY>(sort), foldersFirst);
+}
+
+void FMList::sortItems(FMH::MODEL_LIST &items, FMH::MODEL_KEY key, bool foldersFirst)
+{
+    auto it = items.begin();
 
     const auto sortFunc = [key](const FMH::MODEL &e1, const FMH::MODEL &e2) -> bool
     {
@@ -519,23 +526,23 @@ void FMList::sortList()
         return false;
     };
 
-    if (this->foldersFirst) {
+    if (foldersFirst) {
 
-        it = std::partition(this->list.begin(),
-                            this->list.end(),
+        it = std::partition(items.begin(),
+                            items.end(),
                             [](const FMH::MODEL &e1) -> bool {
             return e1[FMH::MODEL_KEY::MIME] == QStringLiteral("inode/directory");
         });
 
-        if(this->list.begin() != it)
+        if(items.begin() != it)
         {
-            std::sort(this->list.begin(), it, sortFunc);
+            std::sort(items.begin(), it, sortFunc);
         }
     }
 
-    if(it != this->list.end())
+    if(it != items.end())
     {
-        std::sort(it, this->list.end(), sortFunc);
+        std::sort(it, items.end(), sortFunc);
     }
 }
 

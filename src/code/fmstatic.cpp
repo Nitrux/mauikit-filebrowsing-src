@@ -274,10 +274,7 @@ bool FMStatic::paste(const QList<QUrl> &urls, const QUrl &destinationDir, bool c
         return started;
     }
 
-    bool started = false;
-    for (const QUrl &url : urls)
-        started = FileOperation::startCopy({url}, destinationDir, QStringLiteral("paste")) || started;
-    return started;
+    return FileOperation::startCopy(urls, destinationDir, QStringLiteral("paste"));
 #else
     if (cut)
         return FMStatic::cut(urls, destinationDir);

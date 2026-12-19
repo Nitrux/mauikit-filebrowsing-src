@@ -467,6 +467,7 @@ private:
     void assignList(const FMH::MODEL_LIST &list);
     void appendToList(const FMH::MODEL_LIST &list);
     void sortList();
+    static void sortItems(FMH::MODEL_LIST &items, FMH::MODEL_KEY key, bool foldersFirst);
     void filterContent(const QString &query, const QUrl &path);
     void setStatus(const PathStatus &status);
     PathStatus emptyStateStatus() const;

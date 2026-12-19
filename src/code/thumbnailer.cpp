@@ -32,6 +32,7 @@ QMutex s_listingMutex;
 struct PreparedSource
 {
     QString cacheKey;
+    qint64 decodedBytes = 0;
 #ifdef KIO_AVAILABLE
     KFileItem item;
 #endif
@@ -51,6 +52,8 @@ struct ThumbnailRequest
     QPointer<KIO::PreviewJob> job;
 #endif
     QString cacheKey;
+    qint64 decodedBytes = 0;
+    qint64 reservedBytes = 0;
 };
 using Request = QSharedPointer<ThumbnailRequest>;
 
@@ -124,12 +127,15 @@ public:
             if (!request->consumers.isEmpty())
                 continue;
             m_pending.removeAll(request);
+            if (m_ready.removeAll(request))
+                --m_active;
 #ifdef KIO_AVAILABLE
             if (request->job)
             {
                 request->job->disconnect(this);
                 request->job->kill();
                 request->job = nullptr;
+                releaseDecode(request);
                 --m_active;
             }
 #endif
@@ -148,6 +154,7 @@ public:
 private:
     void pump()
     {
+        startReadyDecodes();
         const int limit = std::clamp(QThread::idealThreadCount() / 4, 2, 6);
         while (m_active < limit && !m_pending.isEmpty())
         {
@@ -188,52 +195,12 @@ private:
                     pump();
                     return;
                 }
-                if (request->preview || request->id.startsWith(QStringLiteral("qrc:/")))
-                {
-                    auto *decoder = new QFutureWatcher<QImage>(this);
-                    connect(decoder, &QFutureWatcher<QImage>::finished, this, [this, decoder, request]() {
-                        const auto image = decoder->result();
-                        decoder->deleteLater();
-                        --m_active;
-                        finish(request, image);
-                        pump();
-                    });
-                    const QString sourceId = request->id;
-                    decoder->setFuture(QtConcurrent::run([sourceId, request]() {
-                        const QUrl url(sourceId);
-                        QImageReader reader(sourceId.startsWith(QStringLiteral("qrc:/"))
-                                                ? QStringLiteral(":") + sourceId.mid(4) : url.toLocalFile());
-                        reader.setAutoTransform(true);
-                        QImage image = reader.read();
-                        if (!request->preview && !image.isNull())
-                            image = image.scaled(request->size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-                        return image;
-                    }));
-                    return;
-                }
+                request->decodedBytes = source.decodedBytes;
 #ifdef KIO_AVAILABLE
                 request->item = source.item;
-                static const QStringList plugins = KIO::PreviewJob::availablePlugins();
-                auto *job = new KIO::PreviewJob({request->item}, request->size, &plugins);
-                request->job = job;
-                job->setDevicePixelRatio(request->devicePixelRatio);
-                job->setUiDelegate(nullptr);
-                job->setUiDelegateExtension(nullptr);
-                connect(job, &KIO::PreviewJob::generated, this, [this, request](const KFileItem &, const QImage &image) {
-                    finish(request, image);
-                });
-                connect(job, &KJob::result, this, [this, request]() {
-                    request->job = nullptr;
-                    --m_active;
-                    finish(request, {});
-                    pump();
-                });
-                job->start();
-#else
-                --m_active;
-                finish(request, {});
-                pump();
 #endif
+                m_ready.append(request);
+                startReadyDecodes();
             });
             watcher->setFuture(QtConcurrent::run([url, sourceId, request
 #ifdef KIO_AVAILABLE
@@ -243,6 +210,21 @@ private:
                 PreparedSource result;
                 const QFileInfo info(url.toLocalFile());
                 result.cacheKey = request->key;
+                const qint64 targetWidth = qMax(1, request->size.width());
+                const qint64 targetHeight = qMax(1, request->size.height());
+                result.decodedBytes = request->size.isValid()
+                    ? qMin<qreal>(decodeBudget + 1, qreal(targetWidth) * targetHeight * request->devicePixelRatio * request->devicePixelRatio * 8)
+                    : decodeBudget + 1;
+                if (request->preview || sourceId.startsWith(QStringLiteral("qrc:/")))
+                {
+                    QImageReader reader(sourceId.startsWith(QStringLiteral("qrc:/"))
+                        ? QStringLiteral(":") + sourceId.mid(4) : url.toLocalFile());
+                    const auto dimensions = reader.size();
+                    if (request->preview || !request->size.isValid())
+                        result.decodedBytes = dimensions.isValid()
+                            ? qMin<qreal>(decodeBudget + 1, qreal(dimensions.width()) * dimensions.height() * 8)
+                            : decodeBudget + 1;
+                }
                 if (request->preview || sourceId.startsWith(QStringLiteral("qrc:/")))
                 {
                     result.cacheKey += QLatin1Char('|') + QString::number(info.size())
@@ -261,6 +243,84 @@ private:
                 return result;
             }));
         }
+    }
+
+    static constexpr qint64 decodeBudget = 64 * 1024 * 1024;
+
+    void releaseDecode(const Request &request)
+    {
+        m_decodingBytes -= request->reservedBytes;
+        request->reservedBytes = 0;
+    }
+
+    void startReadyDecodes()
+    {
+        while (!m_ready.isEmpty())
+        {
+            const auto request = m_ready.first();
+            const auto cost = qMax<qint64>(1, request->decodedBytes);
+            // A full-resolution preview larger than the budget runs alone.
+            if (m_decodingBytes > 0 && cost > decodeBudget - m_decodingBytes)
+                return;
+            m_ready.removeFirst();
+            request->reservedBytes = cost;
+            m_decodingBytes += cost;
+            startDecode(request);
+        }
+    }
+
+    void startDecode(const Request &request)
+    {
+    if (request->preview || request->id.startsWith(QStringLiteral("qrc:/")))
+    {
+        auto *decoder = new QFutureWatcher<QImage>(this);
+        connect(decoder, &QFutureWatcher<QImage>::finished, this, [this, decoder, request]() {
+            const auto image = decoder->result();
+            decoder->deleteLater();
+            releaseDecode(request);
+            --m_active;
+            finish(request, image);
+            pump();
+        });
+        const QString sourceId = request->id;
+        decoder->setFuture(QtConcurrent::run([sourceId, request]() {
+            const QUrl url(sourceId);
+            QImageReader reader(sourceId.startsWith(QStringLiteral("qrc:/"))
+                                    ? QStringLiteral(":") + sourceId.mid(4) : url.toLocalFile());
+            reader.setAutoTransform(true);
+            if (!request->preview && request->size.isValid() && reader.size().isValid())
+                reader.setScaledSize(reader.size().scaled(request->size, Qt::KeepAspectRatio));
+            QImage image = reader.read();
+            if (!request->preview && !image.isNull())
+                image = image.scaled(request->size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+            return image;
+        }));
+        return;
+    }
+#ifdef KIO_AVAILABLE
+    static const QStringList plugins = KIO::PreviewJob::availablePlugins();
+    auto *job = new KIO::PreviewJob({request->item}, request->size, &plugins);
+    request->job = job;
+    job->setDevicePixelRatio(request->devicePixelRatio);
+    job->setUiDelegate(nullptr);
+    job->setUiDelegateExtension(nullptr);
+    connect(job, &KIO::PreviewJob::generated, this, [this, request](const KFileItem &, const QImage &image) {
+        finish(request, image);
+    });
+    connect(job, &KJob::result, this, [this, request]() {
+        request->job = nullptr;
+        releaseDecode(request);
+        --m_active;
+        finish(request, {});
+        pump();
+    });
+    job->start();
+#else
+    releaseDecode(request);
+    --m_active;
+    finish(request, {});
+    pump();
+#endif
     }
 
     void finish(const Request &request, const QImage &image)
@@ -282,6 +342,8 @@ private:
 
     QHash<QString, Request> m_requests;
     QList<Request> m_pending;
+    QList<Request> m_ready;
+    qint64 m_decodingBytes = 0;
     QCache<QString, QImage> m_cache{64 * 1024};
     int m_active = 0;
 };
