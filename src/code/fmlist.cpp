@@ -192,20 +192,33 @@ FMList::FMList(QObject *parent)
     qRegisterMetaType<FMList *>("const FMList*"); // this is needed for QML to know of FMList in the search method
     connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, &FMList::clipboardChanged);
     connect(this->fm, &FM::cloudServerContentReady, [this](FMStatic::PATH_CONTENT res) {
+        if (!m_active)
+            return;
         if (this->path == res.path) {
             this->assignList(res.content);
         }
     });
 
     connect(this->fm, &FM::pathContentReady, [this](QUrl path) {
+        if (!m_active)
+            return;
         if (normalizedPath(path) != normalizedPath(this->path))
             return;
 
-        assignList(contentForPath(this->list, this->path));
+        if (m_collectingRefresh)
+        {
+            m_collectingRefresh = false;
+            assignList(contentForPath(m_refreshContent, this->path));
+            m_refreshContent.clear();
+        }
+        else
+            assignList(contentForPath(this->list, this->path));
     });
 
     connect(this->fm, &FM::pathContentItemsChanged, [this](QVector<QPair<FMH::MODEL, FMH::MODEL>> res)
     {
+        if (!m_active)
+            return;
         for (const auto &item : std::as_const(res))
         {
             const auto index = this->indexOf(FMH::MODEL_KEY::PATH, item.first[FMH::MODEL_KEY::PATH]);
@@ -235,15 +248,21 @@ FMList::FMList(QObject *parent)
     });
 
     connect(this->fm, &FM::pathContentItemsReady, [this](FMStatic::PATH_CONTENT res) {
+        if (!m_active)
+            return;
         if (normalizedPath(res.path) != normalizedPath(this->path))
             return;
 
         const auto content = contentForPath(res.content, this->path);
-        if (!content.isEmpty())
+        if (m_collectingRefresh)
+            m_refreshContent.append(content);
+        else if (!content.isEmpty())
             this->appendToList(content);
     });
 
     connect(this->fm, &FM::pathContentItemsRemoved, [this](FMStatic::PATH_CONTENT res) {
+        if (!m_active)
+            return;
         if (normalizedPath(res.path) != normalizedPath(this->path))
             return;
 
@@ -274,6 +293,8 @@ FMList::FMList(QObject *parent)
     });
 
     connect(this->fm, &FM::pathContentChanged, [this](const QUrl &path) {
+        if (!m_active)
+            return;
         if (path != this->path)
             return;
         assignList(this->list);
@@ -335,11 +356,8 @@ void FMList::assignList(const FMH::MODEL_LIST &list)
         setStatus(emptyStateStatus());
         return;
     }
-    Q_EMIT preListChanged();
-    this->list = std::move(sorted);
+    reconcileItems(this->list, sorted, FMH::MODEL_KEY::PATH);
     setStatus(emptyStateStatus());
-    Q_EMIT postListChanged();
-    Q_EMIT countChanged();
 }
 
 PathStatus FMList::emptyStateStatus() const
@@ -407,12 +425,29 @@ FMH::MODEL_LIST FMList::getTagContent(const QString &tag, const QStringList &fil
 
 void FMList::setList()
 {
-    if(this->path.isEmpty() || !m_autoLoad || m_suppressReload)
+    if(this->path.isEmpty() || !m_active || !m_autoLoad || m_suppressReload)
     {
         return;
     }
 
-    this->clear();
+    const bool refresh = !m_listingPath.isEmpty()
+        && normalizedPath(m_listingPath) == normalizedPath(path)
+        && pathType != PATHTYPE::TAGS_PATH && pathType != PATHTYPE::CLOUD_PATH;
+    // Stop the preceding enumeration before collecting the next snapshot.
+    fm->suspendListing();
+    m_refreshContent.clear();
+    m_collectingRefresh = refresh;
+    m_listingPath = path;
+    if (refresh)
+    {
+        cancelSearch();
+        ++m_folderCountGeneration;
+        if (m_folderCountCancel)
+            m_folderCountCancel->storeRelaxed(1);
+        m_folderCountQueue.clear();
+    }
+    else
+        this->clear();
 
     switch (this->pathType)
     {
@@ -427,7 +462,12 @@ void FMList::setList()
     default: {
         const bool exists = this->path.isLocalFile() ? FMH::fileExists(this->path) : true;
         if (!exists)
+        {
+            m_collectingRefresh = false;
+            if (refresh)
+                assignList({});
             this->setStatus({PathStatus::STATUS_CODE::ERROR, i18n("Error"), i18n("This URL cannot be listed"), QStringLiteral("documentinfo"), this->list.isEmpty(), exists});
+        }
         else {
             const auto _filters = m_mergeFilters ? QStringList() << this->filters << FMStatic::FILTER_LIST[static_cast<FMStatic::FILTER_TYPE>(this->filterType)] : this->filters.isEmpty() ?  FMStatic::FILTER_LIST[static_cast<FMStatic::FILTER_TYPE>(this->filterType)] : this->filters;
             this->fm->getPathContent(this->path, this->hidden, this->onlyDirs, _filters);
@@ -1087,16 +1127,9 @@ void FMList::setFoldersFirst(const bool &value)
     if (this->foldersFirst == value)
         return;
 
-    Q_EMIT this->preListChanged();
-
     this->foldersFirst = value;
-
     Q_EMIT this->foldersFirstChanged();
-
-    this->sortList();
-
-    Q_EMIT this->postListChanged();
-    Q_EMIT this->countChanged();
+    assignList(this->list);
 }
 
 void FMList::componentComplete()
@@ -1111,10 +1144,7 @@ void FMList::componentComplete()
     {
         if(this->list.size() > 0)
         {
-            Q_EMIT this->preListChanged();
-            this->sortList();
-            Q_EMIT this->postListChanged();
-            Q_EMIT this->countChanged();
+            assignList(this->list);
         }
     });
 
@@ -1206,7 +1236,7 @@ void FMList::filterContent(const QString &query, const QUrl &filterPath)
 
 void FMList::requestFolderCount(const QUrl &url)
 {
-    if (!url.isLocalFile())
+    if (!m_active || !url.isLocalFile())
         return;
     const auto index = indexOf(FMH::MODEL_KEY::PATH, url.toString());
     if (index < 0 || index >= list.size())
@@ -1327,6 +1357,27 @@ int FMList::indexOfName(const QString& query)
         return (std::distance(this->items().constBegin(), it));
     else
         return -1;
+}
+
+void FMList::setActive(bool active)
+{
+    if (active == m_active)
+        return;
+    m_active = active;
+    if (!active)
+    {
+        cancelSearch();
+        ++m_folderCountGeneration;
+        if (m_folderCountCancel)
+            m_folderCountCancel->storeRelaxed(1);
+        m_folderCountQueue.clear();
+        m_collectingRefresh = false;
+        m_refreshContent.clear();
+        fm->suspendListing();
+    }
+    Q_EMIT activeChanged();
+    if (active)
+        setList();
 }
 
 bool FMList::getAutoLoad() const

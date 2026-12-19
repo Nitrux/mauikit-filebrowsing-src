@@ -110,6 +110,8 @@ Item
 
     function imageFor(item)
     {
+        if (!control.visible || !control.enabled)
+            return ""
         const mime = String(item && item.mime || "")
         const thumbnail = String(item && item.thumbnail || "")
         const size = parseInt(String(item && item.size || "0"), 10)
@@ -290,6 +292,7 @@ Item
 
         list: FB.FMList
         {
+            active: control.visible && control.enabled
             path: control.parentPath
             hidden: control.showHiddenFiles
             foldersFirst: control.foldersFirst
@@ -303,6 +306,7 @@ Item
 
         list: FB.FMList
         {
+            active: control.visible && control.enabled && control.selectedIsDirectory
             path: control.previewPath
             hidden: control.showHiddenFiles
             foldersFirst: control.foldersFirst

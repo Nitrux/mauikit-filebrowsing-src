@@ -73,6 +73,7 @@ Maui.AltBrowser
         list: FB.FMList
         {
             id: _commonFMList
+            active: control.visible || !autoLoad
             path: control.path
             // If user is already inside a hidden local path (for example ~/.config),
             // force hidden listing so the directory content is not unintentionally empty.
@@ -610,7 +611,7 @@ Maui.AltBrowser
         readonly property string rawImageSource: height > 32 ? control.thumbnailSourceForEntry(model.mime, model.thumbnail, model.size) : ""
         readonly property bool thumbnailFailed: template.iconItem
                                                 && template.iconItem.image.status === Image.Error
-        imageSource: control.effectiveAudioThumbnailSource(model.mime, rawImageSource, _audioArtworkProbe.status, _audioArtworkProbe.paintedWidth, _audioArtworkProbe.paintedHeight)
+        imageSource: control.visible ? control.effectiveAudioThumbnailSource(model.mime, rawImageSource, _audioArtworkProbe.status, _audioArtworkProbe.paintedWidth, _audioArtworkProbe.paintedHeight) : ""
 
         template.imageColorize: control.audioFallbackImageSource.length > 0
                                 && String(delegate.imageSource) === String(control.audioFallbackImageSource)
@@ -628,7 +629,7 @@ Maui.AltBrowser
             visible: false
             asynchronous: true
             cache: false
-            source: settings.showThumbnails && String(model.mime || "").startsWith("audio/")
+            source: control.visible && settings.showThumbnails && String(model.mime || "").startsWith("audio/")
                     && delegate.rawImageSource.startsWith("image://thumbnailer/")
                     ? delegate.rawImageSource : ""
             sourceSize.width: 256
@@ -808,7 +809,7 @@ Maui.AltBrowser
             readonly property string rawImageSource: control.thumbnailSourceForEntry(model.mime, model.thumbnail, model.size)
             readonly property bool thumbnailFailed: template.iconItem
                                                     && template.iconItem.image.status === Image.Error
-            imageSource: control.effectiveAudioThumbnailSource(model.mime, rawImageSource, _audioArtworkProbe.status, _audioArtworkProbe.paintedWidth, _audioArtworkProbe.paintedHeight)
+            imageSource: control.visible ? control.effectiveAudioThumbnailSource(model.mime, rawImageSource, _audioArtworkProbe.status, _audioArtworkProbe.paintedWidth, _audioArtworkProbe.paintedHeight) : ""
 
             template.imageColorize: control.audioFallbackImageSource.length > 0
                                     && String(delegate.imageSource) === String(control.audioFallbackImageSource)
@@ -838,7 +839,7 @@ Maui.AltBrowser
                 visible: false
                 asynchronous: true
                 cache: false
-                source: settings.showThumbnails && String(model.mime || "").startsWith("audio/")
+                source: control.visible && settings.showThumbnails && String(model.mime || "").startsWith("audio/")
                         && delegate.rawImageSource.startsWith("image://thumbnailer/")
                         ? delegate.rawImageSource : ""
                 sourceSize.width: 256

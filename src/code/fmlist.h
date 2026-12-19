@@ -172,6 +172,7 @@ class FILEBROWSING_EXPORT FMList : public MauiList
      * @see fill
      */
     Q_PROPERTY(bool autoLoad READ getAutoLoad WRITE setAutoLoad NOTIFY autoLoadChanged)
+    Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
 
     /**
      * The URL to location path to proceed listing all of its file entries.
@@ -402,6 +403,8 @@ public:
      */
     void componentComplete() override final;
 
+    bool active() const { return m_active; }
+    void setActive(bool active);
     bool getAutoLoad() const;
     void setAutoLoad(bool value);
 
@@ -486,6 +489,10 @@ private:
     FMH::MODEL_LIST list;
 
     bool m_autoLoad = true;
+    bool m_active = true;
+    QUrl m_listingPath;
+    FMH::MODEL_LIST m_refreshContent;
+    bool m_collectingRefresh = false;
     bool m_suppressReload = false;
     QUrl path;
     QString pathName = QString();
@@ -647,6 +654,7 @@ Q_SIGNALS:
     void statusChanged();
     void cloudDepthChanged();
     void autoLoadChanged();
+    void activeChanged();
     void readOnlyChanged();
     void mergeFiltersChanged();
     void clipboardChanged();

@@ -40,6 +40,7 @@ public Q_SLOTS:
      * @return
      */
     bool openUrl(const QUrl &url);
+    void suspendListing();
 
     /**
      * @brief setNameFilter
@@ -81,6 +82,9 @@ private:
     FMH::MODEL_LIST m_list;
     QString m_nameFilters;
     QUrl m_url;
+    QUrl m_pendingUrl;
+    bool m_loading = false;
+    quint64 m_listingGeneration = 0;
     bool m_dirOnly = false;
     bool m_showDotFiles = false;
 
@@ -130,6 +134,8 @@ public:
      * @param name directory name
      */
     Q_INVOKABLE void createCloudDir(const QString &path, const QString &name);
+
+    void suspendListing();
 
     /**
      * @brief Given a path URL retrieve the contents information packaged as a model. This method is asynchronous and once items become ready the signals will be emitted, such as, `pathContentItemsReady` or `pathContentReady`

@@ -27,6 +27,7 @@
 #include <QFileInfo>
 #include <QLocale>
 #include <QRegularExpression>
+#include <QSignalBlocker>
 #include <QUrl>
 #include <QDebug>
 
@@ -85,23 +86,35 @@ QString sanitizedErrorMessage(QString message)
 
 QDirLister::QDirLister(QObject *parent)
     : QObject(parent)
-    , m_loader(new FMH::FileLoader)
+    , m_loader(new FMH::FileLoader(this))
     , m_watcher(new QFileSystemWatcher(this))
 {
     m_loader->setBatchCount(20);
     m_loader->informer = [](const QUrl &url) { return FMStatic::getFileInfoModel(url, false); };
-    connect(m_loader, &FMH::FileLoader::itemsReady, [this](FMH::MODEL_LIST items, QList<QUrl> urls) {
+    connect(m_loader, &FMH::FileLoader::itemsReady, this, [this](FMH::MODEL_LIST items, QList<QUrl> urls) {
+        if (urls.isEmpty() || urls.first() != m_url)
+            return;
         Q_EMIT this->itemsReady(items, urls.first());
     });
 
-    connect(m_loader, &FMH::FileLoader::itemReady, [this](FMH::MODEL item, QList<QUrl> urls) {
+    connect(m_loader, &FMH::FileLoader::itemReady, this, [this](FMH::MODEL item, QList<QUrl> urls) {
+        if (urls.isEmpty() || urls.first() != m_url)
+            return;
         this->m_list << item;
         this->m_watcher->addPath(QUrl(item[FMH::MODEL_KEY::URL]).toLocalFile());
         Q_EMIT this->itemReady(item, urls.first());
     });
 
-    connect(m_loader, &FMH::FileLoader::finished, [this](FMH::MODEL_LIST, QList<QUrl> urls) {
-        Q_EMIT this->completed(urls.first());
+    connect(m_loader, &FMH::FileLoader::finished, this, [this](FMH::MODEL_LIST, QList<QUrl> urls) {
+        m_loading = false;
+        if (!urls.isEmpty() && urls.first() == m_url)
+            Q_EMIT this->completed(urls.first());
+        if (!m_pendingUrl.isEmpty())
+        {
+            const auto pending = m_pendingUrl;
+            m_pendingUrl = {};
+            openUrl(pending);
+        }
     });
 
     connect(this->m_watcher, &QFileSystemWatcher::directoryChanged, [&](const QString &path) {
@@ -126,7 +139,7 @@ void QDirLister::reviewChanges()
         return;
 
     this->m_checking = true;
-    auto checkLoader = new FMH::FileLoader;
+    auto checkLoader = new FMH::FileLoader(this);
     checkLoader->informer = [](const QUrl &url) { return FMStatic::getFileInfoModel(url, false); };
 
 
@@ -149,8 +162,9 @@ void QDirLister::reviewChanges()
     if (!removedItems.isEmpty())
         Q_EMIT this->itemsDeleted(removedItems, this->m_url);
 
-    connect(checkLoader, &FMH::FileLoader::itemsReady, [=](FMH::MODEL_LIST items, QList<QUrl> urls) {
-        if (urls.first() == this->m_url) {
+    const auto generation = m_listingGeneration;
+    connect(checkLoader, &FMH::FileLoader::itemsReady, this, [this, checkLoader, generation](FMH::MODEL_LIST items, QList<QUrl> urls) {
+        if (generation == m_listingGeneration && !urls.isEmpty() && urls.first() == this->m_url) {
             FMH::MODEL_LIST newItems;
             for (const auto &item : std::as_const(items)) {
                 const auto fileUrl = QUrl(item[FMH::MODEL_KEY::URL]);
@@ -165,12 +179,9 @@ void QDirLister::reviewChanges()
             if (!newItems.isEmpty())
                 Q_EMIT this->itemsAdded(newItems, this->m_url);
         }
-
-        checkLoader->deleteLater();
-        this->m_checking = false;
     });
 
-    connect(checkLoader, &FMH::FileLoader::finished, [=](FMH::MODEL_LIST, QList<QUrl>) {
+    connect(checkLoader, &FMH::FileLoader::finished, this, [this, checkLoader](FMH::MODEL_LIST, QList<QUrl>) {
         checkLoader->deleteLater();
         this->m_checking = false;
     });
@@ -201,16 +212,32 @@ int QDirLister::indexOf(const FMH::MODEL_KEY &key, const QString &value) const
         return -1;
 }
 
+void QDirLister::suspendListing()
+{
+    ++m_listingGeneration;
+    m_pendingUrl = {};
+    m_watcher->removePaths(m_watcher->directories() + m_watcher->files());
+    m_url = {};
+}
+
 bool QDirLister::openUrl(const QUrl &url)
 {
     //    if(this->m_url == url)
     //        return false;
 
+    if (m_loading)
+    {
+        suspendListing();
+        m_pendingUrl = url;
+        return true;
+    }
+    ++m_listingGeneration;
     this->m_url = url;
     this->m_list.clear();
     this->m_watcher->removePaths(QStringList() << this->m_watcher->directories() << this->m_watcher->files());
 
     if (FMStatic::isDir(this->m_url)) {
+        m_loading = true;
         this->m_watcher->addPath(this->m_url.toLocalFile());
 
         QDir::Filters dirFilter = QDir::AllDirs | QDir::NoDotDot | QDir::NoDot;
@@ -396,10 +423,27 @@ FM::FM(QObject *parent)
 #endif
 }
 
+void FM::suspendListing()
+{
+#ifdef KIO_AVAILABLE
+    const QSignalBlocker blocker(dirLister);
+    dirLister->stop();
+    dirLister->setAutoUpdate(false);
+    const auto directories = dirLister->directories();
+    for (const auto &directory : directories)
+        dirLister->forgetDirs(directory);
+#else
+    dirLister->suspendListing();
+#endif
+}
+
 void FM::getPathContent(const QUrl &path, const bool &hidden, const bool &onlyDirs, const QStringList &filters, const QDirIterator::IteratorFlags &iteratorFlags)
 {
     Q_UNUSED(iteratorFlags)
 
+#ifdef KIO_AVAILABLE
+    dirLister->setAutoUpdate(true);
+#endif
     this->dirLister->setShowHiddenFiles(hidden);
     this->dirLister->setDirOnlyMode(onlyDirs);
     this->dirLister->setNameFilter(filters.join(QStringLiteral(" ")));

@@ -9,3 +9,8 @@ if(KIO_AVAILABLE)
     target_link_libraries(fileoperationtest PRIVATE MauiKit4::FileBrowsing Qt6::Test)
     add_test(NAME fileoperationtest COMMAND fileoperationtest)
 endif()
+
+add_executable(listinglifetimetest listinglifetimetest.cpp)
+target_link_libraries(listinglifetimetest PRIVATE MauiKit4::FileBrowsing Qt6::Quick Qt6::Test)
+add_test(NAME listinglifetimetest COMMAND listinglifetimetest)
+set_tests_properties(listinglifetimetest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
