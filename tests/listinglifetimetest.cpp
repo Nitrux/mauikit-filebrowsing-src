@@ -1,4 +1,5 @@
 #include "code/fmlist.h"
+#include "code/fm.h"
 
 #include <MauiKit4/Core/mauimodel.h>
 
@@ -15,6 +16,63 @@ class ListingLifetimeTest : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
+    void initialListingSortsWithoutRowMoves()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto path = QUrl::fromLocalFile(directory.path());
+        FMList list;
+        list.setAutoLoad(false);
+        list.componentComplete();
+        list.setPath(path.toString());
+        list.setFoldersFirst(true);
+        list.setSortBy(FMList::SORTBY::LABEL);
+        auto *fm = list.findChild<FM *>();
+        QVERIFY(fm);
+        MauiModel model;
+        model.setList(&list);
+        QAbstractItemModelTester tester(model.sourceModel(), QAbstractItemModelTester::FailureReportingMode::Fatal);
+        QSignalSpy moves(&list, &MauiList::preItemMoved);
+
+        // Exercise completion deterministically, independent of filesystem enumeration order.
+        constexpr int entryCount = 4096;
+        FMH::MODEL_LIST entries;
+        for (int i = entryCount - 1; i >= 0; --i)
+        {
+            const auto name = QString::number(i).rightJustified(4, QLatin1Char('0'));
+            entries.append(FMH::MODEL {
+                {FMH::MODEL_KEY::PATH, QUrl::fromLocalFile(directory.filePath(name)).toString()},
+                {FMH::MODEL_KEY::LABEL, name},
+                {FMH::MODEL_KEY::MIME, i % 2 == 0 ? QStringLiteral("inode/directory") : QStringLiteral("text/plain")}
+            });
+        }
+        Q_EMIT fm->pathContentItemsReady({path, entries});
+        QCOMPARE(list.getCount(), entryCount);
+        Q_EMIT fm->pathContentReady(path);
+        QCOMPARE(list.getCount(), entryCount);
+        QCOMPARE(moves.count(), 0);
+        for (int row = 0; row < entryCount; ++row)
+        {
+            const int number = row < entryCount / 2 ? row * 2 : (row - entryCount / 2) * 2 + 1;
+            QCOMPARE(list.getItem(row).value(FMH::MODEL_KEY::LABEL),
+                     QString::number(number).rightJustified(4, QLatin1Char('0')));
+        }
+
+        // Later additions must retain the existing rows, including persistent indexes.
+        QPersistentModelIndex kept(model.sourceModel()->index(0, 0));
+        QSignalSpy resets(model.sourceModel(), &QAbstractItemModel::modelReset);
+        auto added = list.getItem(0);
+        added[FMH::MODEL_KEY::LABEL] = QStringLiteral("0000-new");
+        added[FMH::MODEL_KEY::PATH] = QUrl::fromLocalFile(directory.filePath(QStringLiteral("0000-new"))).toString();
+        Q_EMIT fm->pathContentItemsReady({path, {added}});
+        Q_EMIT fm->pathContentReady(path);
+        QCOMPARE(list.getCount(), entryCount + 1);
+        QVERIFY(kept.isValid());
+        QCOMPARE(kept.data(FMH::MODEL_KEY::LABEL).toString(), QStringLiteral("0000"));
+        QCOMPARE(resets.count(), 0);
+        QCOMPARE(list.getItem(1).value(FMH::MODEL_KEY::LABEL), QStringLiteral("0000-new"));
+    }
+
     void refreshPreservesExistingRows()
     {
         QTemporaryDir directory;

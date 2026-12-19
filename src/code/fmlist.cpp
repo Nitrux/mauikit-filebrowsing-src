@@ -212,7 +212,8 @@ FMList::FMList(QObject *parent)
             m_refreshContent.clear();
         }
         else
-            assignList(contentForPath(this->list, this->path));
+            assignList(contentForPath(this->list, this->path), m_listingComplete);
+        m_listingComplete = true;
     });
 
     connect(this->fm, &FM::pathContentItemsChanged, [this](QVector<QPair<FMH::MODEL, FMH::MODEL>> res)
@@ -347,7 +348,7 @@ FMList::~FMList()
     m_tagging = nullptr;
 }
 
-void FMList::assignList(const FMH::MODEL_LIST &list)
+void FMList::assignList(const FMH::MODEL_LIST &list, bool preserveRows)
 {
     auto sorted = list;
     sortItems(sorted, static_cast<FMH::MODEL_KEY>(this->sort), foldersFirst);
@@ -356,7 +357,16 @@ void FMList::assignList(const FMH::MODEL_LIST &list)
         setStatus(emptyStateStatus());
         return;
     }
-    reconcileItems(this->list, sorted, FMH::MODEL_KEY::PATH);
+    if (preserveRows)
+        reconcileItems(this->list, sorted, FMH::MODEL_KEY::PATH);
+    else
+    {
+        // Initial batches arrive unsorted; moving each row makes sorting quadratic.
+        Q_EMIT preListChanged();
+        this->list = std::move(sorted);
+        Q_EMIT postListChanged();
+        Q_EMIT countChanged();
+    }
     setStatus(emptyStateStatus());
 }
 
@@ -437,6 +447,7 @@ void FMList::setList()
     fm->suspendListing();
     m_refreshContent.clear();
     m_collectingRefresh = refresh;
+    m_listingComplete = false;
     m_listingPath = path;
     if (refresh)
     {

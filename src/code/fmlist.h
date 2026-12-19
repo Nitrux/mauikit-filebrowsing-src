@@ -467,7 +467,7 @@ private:
     void clear();
     void reset();
     void setList();
-    void assignList(const FMH::MODEL_LIST &list);
+    void assignList(const FMH::MODEL_LIST &list, bool preserveRows = true);
     void appendToList(const FMH::MODEL_LIST &list);
     void sortList();
     static void sortItems(FMH::MODEL_LIST &items, FMH::MODEL_KEY key, bool foldersFirst);
@@ -493,6 +493,7 @@ private:
     QUrl m_listingPath;
     FMH::MODEL_LIST m_refreshContent;
     bool m_collectingRefresh = false;
+    bool m_listingComplete = false;
     bool m_suppressReload = false;
     QUrl path;
     QString pathName = QString();
