@@ -698,9 +698,9 @@ Maui.AltBrowser
         }
 
         Drag.keys: ["text/uri-list"]
-        Drag.mimeData: {
+        Drag.mimeData: (delegate.mouseArea.pressed || delegate.Drag.active) ? {
             "text/uri-list": filterSelection(control.path, model.path)
-        }
+        } : {}
 
         Item
         {
@@ -819,6 +819,9 @@ Maui.AltBrowser
 
             function onUriAdded(uri)
             {
+                if (uri !== model.path)
+                    return
+
                 delegate.checked = Qt.binding(function() { return selectionBar ? selectionBar.contains(model.path) : false })
             }
 
@@ -908,9 +911,9 @@ Maui.AltBrowser
             }
 
             Drag.keys: ["text/uri-list"]
-            Drag.mimeData: {
-                "text/uri-list":  filterSelection(control.path, model.path)
-            }
+            Drag.mimeData: (delegate.mouseArea.pressed || delegate.Drag.active) ? {
+                "text/uri-list": filterSelection(control.path, model.path)
+            } : {}
 
             Maui.Icon
             {
@@ -1017,6 +1020,9 @@ Maui.AltBrowser
 
                 function onUriAdded(uri)
                 {
+                    if (uri !== model.path)
+                        return
+
                     delegate.checked = Qt.binding(function() { return selectionBar ? selectionBar.contains(model.path) : false })
                 }
 

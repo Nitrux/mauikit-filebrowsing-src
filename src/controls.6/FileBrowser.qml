@@ -1685,6 +1685,13 @@ Maui.Page
             _browser.currentView.flickable.moveCurrentIndexLeft()
     }
 
+    function _isSelectable(item)
+    {
+        return item && typeof item.path === "string"
+                && !item.path.startsWith("tags://")
+                && !item.path.startsWith("applications://")
+    }
+
     /**
      * @brief Add an item to the selection
      * @param item the item object/map representing the file to be added to the selection
@@ -1693,9 +1700,7 @@ Maui.Page
      **/
     function addToSelection(item)
     {
-        if (control.selectionBar == null || !item || typeof item.path !== "string"
-                || item.path.startsWith("tags://")
-                || item.path.startsWith("applications://"))
+        if (control.selectionBar == null || !_isSelectable(item))
         {
             return
         }
@@ -1730,7 +1735,21 @@ Maui.Page
             return
         }
 
-        selectIndexes([...Array( control.currentFMList.count ).keys()])
+        const entries = []
+        const model = control.currentFMModel
+        const source = model.list
+        const count = model.count
+        for (let i = 0; i < count; ++i)
+        {
+            const item = source.get(model.mappedToSource(i))
+            if (_isSelectable(item))
+            {
+                item.uri = item.path
+                entries.push(item)
+            }
+        }
+
+        control.selectionBar.appendMany(entries)
     }
 
     /**
