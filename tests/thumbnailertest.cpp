@@ -5,6 +5,8 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThread>
+#include <QPointer>
 #include <QFile>
 #include <memory>
 
@@ -12,6 +14,31 @@ class ThumbnailerTest : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
+    void loaderCancellationBeforeAcquisition()
+    {
+        Thumbnailer provider;
+        QPointer<QQuickImageResponse> response;
+        int completions = 0;
+        std::unique_ptr<QThread> loader(QThread::create([&]() {
+            response = provider.requestImageResponse(QStringLiteral("preview/file:///missing.png"), {});
+            connect(response.data(), &QQuickImageResponse::finished, response.data(), [&]() {
+                ++completions;
+                response->deleteLater();
+            }, Qt::DirectConnection);
+            response->cancel();
+            response->cancel();
+        }));
+        loader->start();
+        loader->wait();
+
+        // The service event loop has not yet processed the acquisition.
+        QCOMPARE(completions, 0);
+        QVERIFY(response);
+        QCOMPARE(response->thread(), QThread::currentThread());
+        QTRY_VERIFY(response.isNull());
+        QCOMPARE(completions, 1);
+    }
+
     void cancelledConsumerDoesNotCancelSharedPreview()
     {
         QTemporaryDir directory;

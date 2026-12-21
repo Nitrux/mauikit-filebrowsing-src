@@ -1,4 +1,5 @@
 #include "fmstatic.h"
+#include "browsingtrace_p.h"
 #include "fileoperation.h"
 #include "placeslist.h"
 #include "tagging.h"
@@ -599,6 +600,7 @@ const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile)
 
 const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile, bool countDirectory)
 {
+    const auto started = BrowsingTrace::category().isInfoEnabled() ? BrowsingTrace::now() : -1;
     QUrl itemUrl = kfile.url();
     if (!itemUrl.isLocalFile())
     {
@@ -625,6 +627,9 @@ const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile, bool countDirecto
         {FMH::MODEL_KEY::SIZE, QString::number(kfile.size())},
         {FMH::MODEL_KEY::COUNT, kfile.isLocalFile() && kfile.isDir() ? (countDirectory ? QString::number(QDir(kfile.localPath()).count()-2) : QString()) : QStringLiteral("0")}};
     Thumbnailer::rememberItem(kfile);
+    if (started >= 0 && BrowsingTrace::now() - started >= 100)
+        qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "slow getFileInfo elapsed_ms"
+            << BrowsingTrace::now() - started << BrowsingTrace::location(itemUrl) << "countDirectory" << countDirectory;
     return result;
         }
 #endif

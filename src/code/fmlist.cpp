@@ -17,6 +17,7 @@
  */
 
 #include "fmlist.h"
+#include "browsingtrace_p.h"
 #include "fm.h"
 #include "tagging.h"
 
@@ -27,6 +28,13 @@
 
 #ifdef COMPONENT_SYNCING
 #include "syncing.h"
+#endif
+
+#if defined(Q_OS_LINUX) && defined(KIO_AVAILABLE)
+#include <QCache>
+#include <QMutexLocker>
+#include <cerrno>
+#include <dirent.h>
 #endif
 
 #include <QDebug>
@@ -44,6 +52,82 @@
 
 namespace
 {
+#if defined(Q_OS_LINUX) && defined(KIO_AVAILABLE)
+struct FolderCount
+{
+    struct stat metadata;
+    QString count;
+
+    bool matches(const struct stat &other) const
+    {
+        return metadata.st_dev == other.st_dev && metadata.st_ino == other.st_ino
+            && metadata.st_mtim.tv_sec == other.st_mtim.tv_sec && metadata.st_mtim.tv_nsec == other.st_mtim.tv_nsec
+            && metadata.st_ctim.tv_sec == other.st_ctim.tv_sec && metadata.st_ctim.tv_nsec == other.st_ctim.tv_nsec;
+    }
+};
+
+// Called only by the folder count worker. A null result uses the Qt fallback.
+QString localFolderCount(const QString &path, const QAtomicInt &cancel)
+{
+    static QCache<QString, FolderCount> cache(512);
+    static QMutex mutex;
+    const auto encoded = QFile::encodeName(path);
+    DIR *dir = ::opendir(encoded.constData());
+    if (!dir)
+        return {};
+
+    FolderCount result;
+    const int fd = ::dirfd(dir);
+    bool cacheable = ::fstat(fd, &result.metadata) == 0;
+    if (cacheable)
+    {
+        QMutexLocker locker(&mutex);
+        if (const auto *cached = cache.object(path); cached && cached->matches(result.metadata))
+            result.count = cached->count;
+    }
+    if (!result.count.isNull())
+    {
+        qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "count cache hit" << path;
+        ::closedir(dir);
+        return result.count;
+    }
+
+    quint64 count = 0;
+    while (!cancel.loadRelaxed())
+    {
+        errno = 0;
+        const auto *entry = ::readdir(dir);
+        if (!entry)
+        {
+            if (!errno)
+                result.count = QString::number(count);
+            break;
+        }
+        if (entry->d_name[0] == '.')
+            continue;
+        if (entry->d_type == DT_REG || entry->d_type == DT_DIR)
+            ++count;
+        else if (entry->d_type == DT_UNKNOWN || entry->d_type == DT_LNK)
+        {
+            // A link target can change without changing the containing directory.
+            cacheable = false;
+            struct stat target;
+            if (::fstatat(fd, entry->d_name, &target, 0) == 0 && (S_ISREG(target.st_mode) || S_ISDIR(target.st_mode)))
+                ++count;
+        }
+    }
+    struct stat after;
+    cacheable = cacheable && !result.count.isNull() && ::fstat(fd, &after) == 0 && result.matches(after);
+    ::closedir(dir);
+    if (cacheable)
+    {
+        QMutexLocker locker(&mutex);
+        cache.insert(path, new FolderCount(result));
+    }
+    return result.count;
+}
+#endif
+
 #ifdef KIO_AVAILABLE
 // Measure the logical size used by KIO's Trash limit without following symlinks.
 qint64 trashEntrySize(const QString &path)
@@ -205,6 +289,7 @@ FMList::FMList(QObject *parent)
         if (normalizedPath(path) != normalizedPath(this->path))
             return;
 
+        BrowsingTrace::Stage ready("pathContentReady", this, path, list.size());
         if (m_collectingRefresh)
         {
             m_collectingRefresh = false;
@@ -254,6 +339,7 @@ FMList::FMList(QObject *parent)
         if (normalizedPath(res.path) != normalizedPath(this->path))
             return;
 
+        BrowsingTrace::Stage stage("filter and append", this, res.path, res.content.size());
         const auto content = contentForPath(res.content, this->path);
         if (m_collectingRefresh)
             m_refreshContent.append(content);
@@ -350,8 +436,17 @@ FMList::~FMList()
 
 void FMList::assignList(const FMH::MODEL_LIST &list, bool preserveRows)
 {
+    // A destination's sort settings can change before pathChanged starts its listing.
+    // The current rows still belong to the directory we are leaving.
+    if (&list == &this->list && m_autoLoad && !m_listingPath.isEmpty() && m_listingPath != path)
+    {
+        qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "skipped outgoing sort" << this << "rows" << list.size();
+        return;
+    }
+    BrowsingTrace::Stage stage("assignList", this, path, list.size());
     auto sorted = list;
     sortItems(sorted, static_cast<FMH::MODEL_KEY>(this->sort), foldersFirst);
+    qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "sorted" << this << "sortBy" << sort << "preserveRows" << preserveRows;
     if (sorted == this->list)
     {
         setStatus(emptyStateStatus());
@@ -395,6 +490,7 @@ PathStatus FMList::emptyStateStatus() const
 
 void FMList::appendToList(const FMH::MODEL_LIST &list)
 {
+    BrowsingTrace::Stage stage("appendToList", this, path, list.size());
     Q_EMIT this->preItemsAppended(list.size());
     this->list << list;
     Q_EMIT this->postItemAppended();
@@ -403,6 +499,7 @@ void FMList::appendToList(const FMH::MODEL_LIST &list)
 
 void FMList::clear()
 {
+    BrowsingTrace::Stage stage("clear", this, path, list.size());
     cancelSearch();
     ++m_folderCountGeneration;
     if (m_folderCountCancel)
@@ -440,11 +537,17 @@ void FMList::setList()
         return;
     }
 
+    BrowsingTrace::Stage listing("setList", this, path, list.size());
+    qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "listing" << this << "fm" << fm
+                                   << "previous" << BrowsingTrace::location(m_listingPath);
     const bool refresh = !m_listingPath.isEmpty()
         && normalizedPath(m_listingPath) == normalizedPath(path)
         && pathType != PATHTYPE::TAGS_PATH && pathType != PATHTYPE::CLOUD_PATH;
     // Stop the preceding enumeration before collecting the next snapshot.
-    fm->suspendListing();
+    {
+        BrowsingTrace::Stage suspend("suspendListing", this, m_listingPath);
+        fm->suspendListing();
+    }
     m_refreshContent.clear();
     m_collectingRefresh = refresh;
     m_listingComplete = false;
@@ -536,7 +639,20 @@ void FMList::sortItems(FMH::MODEL_LIST &items, FMH::MODEL_KEY key, bool foldersF
 {
     auto it = items.begin();
 
-    const auto sortFunc = [key](const FMH::MODEL &e1, const FMH::MODEL &e2) -> bool
+    // Parse each distinct timestamp once, using the same reference time for every comparison.
+    QHash<QString, qint64> ages;
+    if (key == FMH::MODEL_KEY::ADDDATE || key == FMH::MODEL_KEY::MODIFIED || key == FMH::MODEL_KEY::DATE)
+    {
+        const auto now = QDateTime::currentDateTime();
+        for (const auto &item : std::as_const(items))
+        {
+            const auto date = item.value(key);
+            if (!ages.contains(date))
+                ages.insert(date, QDateTime::fromString(date, Qt::TextDate).secsTo(now));
+        }
+    }
+
+    const auto sortFunc = [key, &ages](const FMH::MODEL &e1, const FMH::MODEL &e2) -> bool
     {
         switch (key) {
         case FMH::MODEL_KEY::SIZE: {
@@ -547,17 +663,8 @@ void FMList::sortItems(FMH::MODEL_LIST &items, FMH::MODEL_KEY key, bool foldersF
 
         case FMH::MODEL_KEY::ADDDATE:
         case FMH::MODEL_KEY::MODIFIED:
-        case FMH::MODEL_KEY::DATE: {
-            auto currentTime = QDateTime::currentDateTime();
-
-            auto date1 = QDateTime::fromString(e1[key], Qt::TextDate);
-            auto date2 = QDateTime::fromString(e2[key], Qt::TextDate);
-
-            if (date1.secsTo(currentTime) < date2.secsTo(currentTime))
-                return true;
-
-            break;
-        }
+        case FMH::MODEL_KEY::DATE:
+            return ages.value(e1[key]) < ages.value(e2[key]);
 
         case FMH::MODEL_KEY::MIME:
         case FMH::MODEL_KEY::LABEL: {
@@ -612,6 +719,7 @@ void FMList::applyPath(const QUrl &path_, bool addToHistory, bool emitPathChange
     if (this->path == path_)
         return;
 
+    BrowsingTrace::Stage navigation("applyPath", this, path_, list.size());
     cancelSearch();
     this->path = path_;
 
@@ -1281,7 +1389,12 @@ void FMList::startFolderCount()
     m_folderCountCancel = cancelToken;
     auto *watcher = new QFutureWatcher<QString>(this);
     m_folderCountWatcher = watcher;
+    const auto queued = BrowsingTrace::category().isInfoEnabled() ? BrowsingTrace::now() : -1;
+    qCInfo(BrowsingTrace::category) << queued << "count queued" << this << BrowsingTrace::location(url)
+                                   << "remaining" << m_folderCountQueue.size();
     connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher, url, generation, revision]() {
+        qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "count delivered" << this << BrowsingTrace::location(url)
+                                       << "entries" << watcher->result() << "obsolete" << (generation != m_folderCountGeneration);
         bool retry = false;
         if (generation == m_folderCountGeneration)
         {
@@ -1304,7 +1417,16 @@ void FMList::startFolderCount()
             requestFolderCount(url);
         startFolderCount();
     });
-    watcher->setFuture(QtConcurrent::run([url, cancelToken]() {
+    watcher->setFuture(QtConcurrent::run([url, cancelToken, queued]() {
+        BrowsingTrace::Stage scan("folder count", cancelToken.data(), url);
+        qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "count worker wait_ms" << BrowsingTrace::now() - queued;
+#if defined(Q_OS_LINUX) && defined(KIO_AVAILABLE)
+        if (cancelToken->loadRelaxed())
+            return QString();
+        const auto cached = localFolderCount(url.toLocalFile(), *cancelToken);
+        if (!cached.isNull() || cancelToken->loadRelaxed())
+            return cached;
+#endif
         QDirIterator iterator(url.toLocalFile(), QDir::AllEntries | QDir::NoDotAndDotDot);
         quint64 count = 0;
         while (!cancelToken->loadRelaxed() && iterator.hasNext())
@@ -1343,6 +1465,8 @@ PathStatus FMList::getStatus() const
 
 void FMList::setStatus(const PathStatus &status)
 {
+    BrowsingTrace::Stage stage("statusChanged", this, path, list.size());
+    qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "status" << this << status.m_code;
     this->m_status = status;
     Q_EMIT this->statusChanged();
 }

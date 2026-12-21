@@ -6,6 +6,7 @@
 #include <QAbstractItemModelTester>
 #include <QPersistentModelIndex>
 #include <QSignalSpy>
+#include <QDir>
 #include <QFile>
 #include <QGuiApplication>
 #include <QStandardPaths>
@@ -71,6 +72,35 @@ private Q_SLOTS:
         QCOMPARE(kept.data(FMH::MODEL_KEY::LABEL).toString(), QStringLiteral("0000"));
         QCOMPARE(resets.count(), 0);
         QCOMPARE(list.getItem(1).value(FMH::MODEL_KEY::LABEL), QStringLiteral("0000-new"));
+    }
+
+    void destinationSortDoesNotMoveOutgoingRows()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        QDir parent(directory.path());
+        QVERIFY(parent.mkdir(QStringLiteral("videos")));
+        for (const auto &name : {QStringLiteral("a"), QStringLiteral("b")})
+        {
+            QFile file(parent.filePath(QStringLiteral("videos/") + name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            const QByteArray data = name == QStringLiteral("a") ? QByteArray("a") : QByteArray("bb");
+            QCOMPARE(file.write(data), data.size());
+        }
+        FMList list;
+        list.setSortBy(FMList::LABEL);
+        list.componentComplete();
+        list.setPath(QUrl::fromLocalFile(parent.filePath(QStringLiteral("videos"))).toString());
+        QTRY_COMPARE(list.getStatus().m_code, PathStatus::READY);
+        QCOMPARE(list.getCount(), 2);
+        QCOMPARE(list.getItem(0).value(FMH::MODEL_KEY::LABEL), QStringLiteral("a"));
+        QSignalSpy moves(&list, &MauiList::preItemMoved);
+        connect(&list, &FMList::pathNameChanged, &list, [&list]() { list.setSortBy(FMList::SIZE); });
+        list.setPath(QUrl::fromLocalFile(directory.path()).toString());
+        QCOMPARE(moves.count(), 0);
+        QTRY_COMPARE(list.getCount(), 1);
+        QCOMPARE(list.getSortBy(), FMList::SIZE);
+        QCOMPARE(list.getItem(0).value(FMH::MODEL_KEY::LABEL), QStringLiteral("videos"));
     }
 
     void refreshPreservesExistingRows()

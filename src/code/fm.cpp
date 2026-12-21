@@ -18,6 +18,7 @@
  */
 
 #include "fm.h"
+#include "browsingtrace_p.h"
 
 #ifdef COMPONENT_SYNCING
 #include "syncing.h"
@@ -314,14 +315,17 @@ FM::FM(QObject *parent)
     };
 
     connect(dirLister, static_cast<void (KCoreDirLister::*)(const QUrl &)>(&KCoreDirLister::listingDirCompleted), this, [&](QUrl url) {
+        qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "KIO completed" << this << BrowsingTrace::location(url);
         Q_EMIT this->pathContentReady(url);
     });
 
     connect(dirLister, static_cast<void (KCoreDirLister::*)(const QUrl &)>(&KCoreDirLister::listingDirCanceled), this, [&](QUrl url) {
+        qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "KIO canceled" << this << BrowsingTrace::location(url);
         Q_EMIT this->pathContentReady(url);
     });
 
     connect(dirLister, static_cast<void (KCoreDirLister::*)(const QUrl &, const KFileItemList &items)>(&KCoreDirLister::itemsAdded), this, [&](QUrl dirUrl, KFileItemList items) {
+        BrowsingTrace::Stage stage("KIO itemsAdded", this, dirUrl, items.size());
         Q_EMIT this->pathContentItemsReady({dirUrl, packItems(dirUrl, items)});
     });
 
@@ -339,11 +343,13 @@ FM::FM(QObject *parent)
     //        });
 
     connect(dirLister, static_cast<void (KCoreDirLister::*)(const KFileItemList &items)>(&KCoreDirLister::itemsDeleted), this, [&](KFileItemList items) {
+        BrowsingTrace::Stage stage("KIO itemsDeleted", this, dirLister->url(), items.size());
         Q_EMIT this->pathContentItemsRemoved({dirLister->url(), packItems(dirLister->url(), items)});
     });
 
     connect(dirLister, static_cast<void (KCoreDirLister::*)(const QList<QPair<KFileItem, KFileItem>> &items)>(&KCoreDirLister::refreshItems), this, [&](QList<QPair<KFileItem, KFileItem>> items) {
 
+        BrowsingTrace::Stage stage("KIO refreshItems", this, dirLister->url(), items.size());
         const auto res = std::accumulate(
             items.constBegin(), items.constEnd(), QVector<QPair<FMH::MODEL, FMH::MODEL>>(), [](QVector<QPair<FMH::MODEL, FMH::MODEL>> &list, const QPair<KFileItem, KFileItem> &pair) -> QVector<QPair<FMH::MODEL, FMH::MODEL>> {
                 list << QPair<FMH::MODEL, FMH::MODEL> {FMStatic::getFileInfo(pair.first, false), FMStatic::getFileInfo(pair.second, false)};
@@ -451,6 +457,7 @@ void FM::getPathContent(const QUrl &path, const bool &hidden, const bool &onlyDi
 #ifdef KIO_AVAILABLE
     // this->dirLister->emitChanges ( );
 #endif
+    BrowsingTrace::Stage stage("openUrl", this, path);
     this->dirLister->openUrl(path);
 }
 

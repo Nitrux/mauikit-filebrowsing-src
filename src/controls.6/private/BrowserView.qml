@@ -516,7 +516,7 @@ Maui.AltBrowser
         return "application-octet-stream"
     }
 
-    function thumbnailSourceForEntry(mimeValue, thumbnailValue, sizeValue)
+    function thumbnailSourceForEntry(mimeValue, thumbnailValue, sizeValue, item, view)
     {
         if (!settings.showThumbnails)
             return ""
@@ -537,6 +537,10 @@ Maui.AltBrowser
 
             return ""
         }
+
+        if (view && item.y + item.height > view.contentY && item.y < view.contentY + view.height
+                && thumb.startsWith("image://thumbnailer/item?"))
+            return thumb.replace("image://thumbnailer/", "image://thumbnailer/priority/")
 
         return thumb
     }
@@ -608,7 +612,7 @@ Maui.AltBrowser
 
         contentItem.z: checked ? 1 : 0
         checkable: control.selectionMode || checked
-        readonly property string rawImageSource: height > 32 ? control.thumbnailSourceForEntry(model.mime, model.thumbnail, model.size) : ""
+        readonly property string rawImageSource: height > 32 ? control.thumbnailSourceForEntry(model.mime, model.thumbnail, model.size, delegate, ListView.view) : ""
         readonly property bool thumbnailFailed: template.iconItem
                                                 && template.iconItem.image.status === Image.Error
         imageSource: control.visible ? control.effectiveAudioThumbnailSource(model.mime, rawImageSource, _audioArtworkProbe.status, _audioArtworkProbe.paintedWidth, _audioArtworkProbe.paintedHeight) : ""
@@ -806,7 +810,7 @@ Maui.AltBrowser
 
             template.labelSizeHint: 42
             iconSizeHint: _private.gridIconSize
-            readonly property string rawImageSource: control.thumbnailSourceForEntry(model.mime, model.thumbnail, model.size)
+            readonly property string rawImageSource: control.thumbnailSourceForEntry(model.mime, model.thumbnail, model.size, parent, parent.GridView.view)
             readonly property bool thumbnailFailed: template.iconItem
                                                     && template.iconItem.image.status === Image.Error
             imageSource: control.visible ? control.effectiveAudioThumbnailSource(model.mime, rawImageSource, _audioArtworkProbe.status, _audioArtworkProbe.paintedWidth, _audioArtworkProbe.paintedHeight) : ""

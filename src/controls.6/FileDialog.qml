@@ -584,6 +584,14 @@ Maui.PopupPage
                 settings.viewType: FB.FMList.LIST_VIEW
                 currentPath: FB.FM.homePath()
                 selectionMode: control.mode === FileDialog.Modes.Open
+
+                Shortcut
+                {
+                    sequence: "Ctrl+H"
+                    enabled: control.opened
+                    onActivated: _browser.settings.showHiddenFiles = !_browser.settings.showHiddenFiles
+                }
+
                 onItemClicked: (index) =>
                                {
                                    performAction(index)

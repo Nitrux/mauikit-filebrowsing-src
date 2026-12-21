@@ -16,11 +16,13 @@ public:
     QQuickTextureFactory *textureFactory() const override;
     void cancel() override;
     void complete(const QImage &image);
+    QString requestKey; // Accessed only on the thumbnail service thread.
 
 private:
     mutable QMutex m_mutex;
     QImage m_image;
     bool m_done = false;
+    bool m_cancelled = false;
 };
 
 class FILEBROWSING_EXPORT Thumbnailer : public QQuickAsyncImageProvider

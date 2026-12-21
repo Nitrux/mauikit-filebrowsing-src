@@ -1,8 +1,11 @@
 #include "thumbnailer.h"
+#include "browsingtrace_p.h"
 
 #ifdef KIO_AVAILABLE
 #include <KIO/PreviewJob>
 #include <KFileItem>
+#include <QCryptographicHash>
+#include <QStandardPaths>
 #endif
 
 #include <QCache>
@@ -17,6 +20,8 @@
 #include <QMutexLocker>
 #include <QPointer>
 #include <QThread>
+#include <QTimer>
+#include <QThreadPool>
 #include <QtConcurrentRun>
 
 #include <algorithm>
@@ -27,10 +32,51 @@ namespace
 #ifdef KIO_AVAILABLE
 QCache<QString, KFileItem> s_listingItems(8192);
 QMutex s_listingMutex;
+
+// Read the shared freedesktop cache. Leave generation and cache policy to KIO.
+QImage cachedThumbnail(const QFileInfo &info, const QSize &size, qreal ratio)
+{
+    if (!info.isFile() || !info.isReadable())
+        return {};
+    const QSize target = size * ratio;
+    const int extent = qMax(target.width(), target.height());
+    if (extent > 1024)
+        return {};
+    const auto canonical = info.canonicalFilePath();
+    if (canonical.isEmpty())
+        return {};
+    const auto uri = QUrl::fromLocalFile(canonical).toEncoded();
+    const auto name = QCryptographicHash::hash(uri, QCryptographicHash::Md5).toHex();
+    const auto root = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+    if (root.isEmpty())
+        return {};
+    const auto folder = extent <= 128 ? QStringLiteral("normal") : extent <= 256 ? QStringLiteral("large")
+                      : extent <= 512 ? QStringLiteral("x-large") : QStringLiteral("xx-large");
+    QImageReader reader(root + QStringLiteral("/thumbnails/") + folder + QLatin1Char('/')
+                        + QString::fromLatin1(name) + QStringLiteral(".png"), "png");
+    const auto dimensions = reader.size();
+    if (dimensions.isEmpty() || dimensions.width() > 1024 || dimensions.height() > 1024)
+        return {};
+    auto image = reader.read();
+    const auto bytes = image.text(QStringLiteral("Thumb::Size"));
+    if (image.isNull() || image.text(QStringLiteral("Thumb::URI")) != QString::fromUtf8(uri)
+        || image.text(QStringLiteral("Thumb::MTime")) != QString::number(info.lastModified().toSecsSinceEpoch())
+        || (!bytes.isEmpty() && bytes != QString::number(info.size())))
+        return {};
+    if (image.width() > target.width() || image.height() > target.height())
+        image = image.scaled(target, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    image.setDevicePixelRatio(ratio);
+    return image;
+}
 #endif
+
+QCache<QString, QImage> s_cache{64 * 1024};
+QMutex s_cacheMutex;
 
 struct PreparedSource
 {
+    QImage cached;
+    bool diskHit = false;
     QString cacheKey;
     qint64 decodedBytes = 0;
 #ifdef KIO_AVAILABLE
@@ -60,12 +106,41 @@ using Request = QSharedPointer<ThumbnailRequest>;
 class ThumbnailService : public QObject
 {
 public:
-    explicit ThumbnailService(QObject *parent) : QObject(parent) {}
+    explicit ThumbnailService(QObject *parent) : QObject(parent)
+    {
+        if (!BrowsingTrace::category().isInfoEnabled())
+            return;
+
+        auto *heartbeat = new QTimer(this);
+        const auto start = BrowsingTrace::now();
+        qCInfo(BrowsingTrace::category) << start << "UI heartbeat started; timestamps in ms";
+        connect(heartbeat, &QTimer::timeout, this, [this, last = start, reported = start]() mutable {
+            const auto now = BrowsingTrace::now();
+            const auto gap = now - last;
+            last = now;
+            if (gap >= 500)
+                qCInfo(BrowsingTrace::category) << now << "UI STALL heartbeat_gap_ms" << gap << "previous_ms" << now - gap;
+            if (now - reported < 2000 && gap < 500)
+                return;
+            auto *pool = QThreadPool::globalInstance();
+            qCInfo(BrowsingTrace::category) << now << "UI heartbeat interval_ms" << now - reported
+                << "pool" << pool->activeThreadCount() << "/" << pool->maxThreadCount()
+                << "thumbnails pending" << m_pending.size() << "ready" << m_ready.size()
+                << "active" << m_active << "decoding" << m_running << "reserved_bytes" << m_decodingBytes
+                << "requested" << m_stats.requested << "memory_hits" << m_stats.memory << "disk_hits" << m_stats.disk
+                << "KIO_batches" << m_stats.batches << "canceled" << m_stats.canceled << "failed" << m_stats.failed;
+            m_stats = {};
+            reported = now;
+        });
+        heartbeat->start(250);
+    }
 
     void acquire(const QString &id, const QSize &size, const QPointer<AsyncImageResponse> &response)
     {
         if (!response)
             return;
+        if (BrowsingTrace::category().isInfoEnabled())
+            ++m_stats.requested;
         const bool preview = id.startsWith(QStringLiteral("preview/"));
         const bool priority = preview || id.startsWith(QStringLiteral("priority/"));
         QString sourceId = preview ? id.mid(8) : priority ? id.mid(9) : id;
@@ -83,6 +158,29 @@ public:
         auto request = m_requests.value(key);
         if (!request)
         {
+#ifdef KIO_AVAILABLE
+            // Listing revisions already contain the modification time and size.
+            // A return visit can skip the worker queue and all file metadata reads.
+            const auto separator = revision.lastIndexOf(QLatin1Char('-'));
+            if (!preview && separator > 0)
+            {
+                const auto cacheKey = key + QLatin1Char('|') + revision.mid(separator + 1)
+                    + QLatin1Char('|') + revision.left(separator);
+                QImage image;
+                {
+                    QMutexLocker locker(&s_cacheMutex);
+                    if (const auto *cached = s_cache.object(cacheKey))
+                        image = *cached;
+                }
+                if (!image.isNull())
+                {
+                    if (BrowsingTrace::category().isInfoEnabled())
+                        ++m_stats.memory;
+                    response->complete(image);
+                    return;
+                }
+            }
+#endif
             // Bound queued work as well as the active decoders. A new preview can
             // displace a queued thumbnail; normal scrolling releases old consumers.
             if (m_pending.size() >= 1024)
@@ -112,58 +210,95 @@ public:
             request->priority = true;
             if (m_pending.removeAll(request))
                 m_pending.prepend(request);
-        }
-        request->consumers.append(response);
-        connect(response, &QObject::destroyed, this, [this]() { release(); });
-        pump();
-    }
-
-    void release()
-    {
-        const auto requests = m_requests.values();
-        for (const auto &request : requests)
-        {
-            request->consumers.removeIf([](const auto &consumer) { return consumer.isNull(); });
-            if (!request->consumers.isEmpty())
-                continue;
-            m_pending.removeAll(request);
             if (m_ready.removeAll(request))
-                --m_active;
-#ifdef KIO_AVAILABLE
-            if (request->job)
-            {
-                request->job->disconnect(this);
-                request->job->kill();
-                request->job = nullptr;
-                releaseDecode(request);
-                --m_active;
-            }
-#endif
-            m_requests.remove(request->key);
+                m_ready.prepend(request);
         }
+        response->requestKey = key;
+        request->consumers.append(response);
+        connect(response, &QObject::destroyed, this, [this, key]() {
+            release(key, nullptr);
+        });
         pump();
     }
 
     void cancel(AsyncImageResponse *response)
     {
-        for (const auto &request : std::as_const(m_requests))
-            request->consumers.removeIf([response](const auto &consumer) { return !consumer || consumer.data() == response; });
-        release();
+        release(response->requestKey, response);
     }
 
 private:
+    void release(const QString &key, AsyncImageResponse *response)
+    {
+        const auto request = m_requests.value(key);
+        if (!request)
+            return;
+        request->consumers.removeIf([response](const auto &consumer) {
+            return !consumer || consumer.data() == response;
+        });
+        if (!request->consumers.isEmpty())
+            return;
+
+        if (BrowsingTrace::category().isInfoEnabled())
+            ++m_stats.canceled;
+        m_requests.remove(key);
+        if (m_ready.removeAll(request))
+            --m_active;
+#ifdef KIO_AVAILABLE
+        if (request->job)
+        {
+            auto *job = request->job.data();
+            request->job = nullptr;
+            releaseDecode(request);
+            --m_active;
+            if (--m_jobConsumers[job] == 0)
+            {
+                m_jobConsumers.remove(job);
+                job->disconnect(this);
+                const auto started = BrowsingTrace::category().isInfoEnabled() ? BrowsingTrace::now() : -1;
+                job->kill();
+                if (started >= 0 && BrowsingTrace::now() - started >= 100)
+                    qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "slow KIO preview kill elapsed_ms"
+                        << BrowsingTrace::now() - started;
+                --m_running;
+            }
+        }
+#endif
+        // A view reset can discard hundreds of responses in one event loop turn.
+        if (!m_pruneScheduled)
+        {
+            m_pruneScheduled = true;
+            QMetaObject::invokeMethod(this, [this]() {
+                m_pruneScheduled = false;
+                m_pending.removeIf([](const Request &entry) { return entry->consumers.isEmpty(); });
+                pump();
+            }, Qt::QueuedConnection);
+        }
+    }
+
+    struct {
+        int requested = 0;
+        int memory = 0;
+        int disk = 0;
+        int batches = 0;
+        int canceled = 0;
+        int failed = 0;
+    } m_stats;
+    bool m_pruneScheduled = false;
+#ifdef KIO_AVAILABLE
+    QHash<KIO::PreviewJob *, qsizetype> m_jobConsumers;
+#endif
+    const int m_limit = std::clamp(QThread::idealThreadCount() / 2, 3, 8);
+    int m_running = 0;
+    static constexpr int batchSize = 4;
+
     void pump()
     {
         startReadyDecodes();
-        const int limit = std::clamp(QThread::idealThreadCount() / 4, 2, 6);
-        while (m_active < limit && !m_pending.isEmpty())
+        while (m_active < m_limit * batchSize && !m_pending.isEmpty())
         {
             const auto request = m_pending.takeFirst();
             if (request->consumers.isEmpty())
-            {
-                m_requests.remove(request->key);
                 continue;
-            }
             ++m_active;
             const QString sourceId = request->id;
             const QUrl url = QUrl::fromUserInput(sourceId, QStringLiteral("/"), QUrl::AssumeLocalFile);
@@ -187,11 +322,12 @@ private:
                     return;
                 }
                 request->cacheKey = source.cacheKey;
-                if (const auto *image = m_cache.object(source.cacheKey))
+                if (!source.cached.isNull())
                 {
                     --m_active;
-                    const QImage cached = *image;
-                    finish(request, cached);
+                    if (BrowsingTrace::category().isInfoEnabled())
+                        ++(source.diskHit ? m_stats.disk : m_stats.memory);
+                    finish(request, source.cached);
                     pump();
                     return;
                 }
@@ -199,8 +335,11 @@ private:
 #ifdef KIO_AVAILABLE
                 request->item = source.item;
 #endif
-                m_ready.append(request);
-                startReadyDecodes();
+                if (request->priority)
+                    m_ready.prepend(request);
+                else
+                    m_ready.append(request);
+                QMetaObject::invokeMethod(this, [this]() { startReadyDecodes(); }, Qt::QueuedConnection);
             });
             watcher->setFuture(QtConcurrent::run([url, sourceId, request
 #ifdef KIO_AVAILABLE
@@ -225,20 +364,31 @@ private:
                             ? qMin<qreal>(decodeBudget + 1, qreal(dimensions.width()) * dimensions.height() * 8)
                             : decodeBudget + 1;
                 }
-                if (request->preview || sourceId.startsWith(QStringLiteral("qrc:/")))
+#ifdef KIO_AVAILABLE
+                if (!request->preview && !sourceId.startsWith(QStringLiteral("qrc:/")))
+                {
+                    result.item = listingItem.isNull() ? KFileItem(url) : listingItem;
+                    // KFileItem may resolve missing facts here, away from the GUI thread.
+                    result.cacheKey += QLatin1Char('|') + QString::number(result.item.size())
+                        + QLatin1Char('|') + QString::number(result.item.time(KFileItem::ModificationTime).toMSecsSinceEpoch());
+                }
+                else
+#endif
                 {
                     result.cacheKey += QLatin1Char('|') + QString::number(info.size())
                         + QLatin1Char('|') + QString::number(info.lastModified().toMSecsSinceEpoch());
-                    return result;
+                }
+                {
+                    QMutexLocker locker(&s_cacheMutex);
+                    if (const auto *cached = s_cache.object(result.cacheKey))
+                        result.cached = *cached;
                 }
 #ifdef KIO_AVAILABLE
-                result.item = listingItem.isNull() ? KFileItem(url) : listingItem;
-                // KFileItem may resolve missing facts here, away from the GUI thread.
-                result.cacheKey += QLatin1Char('|') + QString::number(result.item.size())
-                    + QLatin1Char('|') + QString::number(result.item.time(KFileItem::ModificationTime).toMSecsSinceEpoch());
-#else
-                result.cacheKey += QLatin1Char('|') + QString::number(info.size())
-                    + QLatin1Char('|') + QString::number(info.lastModified().toMSecsSinceEpoch());
+                if (result.cached.isNull() && !request->preview && url.isLocalFile())
+                {
+                    result.cached = cachedThumbnail(info, request->size, request->devicePixelRatio);
+                    result.diskHit = !result.cached.isNull();
+                }
 #endif
                 return result;
             }));
@@ -255,7 +405,7 @@ private:
 
     void startReadyDecodes()
     {
-        while (!m_ready.isEmpty())
+        while (m_running < m_limit && !m_ready.isEmpty())
         {
             const auto request = m_ready.first();
             const auto cost = qMax<qint64>(1, request->decodedBytes);
@@ -265,6 +415,7 @@ private:
             m_ready.removeFirst();
             request->reservedBytes = cost;
             m_decodingBytes += cost;
+            ++m_running;
             startDecode(request);
         }
     }
@@ -277,6 +428,7 @@ private:
         connect(decoder, &QFutureWatcher<QImage>::finished, this, [this, decoder, request]() {
             const auto image = decoder->result();
             decoder->deleteLater();
+            --m_running;
             releaseDecode(request);
             --m_active;
             finish(request, image);
@@ -299,23 +451,68 @@ private:
     }
 #ifdef KIO_AVAILABLE
     static const QStringList plugins = KIO::PreviewJob::availablePlugins();
-    auto *job = new KIO::PreviewJob({request->item}, request->size, &plugins);
-    request->job = job;
+    QList<Request> batch{request};
+    KFileItemList items{request->item};
+    // Keep separate jobs available for parallel decoding on a cold cache.
+    while (batch.size() < batchSize && m_ready.size() > m_limit - m_running)
+    {
+        const auto next = m_ready.first();
+        if (next->item.isNull() || next->size != request->size || next->priority != request->priority
+            || next->devicePixelRatio != request->devicePixelRatio || items.contains(next->item)
+            || next->decodedBytes > decodeBudget - m_decodingBytes)
+            break;
+        m_ready.removeFirst();
+        next->reservedBytes = next->decodedBytes;
+        m_decodingBytes += next->reservedBytes;
+        batch.append(next);
+        items.append(next->item);
+    }
+    const auto started = BrowsingTrace::category().isInfoEnabled() ? BrowsingTrace::now() : -1;
+    if (started >= 0)
+        ++m_stats.batches;
+    auto *job = new KIO::PreviewJob(items, request->size, &plugins);
+    m_jobConsumers.insert(job, batch.size());
+    for (const auto &entry : batch)
+        entry->job = job;
     job->setDevicePixelRatio(request->devicePixelRatio);
     job->setUiDelegate(nullptr);
     job->setUiDelegateExtension(nullptr);
-    connect(job, &KIO::PreviewJob::generated, this, [this, request](const KFileItem &, const QImage &image) {
-        finish(request, image);
+    connect(job, &KIO::PreviewJob::generated, this, [this, batch](const KFileItem &item, const QImage &image) {
+        for (const auto &entry : batch)
+            if (entry->job && entry->item == item)
+            {
+                --m_jobConsumers[entry->job.data()];
+                entry->job = nullptr;
+                releaseDecode(entry);
+                --m_active;
+                finish(entry, image);
+                break;
+            }
     });
-    connect(job, &KJob::result, this, [this, request]() {
-        request->job = nullptr;
-        releaseDecode(request);
-        --m_active;
-        finish(request, {});
+    connect(job, &KJob::result, this, [this, batch, job, started]() {
+        if (started >= 0 && BrowsingTrace::now() - started >= 1000)
+            qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "slow KIO preview batch elapsed_ms"
+                << BrowsingTrace::now() - started << "items" << batch.size() << "first"
+                << BrowsingTrace::location(batch.first()->item.url());
+        m_jobConsumers.remove(job);
+        --m_running;
+        for (const auto &entry : batch)
+        {
+            if (!entry->job)
+                continue;
+            entry->job = nullptr;
+            releaseDecode(entry);
+            --m_active;
+            finish(entry, {});
+        }
         pump();
     });
     job->start();
+    if (started >= 0 && BrowsingTrace::now() - started >= 100)
+        qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "slow KIO preview startup elapsed_ms"
+            << BrowsingTrace::now() - started;
 #else
+    --m_running;
     releaseDecode(request);
     --m_active;
     finish(request, {});
@@ -331,9 +528,12 @@ private:
         if (!image.isNull())
         {
             const auto cost = std::max<qint64>(1, (image.sizeInBytes() + 1023) / 1024);
-            if (cost <= m_cache.maxCost())
-                m_cache.insert(request->cacheKey, new QImage(image), static_cast<int>(cost));
+            QMutexLocker locker(&s_cacheMutex);
+            if (cost <= s_cache.maxCost())
+                s_cache.insert(request->cacheKey, new QImage(image), static_cast<int>(cost));
         }
+        if (image.isNull() && BrowsingTrace::category().isInfoEnabled())
+            ++m_stats.failed;
         m_requests.remove(request->key);
         for (const auto &consumer : std::as_const(request->consumers))
             if (consumer)
@@ -344,7 +544,7 @@ private:
     QList<Request> m_pending;
     QList<Request> m_ready;
     qint64 m_decodingBytes = 0;
-    QCache<QString, QImage> m_cache{64 * 1024};
+
     int m_active = 0;
 };
 
@@ -372,13 +572,16 @@ void Thumbnailer::rememberItem(const KFileItem &item)
 
 QQuickImageResponse *Thumbnailer::requestImageResponse(const QString &id, const QSize &requestedSize)
 {
+    auto *scheduler = service();
     auto *response = new AsyncImageResponse;
+    // Qt Quick may request images on its loader thread. Keep deleteLater()
+    // serialized with acquire(), cancellation and delivery on the service thread.
+    response->moveToThread(scheduler->thread());
     const QPointer<AsyncImageResponse> guard(response);
     const bool preview = id.startsWith(QStringLiteral("preview/"));
     const QSize size = preview ? requestedSize :
         ((requestedSize.width() > 0 && requestedSize.height() > 0)
              ? requestedSize.boundedTo(QSize(2048, 2048)) : QSize(64, 64));
-    auto *scheduler = service();
     QMetaObject::invokeMethod(scheduler, [scheduler, id, size, guard]() { scheduler->acquire(id, size, guard); }, Qt::QueuedConnection);
     return response;
 }
@@ -391,15 +594,15 @@ QQuickTextureFactory *AsyncImageResponse::textureFactory() const
 
 void AsyncImageResponse::cancel()
 {
+    QMutexLocker locker(&m_mutex);
+    if (m_done || m_cancelled)
+        return;
+    m_cancelled = true;
     auto *scheduler = service();
-    const QPointer<AsyncImageResponse> guard(this);
-    QMetaObject::invokeMethod(scheduler, [scheduler, guard]() {
-        if (guard)
-            scheduler->cancel(guard.data());
-        else
-            scheduler->release();
+    QMetaObject::invokeMethod(this, [this, scheduler]() {
+        scheduler->cancel(this);
+        complete({});
     }, Qt::QueuedConnection);
-    complete({});
 }
 
 void AsyncImageResponse::complete(const QImage &image)
@@ -409,7 +612,8 @@ void AsyncImageResponse::complete(const QImage &image)
         if (m_done)
             return;
         m_done = true;
-        m_image = image;
+        if (!m_cancelled)
+            m_image = image;
     }
     Q_EMIT finished();
 }
