@@ -49,6 +49,9 @@ Maui.AltBrowser
     QtObject
     {
         id: _private
+        property string displayedPath
+        readonly property var parentPositions: new Map()
+        property var pendingPosition: null
         property int gridIconSize: Maui.Style.mapToIconSizes(control.gridItemSize)
         property int listIconSize:  Maui.Style.mapToIconSizes(control.listItemSize)
     }
@@ -63,8 +66,19 @@ Maui.AltBrowser
 
     onPathChanged:
     {
-        control.setCurrentIndex(0)
+        _private.displayedPath = control.path
+        if (!_private.pendingPosition)
+            control.setCurrentIndex(0)
         control.currentView.forceActiveFocus()
+    }
+
+    // Initial batches are unsorted. Only show the parent at its restored position.
+    Binding
+    {
+        target: control.flickable
+        property: "opacity"
+        when: _private.pendingPosition !== null && control.loading
+        value: 0
     }
 
     model: Maui.BaseModel
@@ -75,6 +89,49 @@ Maui.AltBrowser
             id: _commonFMList
             active: control.visible || !autoLoad
             path: control.path
+
+            onStatusChanged:
+            {
+                // LOADING precedes pathChanged, while the outgoing rows are still visible.
+                if (status.code === FB.PathStatus.LOADING)
+                {
+                    _private.pendingPosition = null
+                    const previous = _private.displayedPath
+                    if (!previous || !autoLoad || control.viewType === Maui.AltBrowser.ViewType.Custom)
+                        return
+
+                    const saved = _private.parentPositions.get(previous)
+                    if (saved && saved.parent === path)
+                    {
+                        _private.pendingPosition = saved
+                        _private.parentPositions.delete(previous)
+                    }
+                    else if (path.startsWith(previous.endsWith("/") ? previous : previous + "/"))
+                    {
+                        const view = control.flickable
+                        _private.parentPositions.set(path, {
+                            parent: previous, child: path, type: control.viewType,
+                            offset: view.contentY - view.originY
+                        })
+                    }
+                }
+                else if (status.code === FB.PathStatus.READY && _private.pendingPosition)
+                {
+                    const saved = _private.pendingPosition
+                    _private.pendingPosition = null
+                    if (path !== saved.parent || control.viewType !== saved.type)
+                        return
+                    const sourceIndex = _commonFMList.indexOfFile(saved.child)
+                    const index = sourceIndex < 0 ? -1 : _browserModel.mappedFromSource(sourceIndex)
+                    if (index < 0)
+                        return
+                    const view = control.flickable
+                    view.forceLayout()
+                    control.setCurrentIndex(index)
+                    view.contentY = view.originY + saved.offset
+                    view.positionViewAtIndex(index, ListView.Visible)
+                }
+            }
             // If user is already inside a hidden local path (for example ~/.config),
             // force hidden listing so the directory content is not unintentionally empty.
             readonly property bool _forceHiddenForCurrentPath: {
