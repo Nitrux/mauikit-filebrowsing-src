@@ -223,6 +223,7 @@ Maui.Page
         property string url
         property var list: null
         property int attempts: 0
+        property bool batchMove: false
     }
 
     Timer
@@ -236,6 +237,13 @@ Maui.Page
             if (control.selectPastedFile())
             {
                 stop()
+            } else if (_pasteSelection.batchMove && _pasteSelection.attempts === 0
+                       && _pasteSelection.pending && _pasteSelection.url && control.currentFMList === _pasteSelection.list
+                       && String(control.currentPath) === _pasteSelection.destination)
+            {
+                // Give directory notifications a chance to deliver the last moved file first.
+                ++_pasteSelection.attempts
+                _pasteSelection.list.refresh()
             } else if (++_pasteSelection.attempts >= 10)
             {
                 stop()
@@ -258,7 +266,8 @@ Maui.Page
 
             _pasteSelection.url = String(destination)
             _pasteSelection.attempts = 0
-            control.currentFMList.refresh()
+            if (!_pasteSelection.batchMove)
+                control.currentFMList.refresh()
             _pasteSelectionTimer.restart()
         }
 
@@ -1487,23 +1496,31 @@ Maui.Page
         if (control.readOnly || !control.currentFMList || !control.currentFMList.clipboardHasContent)
             return
 
+        const start = Date.now()
         const clipboard = Maui.Handy.getClipboard()
         const urls = clipboard.urls || []
         const trackPaste = urls.length > 0 && !FB.FileOperation.running
 
+        _pasteSelection.batchMove = clipboard.cut === true && urls.length > 1
         _pasteSelection.pending = trackPaste
         _pasteSelection.destination = String(control.currentPath)
         _pasteSelection.url = ""
         _pasteSelection.attempts = 0
         _pasteSelection.list = control.currentFMList
 
+        const beforePaste = Date.now()
         control.currentFMList.paste()
+        const beforeClear = Date.now()
 
         if (trackPaste && !FB.FileOperation.running)
             _pasteSelection.pending = false
 
         if (control.selectionBar)
             control.selectionBar.clear()
+
+        if (_pasteSelection.batchMove)
+            console.info("cut paste browser", "clipboard_setup_ms", beforePaste - start,
+                         "paste_call_ms", beforeClear - beforePaste, "selection_clear_ms", Date.now() - beforeClear)
     }
 
     function selectPastedFile()

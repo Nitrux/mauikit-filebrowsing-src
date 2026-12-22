@@ -28,11 +28,25 @@ inline QString location(const QUrl &url)
     return url.toString(QUrl::RemoveUserInfo | QUrl::RemoveQuery | QUrl::RemoveFragment);
 }
 
+struct PasteStats
+{
+    qsizetype notifications = 0;
+    qsizetype conflicts = 0;
+    qsizetype snapshots = 0;
+    qint64 rows = 0;
+    qint64 notificationMs = 0;
+    qint64 snapshotMs = 0;
+    qint64 schedulingMs = 0;
+};
+
+inline thread_local PasteStats *pasteStats = nullptr;
+inline thread_local bool watchingPaste = false;
+
 class Stage
 {
 public:
     Stage(const char *name, const void *owner, const QUrl &url, qsizetype rows = -1)
-        : m_name(name), m_owner(owner), m_start(category().isInfoEnabled() ? now() : -1)
+        : m_name(name), m_owner(owner), m_start(watchingPaste || category().isInfoEnabled() ? now() : -1)
     {
         if (m_start >= 0)
             qCInfo(category) << m_start << "begin" << name << owner << location(url) << "rows" << rows;
@@ -40,8 +54,12 @@ public:
 
     ~Stage()
     {
-        if (m_start >= 0)
-            qCInfo(category) << now() << "end" << m_name << m_owner << "elapsed_ms" << now() - m_start;
+        if (m_start < 0)
+            return;
+        const auto elapsed = now() - m_start;
+        if (watchingPaste && elapsed >= 50)
+            qInfo() << "cut paste slow stage" << m_name << "elapsed_ms" << elapsed;
+        qCInfo(category) << now() << "end" << m_name << m_owner << "elapsed_ms" << elapsed;
     }
 
 private:

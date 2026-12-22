@@ -149,7 +149,6 @@ bool FMStatic::isDefaultPath(const QString &path)
 QUrl FMStatic::parentDir(const QUrl &path)
 {
     if (!path.isLocalFile()) {
-        qWarning() << "URL recived is not a local file, FM::parentDir" << path;
         return path;
     }
     
@@ -268,12 +267,7 @@ bool FMStatic::paste(const QList<QUrl> &urls, const QUrl &destinationDir, bool c
 {
 #ifdef KIO_AVAILABLE
     if (cut)
-    {
-        bool started = false;
-        for (const QUrl &url : urls)
-            started = FileOperation::startMove({url}, destinationDir, QStringLiteral("paste")) || started;
-        return started;
-    }
+        return FileOperation::startPasteMoves(urls, destinationDir);
 
     return FileOperation::startCopy(urls, destinationDir, QStringLiteral("paste"));
 #else

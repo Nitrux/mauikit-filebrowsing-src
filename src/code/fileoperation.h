@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QList>
+#include <QMap>
 #include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
@@ -51,6 +52,7 @@ public:
     static FileOperation *instance();
     static bool startCopy(const QList<QUrl> &urls, const QUrl &destination, const QString &operation = QStringLiteral("copy"));
     static bool startMove(const QList<QUrl> &urls, const QUrl &destination, const QString &operation = QStringLiteral("move"));
+    static bool startPasteMoves(const QList<QUrl> &urls, const QUrl &destination);
     static bool startDelete(const QList<QUrl> &urls);
     static bool startTrash(const QList<QUrl> &urls);
     static bool startRestore(const QList<QUrl> &urls);
@@ -71,10 +73,14 @@ public:
     QVariantList operations() const;
     QVariantList queuedOperations() const;
 
+    Q_INVOKABLE QVariantMap operationSnapshot() const;
+    Q_INVOKABLE QVariantMap operationById(int id) const;
+
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void cancelOperation(int id);
     Q_INVOKABLE void clearOperation(int id);
     Q_INVOKABLE void cancelAll();
+    Q_INVOKABLE void cancelPaste(int operationId);
     Q_INVOKABLE bool pause();
     Q_INVOKABLE bool pauseOperation(int id);
     Q_INVOKABLE bool resume();
@@ -113,20 +119,23 @@ Q_SIGNALS:
 private:
     struct Operation;
 
-    bool enqueueOperation(const QString &kind, const QString &operation, const QList<QUrl> &urls, const QUrl &destination);
-    void startPendingOperations();
+    bool enqueueOperation(const QString &kind, const QString &operation, const QList<QUrl> &urls, const QUrl &destination, int pasteId = 0);
+    void cancelOperations(int pasteId);
+    void startPendingOperations(qsizetype first = 0);
     bool startOperation(Operation *operation, QString *errorMessage);
     void finishOperation(Operation *operation, bool success, const QString &errorMessage);
     void refreshPrimaryOperation();
-    void notifyOperationsChanged();
+    void notifyOperationsChanged(bool pasteMove = false);
     void removeOperation(Operation *operation);
     Operation *findOperation(int id) const;
     Operation *primaryOperation() const;
     QVariantMap operationMap(const Operation *operation) const;
     QList<QUrl> operationTargets(const Operation *operation) const;
+    void setOperationActive(Operation *operation, bool active);
     bool hasActiveConflict(const Operation *operation) const;
 
 #ifdef KIO_AVAILABLE
+    void watchPaste();
     bool checkLocalMoveConflict(Operation *operation);
     bool startLocalCopy(Operation *operation);
     bool prepareLocalCopySource(Operation *operation);
@@ -146,7 +155,11 @@ private:
     static FileOperation *s_instance;
 
     QList<Operation *> m_operations;
+    QMap<QString, int> m_activeTargets;
     int m_nextId = 1;
+#ifdef KIO_AVAILABLE
+    QTimer *m_pasteNotificationTimer = nullptr;
+#endif
 
     bool m_running = false;
     int m_progress = 0;

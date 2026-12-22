@@ -1065,6 +1065,7 @@ bool FMList::saveTextFile(const QString& data, const QString &format)
 
 void FMList::paste()
 {
+    const auto pasteStart = BrowsingTrace::now();
     if(m_readOnly)
     {
         qWarning() << "FMList::paste aborted because destination is read-only" << this->path;
@@ -1088,8 +1089,12 @@ void FMList::paste()
     } else if (!urls.isEmpty())
     {
         if (cut) {
+            qInfo() << "cut paste files" << urls.size() << "clipboard_read_ms" << BrowsingTrace::now() - pasteStart;
             this->fm->paste(urls, this->path, true);
+            const auto clearStart = BrowsingTrace::now();
             QGuiApplication::clipboard()->clear();
+            const auto end = BrowsingTrace::now();
+            qInfo() << "cut paste clipboard_clear_ms" << end - clearStart << "enqueue_and_clipboard_ms" << end - pasteStart;
         } else {
             this->fm->paste(urls, this->path, false);
         }

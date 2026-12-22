@@ -24,11 +24,12 @@ Maui.PopupPage
     property int dialogOpenDelay: Maui.Style.units.longDuration * 2
     property string lastSummaryText: ""
     property bool replaceConflicts: false
-    readonly property int failedOperationCount: FB.FileOperation.operations.filter(operation => operation.status === "failed").length
-    readonly property real operationScrollBarWidth: Math.max(activeOperationsScroll.ScrollBar.vertical.width,
-                                                           waitingOperationsScroll.ScrollBar.vertical.width) + Maui.Style.space.small
+    property var operationSnapshot: ({ activeIds: [], waitingIds: [], failedIds: [], conflict: {} })
+    readonly property int failedOperationCount: operationSnapshot.failedIds.length
+    readonly property real operationScrollBarWidth: Math.max(activeOperationsScroll.scrollView.ScrollBar.vertical.width,
+                                                           waitingOperationsScroll.scrollView.ScrollBar.vertical.width) + Maui.Style.space.small
 
-    Component.onCompleted: synchronizeOperationModels()
+    Component.onCompleted: synchronizeOperationModels(FB.FileOperation.operationSnapshot())
 
     anchors.centerIn: undefined
     widthHint: 0.9
@@ -37,7 +38,7 @@ Maui.PopupPage
     height: Math.min(implicitHeight, maxHeight)
     modal: false
     persistent: true
-    closePolicy: Popup.CloseOnEscape | Popup.CloseOnReleaseOutside
+    closePolicy: Popup.CloseOnReleaseOutside | (conflictDialog.canCancelPaste ? Popup.NoAutoClose : Popup.CloseOnEscape)
 
     enter: Transition
     {
@@ -67,51 +68,33 @@ Maui.PopupPage
     closeButtonVisible: false
     scrollView.rightPadding: scrollView.leftPadding
 
-    function synchronizeOperationModel(model, active)
+    function synchronizeOperationModel(model, previous, ids)
     {
-        const next = []
-        const operations = FB.FileOperation.operations
-        for (let i = 0; i < operations.length; ++i)
+        let first = 0
+        while (first < previous.length && first < ids.length && previous[first] === ids[first])
+            ++first
+
+        // Most updates remove a completed transfer and leave the rest of the queue intact.
+        let oldEnd = previous.length
+        let newEnd = ids.length
+        while (oldEnd > first && newEnd > first && previous[oldEnd - 1] === ids[newEnd - 1])
         {
-            if (Boolean(operations[i].active) === active)
-                next.push(operations[i])
+            --oldEnd
+            --newEnd
         }
 
-        for (let i = 0; i < next.length; ++i)
-        {
-            const item = next[i]
-            if (i < model.count && model.get(i).operationId === item.id)
-            {
-                model.setProperty(i, "operationData", item)
-                continue
-            }
-
-            let existingIndex = -1
-            for (let j = i + 1; j < model.count; ++j)
-            {
-                if (model.get(j).operationId === item.id)
-                {
-                    existingIndex = j
-                    break
-                }
-            }
-
-            if (existingIndex >= 0)
-                model.move(existingIndex, i, 1)
-            else
-                model.insert(i, { operationId: item.id, operationData: item })
-
-            model.setProperty(i, "operationData", item)
-        }
-
-        while (model.count > next.length)
-            model.remove(model.count - 1)
+        if (oldEnd > first)
+            model.remove(first, oldEnd - first)
+        for (let i = first; i < newEnd; ++i)
+            model.insert(i, { operationId: ids[i] })
     }
 
-    function synchronizeOperationModels()
+    function synchronizeOperationModels(snapshot)
     {
-        synchronizeOperationModel(activeModel, true)
-        synchronizeOperationModel(waitingModel, false)
+        synchronizeOperationModel(activeModel, operationSnapshot.activeIds, snapshot.activeIds)
+        synchronizeOperationModel(waitingModel, operationSnapshot.waitingIds, snapshot.waitingIds)
+        // Refresh delegate details only after removing rows that have finished.
+        operationSnapshot = snapshot
     }
 
     function conflictItemName(path)
@@ -122,31 +105,40 @@ Maui.PopupPage
         return separator >= 0 ? value.slice(separator + 1) : value
     }
 
-    function synchronizeConflictDialog()
+    function finishConflictRename(dialog)
     {
-        const operations = FB.FileOperation.operations
-        let conflict = null
-        for (let i = 0; i < operations.length; ++i)
-        {
-            if (operations[i].conflictPending)
-            {
-                conflict = operations[i]
-                break
-            }
-        }
+        const start = Date.now()
+        if (dialog.submittedName.length > 0)
+            FB.FileOperation.renameConflict(dialog.operationId, dialog.submittedName)
+        const end = Date.now()
+        console.info("conflict rename", dialog.operationId, dialog.submittedName.length ? "submitted" : "dismissed",
+                     "close_dispatch_ms", start - conflictDialog.responseStart, "rename_call_ms", end - start)
+        dialog.submittedName = ""
+        conflictDialog.renaming = false
+        // The closing operation window retains its rows until its exit transition ends.
+        synchronizeConflictDialog(FB.FileOperation.operationSnapshot())
+    }
 
-        if (!conflict)
+    function synchronizeConflictDialog(snapshot)
+    {
+        if (conflictDialog.renaming)
+            return
+
+        const conflict = snapshot.conflict
+        if (!conflict.conflictPending)
         {
+            conflictDialog.responseStart = 0
+            conflictDialog.operationId = -1
             if (conflictDialog.visible)
             {
                 conflictDialog.closeHandled = true
-                conflictDialog.operationId = -1
                 conflictDialog.close()
             }
             return
         }
 
         const canRename = (conflict.kind === "copy" || conflict.kind === "move") && conflict.itemCount === 1
+        conflictDialog.batchPaste = conflict.batchPaste
         conflictDialog.operationId = conflict.id
         conflictDialog.conflictDestination = conflict.conflictDestination
         conflictDialog.conflictKind = conflict.operation === "rename" ? "move" : conflict.kind
@@ -154,7 +146,10 @@ Maui.PopupPage
         if (!control.visible)
             control.open()
         if (!conflictDialog.visible)
+        {
+            conflictDialog.promptStart = Date.now()
             conflictDialog.open()
+        }
     }
 
     function schedulePosition()
@@ -197,16 +192,9 @@ Maui.PopupPage
 
     function dialogShouldOpenImmediately()
     {
-        const operations = FB.FileOperation.operations
-        for (let i = 0; i < operations.length; ++i)
-        {
-            const operation = operations[i]
-            if (operation.status === "failed"
-                    || operation.itemCount > control.dialogItemThreshold
-                    || operation.totalBytes > control.dialogSizeThreshold)
-                return true
-        }
-        return false
+        return control.failedOperationCount > 0
+                || control.operationSnapshot.maxItems > control.dialogItemThreshold
+                || control.operationSnapshot.maxBytes > control.dialogSizeThreshold
     }
 
     function scheduleDialogOpen()
@@ -223,6 +211,17 @@ Maui.PopupPage
 
         if (!dialogOpenTimer.running)
             dialogOpenTimer.start()
+    }
+
+    function delegateOperation(id)
+    {
+        // A pooled delegate can outlive its operation until the view reuses it.
+        const item = FB.FileOperation.operationById(id)
+        if (item.id !== undefined)
+            return item
+
+        return { active: false, pauseSupported: false, canCancel: false, canClear: false,
+                 progress: 0, totalBytes: 0 }
     }
 
     function operationTitle(item)
@@ -348,7 +347,8 @@ Maui.PopupPage
     onOpened: schedulePosition()
     onClosed:
     {
-        control.synchronizeOperationModels()
+        if (FB.FileOperation.operationCount === 0)
+            control.synchronizeOperationModels(FB.FileOperation.operationSnapshot())
         control.lastSummaryText = ""
     }
     onWidthChanged: schedulePosition()
@@ -405,110 +405,110 @@ Maui.PopupPage
                 border.color: Qt.alpha(Maui.Theme.textColor, 0.10)
             }
 
-            Maui.ScrollColumn
+            Maui.ListBrowser
             {
                 id: activeOperationsScroll
+                // Let the view finish laying out delegates before resizing its parent.
+                property real measuredContentHeight
+                implicitHeight: measuredContentHeight + topPadding + bottomPadding
+                Binding on measuredContentHeight
+                {
+                    delayed: true
+                    value: activeOperationsScroll.contentHeight
+                }
                 visible: activeModel.count > 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.minimumHeight:
-                {
-                    const item = activeOperationsRepeater.count > 0 ? activeOperationsRepeater.itemAt(0) : null
-                    return item ? Math.min(implicitHeight, item.implicitHeight + item.Layout.topMargin + item.Layout.bottomMargin) : 0
-                }
+                Layout.minimumHeight: currentItem ? Math.min(implicitHeight, currentItem.implicitHeight + topPadding + bottomPadding) : 0
                 Layout.preferredHeight: implicitHeight
                 padding: 0
+                topPadding: Maui.Style.space.small
+                bottomPadding: Maui.Style.space.small
                 rightPadding: control.operationScrollBarWidth
-                spacing: Maui.Style.space.small
+                spacing: Maui.Style.space.small + topPadding + bottomPadding
                 clip: true
-                ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                verticalScrollBarPolicy: ScrollBar.AsNeeded
                 flickable.interactive: true
+                model: activeModel
 
-                Repeater
+                delegate: ColumnLayout
                 {
-                    id: activeOperationsRepeater
-                    model: activeModel
+                    required property int index
+                    required property int operationId
+                    readonly property var operationData: control.operationSnapshot && control.delegateOperation(operationId)
+                    width: ListView.view.width
+                    spacing: Maui.Style.space.small
 
-                    delegate: ColumnLayout
+                    Maui.ListItemTemplate
                     {
-                        required property int index
-                        required property var operationData
                         Layout.fillWidth: true
-                        Layout.topMargin: Maui.Style.space.small
-                        Layout.bottomMargin: Maui.Style.space.small
-                        spacing: Maui.Style.space.small
+                        text1: control.operationTitle(operationData)
+                        text2: control.operationDestination(operationData)
+                        text3: control.operationStatus(operationData)
+                        iconVisible: false
+                        iconSizeHint: Maui.Style.iconSizes.medium
+                        label3.font: Maui.Style.defaultFont
+                        label3.opacity: 1
+                        rightLabels.Layout.fillWidth: false
+                        rightLabels.Layout.minimumWidth: Math.min(label3.implicitWidth, width / 2)
+                    }
 
-                        Maui.ListItemTemplate
+                    RowLayout
+                    {
+                        Layout.fillWidth: true
+
+                        ProgressBar
                         {
+                            visible: operationData.totalBytes > 0
                             Layout.fillWidth: true
-                            text1: control.operationTitle(operationData)
-                            text2: control.operationDestination(operationData)
-                            text3: control.operationStatus(operationData)
-                            iconVisible: false
-                            iconSizeHint: Maui.Style.iconSizes.medium
-                            label3.font: Maui.Style.defaultFont
-                            label3.opacity: 1
-                            rightLabels.Layout.fillWidth: false
-                            rightLabels.Layout.minimumWidth: Math.min(label3.implicitWidth, width / 2)
+                            from: 0
+                            to: 100
+                            value: operationData.progress
                         }
 
-                        RowLayout
+                        ToolButton
                         {
-                            Layout.fillWidth: true
-
-                            ProgressBar
-                            {
-                                visible: operationData.totalBytes > 0
-                                Layout.fillWidth: true
-                                from: 0
-                                to: 100
-                                value: operationData.progress
-                            }
-
-                            ToolButton
-                            {
-                                visible: operationData.pauseSupported
-                                enabled: operationData.active
-                                display: ToolButton.IconOnly
-                                icon.name: operationData.paused ? "media-playback-start" : "media-playback-pause"
-                                text: operationData.paused
-                                      ? i18nd("mauikitfilebrowsing", "Resume transfer")
-                                      : i18nd("mauikitfilebrowsing", "Pause transfer")
-                                onClicked: operationData.paused
-                                           ? FB.FileOperation.resumeOperation(operationData.id)
-                                           : FB.FileOperation.pauseOperation(operationData.id)
-                                ToolTip.visible: hovered
-                                ToolTip.text: text
-                            }
-
-                            ToolButton
-                            {
-                                visible: operationData.canCancel
-                                enabled: operationData.canCancel
-                                display: ToolButton.IconOnly
-                                icon.name: operationData.active ? "dialog-cancel" : "edit-clear"
-                                text: operationData.active
-                                      ? i18nd("mauikitfilebrowsing", "Cancel transfer")
-                                      : i18nd("mauikitfilebrowsing", "Cancel queued transfer")
-                                onClicked: FB.FileOperation.cancelOperation(operationData.id)
-                                ToolTip.visible: hovered
-                                ToolTip.text: text
-                            }
+                            visible: operationData.pauseSupported
+                            enabled: operationData.active
+                            display: ToolButton.IconOnly
+                            icon.name: operationData.paused ? "media-playback-start" : "media-playback-pause"
+                            text: operationData.paused
+                                  ? i18nd("mauikitfilebrowsing", "Resume transfer")
+                                  : i18nd("mauikitfilebrowsing", "Pause transfer")
+                            onClicked: operationData.paused
+                                       ? FB.FileOperation.resumeOperation(operationData.id)
+                                       : FB.FileOperation.pauseOperation(operationData.id)
+                            ToolTip.visible: hovered
+                            ToolTip.text: text
                         }
 
-                        Label
+                        ToolButton
                         {
-                            Layout.fillWidth: true
-                            text: control.operationDetails(operationData)
-                            elide: Text.ElideRight
+                            visible: operationData.canCancel
+                            enabled: operationData.canCancel
+                            display: ToolButton.IconOnly
+                            icon.name: operationData.active ? "dialog-cancel" : "edit-clear"
+                            text: operationData.active
+                                  ? i18nd("mauikitfilebrowsing", "Cancel transfer")
+                                  : i18nd("mauikitfilebrowsing", "Cancel queued transfer")
+                            onClicked: FB.FileOperation.cancelOperation(operationData.id)
+                            ToolTip.visible: hovered
+                            ToolTip.text: text
                         }
+                    }
 
-                        Maui.Separator
-                        {
-                            visible: index < activeModel.count - 1
-                            Layout.fillWidth: true
-                            weight: Maui.Separator.Weight.Light
-                        }
+                    Label
+                    {
+                        Layout.fillWidth: true
+                        text: control.operationDetails(operationData)
+                        elide: Text.ElideRight
+                    }
+
+                    Maui.Separator
+                    {
+                        visible: index < activeModel.count - 1
+                        Layout.fillWidth: true
+                        weight: Maui.Separator.Weight.Light
                     }
                 }
             }
@@ -565,95 +565,95 @@ Maui.PopupPage
                 border.color: Qt.alpha(Maui.Theme.textColor, 0.10)
             }
 
-            Maui.ScrollColumn
+            Maui.ListBrowser
             {
                 id: waitingOperationsScroll
+                // Let the view finish laying out delegates before resizing its parent.
+                property real measuredContentHeight
+                implicitHeight: measuredContentHeight + topPadding + bottomPadding
+                Binding on measuredContentHeight
+                {
+                    delayed: true
+                    value: waitingOperationsScroll.contentHeight
+                }
                 visible: waitingModel.count > 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.minimumHeight:
-                {
-                    const item = waitingOperationsRepeater.count > 0 ? waitingOperationsRepeater.itemAt(0) : null
-                    return item ? Math.min(implicitHeight, item.implicitHeight + item.Layout.topMargin + item.Layout.bottomMargin) : 0
-                }
+                Layout.minimumHeight: currentItem ? Math.min(implicitHeight, currentItem.implicitHeight + topPadding + bottomPadding) : 0
                 Layout.preferredHeight: implicitHeight
                 padding: 0
+                topPadding: Maui.Style.space.small
+                bottomPadding: Maui.Style.space.small
                 rightPadding: control.operationScrollBarWidth
-                spacing: Maui.Style.space.small
+                spacing: Maui.Style.space.small + topPadding + bottomPadding
                 clip: true
-                ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                verticalScrollBarPolicy: ScrollBar.AsNeeded
                 flickable.interactive: true
+                model: waitingModel
 
-                Repeater
+                delegate: Item
                 {
-                    id: waitingOperationsRepeater
-                    model: waitingModel
+                    required property int index
+                    required property int operationId
+                    readonly property var operationData: control.operationSnapshot && control.delegateOperation(operationId)
+                    width: ListView.view.width
+                    implicitHeight: operationContent.implicitHeight
 
-                    delegate: Item
+                    ColumnLayout
                     {
-                        required property int index
-                        required property var operationData
+                        id: operationContent
+                        width: parent.width
+                        spacing: Maui.Style.space.small
+
+                        Maui.ListItemTemplate
+                        {
+                            Layout.fillWidth: true
+                            text1: control.operationTitle(operationData)
+                            text2: control.operationDestination(operationData)
+                            text3: control.operationStatus(operationData)
+                            iconVisible: false
+                            iconSizeHint: Maui.Style.iconSizes.small
+                            label3.font: Maui.Style.defaultFont
+                            label3.opacity: 1
+                            rightLabels.Layout.fillWidth: false
+                            rightLabels.Layout.minimumWidth: Math.min(label3.implicitWidth, width / 2)
+                        }
+
+                    RowLayout
+                    {
+                        visible: operationData.status === "failed"
                         Layout.fillWidth: true
-                        Layout.topMargin: Maui.Style.space.small
-                        Layout.bottomMargin: Maui.Style.space.small
-                        implicitHeight: operationContent.implicitHeight
 
-                        ColumnLayout
+                        Maui.FlexSectionItem
                         {
-                            id: operationContent
-                            width: parent.width
-                            spacing: Maui.Style.space.small
-
-                            Maui.ListItemTemplate
-                            {
-                                Layout.fillWidth: true
-                                text1: control.operationTitle(operationData)
-                                text2: control.operationDestination(operationData)
-                                text3: control.operationStatus(operationData)
-                                iconVisible: false
-                                iconSizeHint: Maui.Style.iconSizes.small
-                                label3.font: Maui.Style.defaultFont
-                                label3.opacity: 1
-                                rightLabels.Layout.fillWidth: false
-                                rightLabels.Layout.minimumWidth: Math.min(label3.implicitWidth, width / 2)
-                            }
-
-                        RowLayout
-                        {
-                            visible: operationData.status === "failed"
                             Layout.fillWidth: true
-
-                            Maui.FlexSectionItem
-                            {
-                                Layout.fillWidth: true
-                                flat: false
-                                Maui.Theme.colorSet: Maui.Theme.View
-                                Maui.Theme.inherit: false
-                                iconSource: "emblem-error"
-                                label1.text: i18nd("mauikitfilebrowsing", "Operation failed")
-                                label2.text: control.operationDetails(operationData)
-                                label2.wrapMode: Text.Wrap
-                            }
-
-                            ToolButton
-                            {
-                                enabled: operationData.canClear
-                                display: ToolButton.IconOnly
-                                icon.name: "edit-clear"
-                                text: i18nd("mauikitfilebrowsing", "Clear operation")
-                                onClicked: FB.FileOperation.clearOperation(operationData.id)
-                                ToolTip.visible: hovered
-                                ToolTip.text: text
-                            }
+                            flat: false
+                            Maui.Theme.colorSet: Maui.Theme.View
+                            Maui.Theme.inherit: false
+                            iconSource: "emblem-error"
+                            label1.text: i18nd("mauikitfilebrowsing", "Operation failed")
+                            label2.text: control.operationDetails(operationData)
+                            label2.wrapMode: Text.Wrap
                         }
 
-                        Maui.Separator
+                        ToolButton
                         {
-                            visible: index < waitingModel.count - 1
-                            Layout.fillWidth: true
-                            weight: Maui.Separator.Weight.Light
+                            enabled: operationData.canClear
+                            display: ToolButton.IconOnly
+                            icon.name: "edit-clear"
+                            text: i18nd("mauikitfilebrowsing", "Clear operation")
+                            onClicked: FB.FileOperation.clearOperation(operationData.id)
+                            ToolTip.visible: hovered
+                            ToolTip.text: text
                         }
-                        }
+                    }
+
+                    Maui.Separator
+                    {
+                        visible: index < waitingModel.count - 1
+                        Layout.fillWidth: true
+                        weight: Maui.Separator.Weight.Light
+                    }
                     }
                 }
             }
@@ -684,9 +684,7 @@ Maui.PopupPage
                     Maui.Controls.status: Maui.Controls.Normal
                     onClicked:
                     {
-                        const failedIds = FB.FileOperation.operations
-                            .filter(operation => operation.status === "failed")
-                            .map(operation => operation.id)
+                        const failedIds = control.operationSnapshot.failedIds
                         for (const id of failedIds)
                             FB.FileOperation.clearOperation(id)
                     }
@@ -704,8 +702,24 @@ Maui.PopupPage
         property string conflictDestination: ""
         property string conflictKind: ""
         property bool canRename: false
+        property bool batchPaste: false
+        readonly property bool canCancelPaste: batchPaste && operationId >= 0
+                                               && (visible || (renaming && renameEditor !== null && renameEditor.visible))
         property string conflictMessage: i18nd("mauikitfilebrowsing", "A file named “%1” already exists here.", control.conflictItemName(conflictDestination))
         property bool closeHandled: false
+        property bool renaming: false
+        property var renameEditor: null
+        property double editorStart: 0
+        property double responseStart: 0
+        property double promptStart: 0
+
+        onOpened:
+        {
+            const now = Date.now()
+            console.info("conflict rename", operationId, "prompt_open_ms", now - promptStart,
+                         "response_to_prompt_ms", responseStart ? now - responseStart : "n/a")
+            responseStart = 0
+        }
 
         onClosed:
         {
@@ -727,7 +741,7 @@ Maui.PopupPage
         height: Math.min(implicitHeight, maxHeight)
         title: i18nd("mauikitfilebrowsing", "File Already Exists")
         persistent: false
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        closePolicy: Popup.CloseOnPressOutside | (batchPaste ? Popup.NoAutoClose : Popup.CloseOnEscape)
 
         header: Maui.DialogHeader
         {
@@ -740,7 +754,7 @@ Maui.PopupPage
             Action
             {
                 text: i18nd("mauikitfilebrowsing", "Cancel")
-                onTriggered: conflictDialog.cancelConflict()
+                onTriggered: conflictDialog.batchPaste ? conflictDialog.cancelPaste() : conflictDialog.cancelConflict()
             },
             Action
             {
@@ -749,6 +763,18 @@ Maui.PopupPage
                 onTriggered: conflictDialog.activatePrimaryAction()
             }
         ]
+
+        function cancelPaste(closeEditor = true)
+        {
+            if (!batchPaste || operationId < 0)
+                return
+
+            const id = operationId
+            operationId = -1
+            if (renaming && closeEditor)
+                renameEditor.reject()
+            FB.FileOperation.cancelPaste(id)
+        }
 
         function cancelConflict()
         {
@@ -767,15 +793,22 @@ Maui.PopupPage
                 return
             }
 
+            if (renaming)
+                return
+            editorStart = Date.now()
+            renaming = true
             const name = control.conflictItemName(conflictDestination)
             const suggestedName = FB.FileOperation.conflictRenameSuggestion(id)
+            const suggested = Date.now()
             closeHandled = true
             close()
-            const dialog = renameConflictDialogComponent.createObject(control, {
-                operationId: id,
-                initialName: suggestedName || name
-            })
-            dialog.open()
+            if (!renameEditor)
+                renameEditor = renameConflictDialogComponent.createObject(control)
+            renameEditor.operationId = id
+            renameEditor.textEntry.text = suggestedName || name
+            console.info("conflict rename", id, "suggestion_ms", suggested - editorStart,
+                         "editor_setup_ms", Date.now() - suggested)
+            renameEditor.open()
         }
 
         stack: Maui.ScrollColumn
@@ -812,7 +845,25 @@ Maui.PopupPage
                     wrapMode: Text.WordWrap
                 }
             }
+
+            Shortcut
+            {
+                enabled: conflictDialog.visible && conflictDialog.batchPaste && !conflictDialog.renaming
+                sequence: "Esc"
+                autoRepeat: false
+                onActivated: conflictDialog.cancelPaste()
+            }
         }
+    }
+
+    property MouseArea pasteBackButton: MouseArea
+    {
+        parent: conflictDialog.canCancelPaste ? control.Overlay.overlay : null
+        anchors.fill: parent
+        visible: conflictDialog.canCancelPaste
+        z: Math.max(conflictDialog.z, conflictDialog.renameEditor ? conflictDialog.renameEditor.z : 0) + 1
+        acceptedButtons: Qt.BackButton
+        onPressed: conflictDialog.cancelPaste()
     }
 
     Component
@@ -822,6 +873,13 @@ Maui.PopupPage
         Maui.InputDialog
         {
             id: _renameConflictDialog
+            Binding
+            {
+                target: _renameConflictDialog
+                property: "closePolicy"
+                when: conflictDialog.batchPaste
+                value: Popup.CloseOnPressOutside
+            }
             textEntry.icon.source: template.iconSource
             Binding
             {
@@ -864,6 +922,8 @@ Maui.PopupPage
             textEntry.inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
             Component.onCompleted:
             {
+                // The standard Cancel button already closes the editor.
+                standardButton(Dialog.Cancel).clicked.connect(() => conflictDialog.cancelPaste(false))
                 const renameButton = standardButton(Dialog.Ok)
                 renameButton.text = i18nd("mauikitfilebrowsing", "Rename")
                 renameButton.enabled = Qt.binding(() => _renameConflictDialog.nameError.length === 0)
@@ -885,19 +945,24 @@ Maui.PopupPage
                 value: Maui.Style.contentMargins
             }
             property int operationId: -1
-            property string initialName: ""
 
             title: i18nd("mauikitfilebrowsing", "Rename")
             message: i18nd("mauikitfilebrowsing", "Enter a new name for the file.")
             template.iconSource: "edit-rename"
-            textEntry.text: initialName
 
-            onOpened: {}
-            onFinished: (name) =>
+            Shortcut
             {
-                Qt.callLater(() => FB.FileOperation.renameConflict(operationId, name))
+                enabled: _renameConflictDialog.visible && conflictDialog.batchPaste
+                sequence: "Esc"
+                autoRepeat: false
+                onActivated: conflictDialog.cancelPaste()
             }
-            onRejected: { conflictDialog.open() }
+
+            property string submittedName: ""
+            onOpened: console.info("conflict rename", operationId, "click_to_editor_ms", Date.now() - conflictDialog.editorStart)
+            onAboutToHide: conflictDialog.responseStart = Date.now()
+            onFinished: (name) => submittedName = name
+            onClosed: Qt.callLater(control.finishConflictRename, _renameConflictDialog)
         }
     }
 
@@ -912,22 +977,29 @@ Maui.PopupPage
 
         function onOperationsChanged()
         {
+            const start = Date.now()
+            const snapshot = FB.FileOperation.operationSnapshot()
+            const snapshotReady = Date.now()
             if (FB.FileOperation.operationCount === 0)
             {
                 dialogOpenTimer.stop()
-                control.synchronizeConflictDialog()
+                control.synchronizeConflictDialog(snapshot)
                 if (control.visible)
-                {
                     control.close()
-                    return
-                }
-
-                control.synchronizeOperationModels()
+                else
+                    control.synchronizeOperationModels(snapshot)
                 return
             }
 
-            control.synchronizeOperationModels()
-            control.synchronizeConflictDialog()
+            control.synchronizeOperationModels(snapshot)
+            const modelsReady = Date.now()
+            control.synchronizeConflictDialog(snapshot)
+            const end = Date.now()
+            const conflict = conflictDialog.renaming || conflictDialog.visible || conflictDialog.responseStart
+            if (conflictDialog.responseStart || (end - start >= 16 && (conflict || FB.FileOperation.operation === "paste")))
+                console.info(conflict ? "conflict rename" : "paste queue", conflictDialog.operationId, "rows", FB.FileOperation.operationCount,
+                             "snapshot_ms", snapshotReady - start, "models_ms", modelsReady - snapshotReady,
+                             "prompt_sync_ms", end - modelsReady)
             control.lastSummaryText = control.summaryText()
 
             if (!control.visible && dialogOpenTimer.running && control.dialogShouldOpenImmediately())

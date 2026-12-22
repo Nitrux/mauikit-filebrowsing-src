@@ -1,7 +1,9 @@
 #include "fileoperation.h"
+#include "browsingtrace_p.h"
 
 #include <QDir>
 #include <QRegularExpression>
+#include <QScopedValueRollback>
 
 #if defined(Q_OS_UNIX)
 #include <fcntl.h>
@@ -125,7 +127,13 @@ void disableKioUi(KJob *job)
 
 struct FileOperation::Operation
 {
+    bool isPasteMove() const
+    {
+        return kind == QStringLiteral("move") && operation == QStringLiteral("paste");
+    }
+
     int id = 0;
+    int pasteId = 0;
     QString kind;
     QString operation;
     QList<QUrl> urls;
@@ -177,6 +185,15 @@ FileOperation::FileOperation(QObject *parent)
     : QObject(parent)
 {
     s_instance = this;
+#ifdef KIO_AVAILABLE
+    m_pasteNotificationTimer = new QTimer(this);
+    m_pasteNotificationTimer->setSingleShot(true);
+    connect(m_pasteNotificationTimer, &QTimer::timeout, this, [this] {
+        BrowsingTrace::Stage stage("paste queue notification", this, {}, m_operations.size());
+        Q_EMIT operationsChanged();
+        Q_EMIT queueChanged();
+    });
+#endif
 }
 
 FileOperation::~FileOperation()
@@ -218,6 +235,31 @@ bool FileOperation::startMove(const QList<QUrl> &urls, const QUrl &destination, 
     return instance()->enqueueOperation(QStringLiteral("move"), operation, urls, destination);
 }
 
+bool FileOperation::startPasteMoves(const QList<QUrl> &urls, const QUrl &destination)
+{
+    auto *manager = instance();
+    const int pasteId = urls.size() > 1 ? manager->m_nextId : 0;
+    BrowsingTrace::PasteStats stats;
+    QScopedValueRollback<BrowsingTrace::PasteStats *> scope(BrowsingTrace::pasteStats, &stats);
+    const auto start = BrowsingTrace::now();
+    qsizetype processed = 0;
+    bool started = false;
+    for (const QUrl &url : urls)
+    {
+        started = manager->enqueueOperation(QStringLiteral("move"), QStringLiteral("paste"), {url}, destination, pasteId) || started;
+        if (++processed % 100 == 0 || processed == urls.size())
+        {
+            const auto now = BrowsingTrace::now();
+            qInfo() << now << "cut paste" << processed << "of" << urls.size()
+                << "elapsed_ms" << now - start << "conflicts" << stats.conflicts
+                << "scheduling_ms" << stats.schedulingMs << "notifications" << stats.notifications
+                << "notification_ms" << stats.notificationMs << "snapshots" << stats.snapshots
+                << "rows" << stats.rows << "snapshot_ms" << stats.snapshotMs;
+        }
+    }
+    return started;
+}
+
 bool FileOperation::startDelete(const QList<QUrl> &urls)
 {
     return instance()->enqueueOperation(QStringLiteral("delete"), QStringLiteral("delete"), urls, {});
@@ -239,13 +281,14 @@ bool FileOperation::startRestore(const QList<QUrl> &urls)
     return instance()->enqueueOperation(QStringLiteral("restore"), QStringLiteral("restore"), urls, {});
 }
 
-bool FileOperation::enqueueOperation(const QString &kind, const QString &operationName, const QList<QUrl> &urls, const QUrl &destination)
+bool FileOperation::enqueueOperation(const QString &kind, const QString &operationName, const QList<QUrl> &urls, const QUrl &destination, int pasteId)
 {
     if (urls.isEmpty() || ((kind != QStringLiteral("delete") && kind != QStringLiteral("trash") && kind != QStringLiteral("restore")) && destination.isEmpty()))
         return false;
 
 #ifndef KIO_AVAILABLE
     Q_UNUSED(kind)
+    Q_UNUSED(pasteId)
     Q_UNUSED(operationName)
     Q_UNUSED(urls)
     Q_UNUSED(destination)
@@ -272,6 +315,7 @@ bool FileOperation::enqueueOperation(const QString &kind, const QString &operati
 
     auto *operation = new Operation;
     operation->id = m_nextId++;
+    operation->pasteId = pasteId;
     operation->kind = kind;
     operation->operation = operationName;
     operation->urls = urls;
@@ -279,23 +323,35 @@ bool FileOperation::enqueueOperation(const QString &kind, const QString &operati
     operation->destination = destination.isEmpty() ? QString() : displayUrl(destination);
     operation->itemCount = urls.count();
     operation->sourceName = sourceNameForUrls(urls);
+    const auto first = operation->isPasteMove() ? m_operations.size() : 0;
     m_operations.append(operation);
 
-    notifyOperationsChanged();
+    if (BrowsingTrace::pasteStats && !BrowsingTrace::watchingPaste)
+        watchPaste();
+
+    notifyOperationsChanged(operation->isPasteMove());
     Q_EMIT operationAdded(operation->id);
-    startPendingOperations();
+    const auto start = BrowsingTrace::pasteStats ? BrowsingTrace::now() : 0;
+    // Appending a move cannot unblock earlier targets. Fall back to the full
+    // queue if a synchronous signal handler changed the append position.
+    startPendingOperations(m_operations.value(first) == operation ? first : 0);
+    if (auto *stats = BrowsingTrace::pasteStats)
+        stats->schedulingMs += BrowsingTrace::now() - start;
     return true;
 #endif
 }
 
-void FileOperation::startPendingOperations()
+void FileOperation::startPendingOperations(qsizetype first)
 {
-#ifdef KIO_AVAILABLE
+#ifndef KIO_AVAILABLE
+    Q_UNUSED(first)
+#else
     while (true)
     {
         Operation *pending = nullptr;
-        for (auto *operation : std::as_const(m_operations))
+        for (qsizetype i = first; i < m_operations.size(); ++i)
         {
+            auto *operation = m_operations.at(i);
             if (!operation->started && !operation->finished && !operation->conflictPending && !hasActiveConflict(operation))
             {
                 pending = operation;
@@ -312,7 +368,9 @@ void FileOperation::startPendingOperations()
 
         if (pending->conflictPending)
         {
-            notifyOperationsChanged();
+            if (auto *stats = BrowsingTrace::pasteStats)
+                ++stats->conflicts;
+            notifyOperationsChanged(pending->isPasteMove());
             continue;
         }
 
@@ -320,8 +378,9 @@ void FileOperation::startPendingOperations()
         pending->finished = true;
         pending->failed = true;
         pending->errorMessage = errorMessage.isEmpty() ? QStringLiteral("Could not start the operation") : errorMessage;
+        const bool pasteMove = pending->isPasteMove();
         Q_EMIT finished(false, pending->errorMessage);
-        notifyOperationsChanged();
+        notifyOperationsChanged(pasteMove);
     }
 #endif
 }
@@ -409,7 +468,7 @@ bool FileOperation::startOperation(Operation *operation, QString *errorMessage)
 
     operation->job = job;
     operation->started = true;
-    operation->active = true;
+    setOperationActive(operation, true);
     operation->paused = false;
     operation->pauseSupported = true;
     operation->progress = 0;
@@ -417,14 +476,18 @@ bool FileOperation::startOperation(Operation *operation, QString *errorMessage)
     operation->totalBytes = 0;
     operation->speed = 0;
 
+    const bool pasteMove = operation->isPasteMove();
     Q_EMIT started(operation->operation, operation->itemCount, operation->destination);
-    notifyOperationsChanged();
+    notifyOperationsChanged(pasteMove);
 
     if (auto *copyJob = qobject_cast<KIO::CopyJob *>(job))
     {
         QObject::connect(copyJob, &KIO::CopyJob::copyingDone, this, [this, operation](auto *, const QUrl &from, const QUrl &to, const auto &, bool, bool) {
             if (operation->active)
+            {
+                BrowsingTrace::Stage stage("KIO itemFinished", this, {});
                 Q_EMIT itemFinished(operation->operation, displayUrl(from), displayUrl(to));
+            }
         });
     }
 
@@ -446,6 +509,54 @@ bool FileOperation::startOperation(Operation *operation, QString *errorMessage)
 }
 
 #ifdef KIO_AVAILABLE
+void FileOperation::watchPaste()
+{
+    BrowsingTrace::watchingPaste = true;
+    const auto start = BrowsingTrace::now();
+    auto *pulse = new QTimer(this);
+    connect(pulse, &QTimer::timeout, this, [this, pulse, start, last = start, report = start, idleSince = qint64(-1)]() mutable {
+        const auto now = BrowsingTrace::now();
+        const auto gap = now - last;
+        last = now;
+        int active = 0, queued = 0, conflicts = 0, failed = 0;
+        for (const auto *item : std::as_const(m_operations))
+        {
+            if (!item->isPasteMove())
+                continue;
+            if (item->active)
+                ++active;
+            else if (item->conflictPending)
+                ++conflicts;
+            else if (item->failed)
+                ++failed;
+            else if (!item->finished)
+                ++queued;
+        }
+
+        const bool idle = active == 0 && queued == 0;
+        if (gap >= 500 || now - report >= 5000 || (idle && idleSince < 0))
+        {
+            qInfo() << "cut paste" << (idle ? "idle" : "running") << "elapsed_ms" << now - start
+                    << "ui_tick_gap_ms" << gap << "active" << active << "queued" << queued
+                    << "conflicts" << conflicts << "failed" << failed;
+            report = now;
+        }
+
+        // Keep measuring delayed directory updates after the last job returns.
+        if (!idle)
+            idleSince = -1;
+        else if (idleSince < 0)
+            idleSince = now;
+        else if (now - idleSince >= 2000)
+        {
+            BrowsingTrace::watchingPaste = false;
+            pulse->stop();
+            pulse->deleteLater();
+        }
+    });
+    pulse->start(100);
+}
+
 bool FileOperation::checkLocalMoveConflict(Operation *operation)
 {
     if (!operation || operation->kind != QStringLiteral("move") || operation->urls.isEmpty()
@@ -626,7 +737,7 @@ bool FileOperation::startLocalCopy(Operation *operation)
 
     operation->localCopyActive = true;
     operation->started = true;
-    operation->active = true;
+    setOperationActive(operation, true);
     operation->paused = false;
     operation->pauseSupported = true;
 
@@ -829,8 +940,9 @@ void FileOperation::finishKioOperation(Operation *operation, KJob *job)
     if (!operation || !operation->active)
         return;
 
+    BrowsingTrace::Stage stage("KIO result", this, {}, m_operations.size());
     operation->job = nullptr;
-    const bool conflict = operation->kind != QStringLiteral("delete")
+    const bool conflict = !operation->cancelRequested && operation->kind != QStringLiteral("delete")
             && operation->kind != QStringLiteral("trash")
             && operation->kind != QStringLiteral("restore")
             && !operation->overwriteExisting
@@ -838,7 +950,7 @@ void FileOperation::finishKioOperation(Operation *operation, KJob *job)
             && (job->error() == KIO::ERR_FILE_ALREADY_EXIST || job->error() == KIO::ERR_DIR_ALREADY_EXIST);
     if (conflict)
     {
-        operation->active = false;
+        setOperationActive(operation, false);
         operation->started = false;
         operation->paused = false;
         operation->pauseSupported = false;
@@ -860,7 +972,7 @@ void FileOperation::finishKioOperation(Operation *operation, KJob *job)
             operation->conflictDestination = destination;
         }
 
-        notifyOperationsChanged();
+        notifyOperationsChanged(operation->isPasteMove());
         startPendingOperations();
         return;
     }
@@ -884,18 +996,19 @@ void FileOperation::finishOperation(Operation *operation, bool success, const QS
     }
 #endif
 
-    operation->active = false;
+    setOperationActive(operation, false);
     operation->finished = true;
     operation->paused = false;
     operation->pauseSupported = false;
     operation->failed = !success && !operation->cancelRequested;
     operation->errorMessage = operation->failed ? errorMessage : QString();
 
+    const bool pasteMove = operation->isPasteMove();
     const bool remove = success || operation->cancelRequested;
     if (remove)
         removeOperation(operation);
 
-    notifyOperationsChanged();
+    notifyOperationsChanged(pasteMove);
     Q_EMIT finished(success, errorMessage);
     startPendingOperations();
 }
@@ -930,11 +1043,30 @@ void FileOperation::refreshPrimaryOperation()
     setPauseSupported(primary ? primary->pauseSupported : false);
 }
 
-void FileOperation::notifyOperationsChanged()
+void FileOperation::notifyOperationsChanged(bool pasteMove)
 {
+    auto *stats = BrowsingTrace::pasteStats;
+    const auto start = stats ? BrowsingTrace::now() : 0;
     refreshPrimaryOperation();
+#ifdef KIO_AVAILABLE
+    // Keep primary state synchronous, but publish one queue snapshot per burst of paste moves.
+    if (pasteMove && m_operations.size() > 1)
+    {
+        if (!m_pasteNotificationTimer->isActive())
+            m_pasteNotificationTimer->start(0);
+        return;
+    }
+    m_pasteNotificationTimer->stop();
+#else
+    Q_UNUSED(pasteMove)
+#endif
     Q_EMIT operationsChanged();
     Q_EMIT queueChanged();
+    if (stats)
+    {
+        ++stats->notifications;
+        stats->notificationMs += BrowsingTrace::now() - start;
+    }
 }
 
 void FileOperation::removeOperation(Operation *operation)
@@ -1025,34 +1157,59 @@ QList<QUrl> FileOperation::operationTargets(const Operation *operation) const
     return targets;
 }
 
+static QString targetKey(const QUrl &url)
+{
+    return url.isLocalFile() ? QDir::cleanPath(url.toLocalFile()) : url.toString(QUrl::FullyEncoded);
+}
+
+void FileOperation::setOperationActive(Operation *operation, bool active)
+{
+    if (operation->active == active)
+        return;
+
+    // Local copies expose their resolved destinations only while active.
+    if (active)
+        operation->active = true;
+    const auto targets = operationTargets(operation);
+    for (const auto &target : targets)
+    {
+        const QString key = targetKey(target);
+        if (active)
+            ++m_activeTargets[key];
+        else
+        {
+            auto it = m_activeTargets.find(key);
+            if (it != m_activeTargets.end() && --it.value() == 0)
+                m_activeTargets.erase(it);
+        }
+    }
+    operation->active = active;
+}
+
 bool FileOperation::hasActiveConflict(const Operation *operation) const
 {
-    if (!operation)
+    if (m_activeTargets.isEmpty())
         return false;
 
     const auto targets = operationTargets(operation);
-    for (const auto *other : std::as_const(m_operations))
+    for (const auto &target : targets)
     {
-        if (other == operation || !other->active)
-            continue;
+        const QString key = targetKey(target);
+        if (m_activeTargets.contains(key))
+            return true;
 
-        const auto otherTargets = operationTargets(other);
-        for (const QUrl &target : targets)
+        // Only slash boundaries can end an ancestor. All descendants share
+        // one contiguous prefix in the ordered target map.
+        for (qsizetype i = key.indexOf(QLatin1Char('/')); i >= 0; i = key.indexOf(QLatin1Char('/'), i + 1))
         {
-            const QString targetKey = target.isLocalFile()
-                    ? QDir::cleanPath(target.toLocalFile())
-                    : target.toString(QUrl::FullyEncoded);
-            for (const QUrl &otherTarget : otherTargets)
-            {
-                const QString otherKey = otherTarget.isLocalFile()
-                        ? QDir::cleanPath(otherTarget.toLocalFile())
-                        : otherTarget.toString(QUrl::FullyEncoded);
-                if (targetKey == otherKey
-                        || targetKey.startsWith(otherKey + QLatin1Char('/'))
-                        || otherKey.startsWith(targetKey + QLatin1Char('/')))
-                    return true;
-            }
+            if (m_activeTargets.contains(key.left(i)))
+                return true;
         }
+
+        const QString prefix = key + QLatin1Char('/');
+        const auto it = m_activeTargets.lowerBound(prefix);
+        if (it != m_activeTargets.cend() && it.key().startsWith(prefix))
+            return true;
     }
     return false;
 }
@@ -1168,11 +1325,61 @@ int FileOperation::operationCount() const
     return m_operations.size();
 }
 
+QVariantMap FileOperation::operationSnapshot() const
+{
+    auto *stats = BrowsingTrace::pasteStats;
+    const auto start = stats ? BrowsingTrace::now() : 0;
+    // Only instantiated delegates need full operation maps.
+    QVariantList activeIds, waitingIds, failedIds;
+    QVariantMap conflict;
+    int maxItems = 0;
+    qulonglong maxBytes = 0;
+    for (const auto *operation : m_operations)
+    {
+        (operation->active ? activeIds : waitingIds).append(operation->id);
+        if (operation->failed)
+            failedIds.append(operation->id);
+        if (operation->conflictPending && conflict.isEmpty())
+        {
+            conflict = operationMap(operation);
+            conflict.insert(QStringLiteral("batchPaste"), operation->pasteId != 0);
+        }
+        maxItems = qMax(maxItems, operation->itemCount);
+        maxBytes = qMax(maxBytes, operation->totalBytes);
+    }
+
+    if (stats)
+    {
+        ++stats->snapshots;
+        stats->rows += m_operations.size();
+        stats->snapshotMs += BrowsingTrace::now() - start;
+    }
+    return {{QStringLiteral("activeIds"), activeIds},
+            {QStringLiteral("waitingIds"), waitingIds},
+            {QStringLiteral("failedIds"), failedIds},
+            {QStringLiteral("conflict"), conflict},
+            {QStringLiteral("maxItems"), maxItems},
+            {QStringLiteral("maxBytes"), maxBytes}};
+}
+
+QVariantMap FileOperation::operationById(int id) const
+{
+    return operationMap(findOperation(id));
+}
+
 QVariantList FileOperation::operations() const
 {
+    auto *stats = BrowsingTrace::pasteStats;
+    const auto start = stats ? BrowsingTrace::now() : 0;
     QVariantList result;
     for (const auto *operation : m_operations)
         result.append(operationMap(operation));
+    if (stats)
+    {
+        ++stats->snapshots;
+        stats->rows += result.size();
+        stats->snapshotMs += BrowsingTrace::now() - start;
+    }
     return result;
 }
 
@@ -1242,19 +1449,37 @@ void FileOperation::clearOperation(int id)
 
 void FileOperation::cancelAll()
 {
+    cancelOperations(0);
+}
+
+void FileOperation::cancelPaste(int operationId)
+{
+    const auto *operation = findOperation(operationId);
+    if (operation && operation->conflictPending && operation->pasteId != 0)
+        cancelOperations(operation->pasteId);
+}
+
+void FileOperation::cancelOperations(int pasteId)
+{
+    // Killing a job can synchronously start queued work. Remove waiting items first.
     QList<int> activeOperationIds;
-    for (const auto *operation : std::as_const(m_operations))
+    const auto previousCount = m_operations.size();
+    for (qsizetype i = previousCount; i > 0; --i)
     {
+        auto *operation = m_operations.at(i - 1);
+        if (operation->finished || (pasteId != 0 && operation->pasteId != pasteId))
+            continue;
         if (operation->active)
-            activeOperationIds.append(operation->id);
+            activeOperationIds.prepend(operation->id);
+        else
+            removeOperation(operation);
     }
 
+    if (m_operations.size() != previousCount)
+        notifyOperationsChanged();
+
     for (const int id : std::as_const(activeOperationIds))
-    {
-        const Operation *operation = findOperation(id);
-        if (operation && operation->active)
-            cancelOperation(id);
-    }
+        cancelOperation(id);
 }
 
 bool FileOperation::pause()
@@ -1473,7 +1698,7 @@ void FileOperation::onPercent(KJob *job, unsigned long percent)
         if (operation->job == job)
         {
             operation->progress = static_cast<int>(percent);
-            notifyOperationsChanged();
+            notifyOperationsChanged(operation->isPasteMove());
             return;
         }
     }
@@ -1488,7 +1713,7 @@ void FileOperation::onProcessedSize(KJob *job, qulonglong size)
             operation->processedBytes = size;
             if (operation->totalBytes > 0)
                 operation->progress = static_cast<int>((static_cast<double>(size) / static_cast<double>(operation->totalBytes)) * 100.0);
-            notifyOperationsChanged();
+            notifyOperationsChanged(operation->isPasteMove());
             return;
         }
     }
@@ -1503,7 +1728,7 @@ void FileOperation::onTotalSize(KJob *job, qulonglong size)
             operation->totalBytes = size;
             if (size > 0)
                 operation->progress = static_cast<int>((static_cast<double>(operation->processedBytes) / static_cast<double>(size)) * 100.0);
-            notifyOperationsChanged();
+            notifyOperationsChanged(operation->isPasteMove());
             return;
         }
     }
@@ -1516,7 +1741,7 @@ void FileOperation::onSpeed(KJob *job, unsigned long speed)
         if (operation->job == job)
         {
             operation->speed = speed;
-            notifyOperationsChanged();
+            notifyOperationsChanged(operation->isPasteMove());
             return;
         }
     }
