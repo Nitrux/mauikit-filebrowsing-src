@@ -102,6 +102,7 @@ Q_SIGNALS:
     void started(const QString &operation, int itemCount, const QString &destination);
     void operationAdded(int id);
     void itemFinished(const QString &operation, const QString &source, const QString &destination);
+    void pasteMoveFinished(const QUrl &source);
     void finished(bool success, const QString &errorMessage);
     void operationsChanged();
     void queueChanged();

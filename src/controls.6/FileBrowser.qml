@@ -1427,6 +1427,27 @@ Maui.Page
             {
                 id: _searchBrowser
                 property alias browser : _searchBrowser
+                property string searchQuery
+
+                Connections
+                {
+                    target: FB.FileOperation
+
+                    function onPasteMoveFinished(source)
+                    {
+                        const rootPath = String(_searchBrowser.currentFMList.path)
+                        if (String(source).startsWith(rootPath.endsWith("/") ? rootPath : rootPath + "/"))
+                            _refreshSearch.restart()
+                    }
+                }
+
+                Timer
+                {
+                    id: _refreshSearch
+                    interval: 200
+                    onTriggered: _searchBrowser.currentFMList.search(_searchBrowser.searchQuery, true)
+                }
+
                 selectionBar: control.selectionBar
                 readOnly: true
                 path: control.currentPath
@@ -1854,6 +1875,7 @@ Maui.Page
         _searchField.text = query
 
         _stackView.currentItem.title = i18nd("mauikitfilebrowsing", "Search: %1", query)
+        _stackView.currentItem.searchQuery = query
         _stackView.currentItem.currentFMList.search(query, true)
 
         _stackView.currentItem.forceActiveFocus()

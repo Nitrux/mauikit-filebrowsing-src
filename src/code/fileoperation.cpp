@@ -1004,6 +1004,11 @@ void FileOperation::finishOperation(Operation *operation, bool success, const QS
     operation->errorMessage = operation->failed ? errorMessage : QString();
 
     const bool pasteMove = operation->isPasteMove();
+    if (success && pasteMove)
+    {
+        for (const auto &source : std::as_const(operation->urls))
+            Q_EMIT pasteMoveFinished(source);
+    }
     const bool remove = success || operation->cancelRequested;
     if (remove)
         removeOperation(operation);
