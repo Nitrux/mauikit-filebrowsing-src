@@ -551,6 +551,7 @@ Maui.PopupPage
             footer: Maui.SelectionBar
             {
                 id: _selectionBar
+                visible: _selectionBar.count > 0
                 showSingleItemCount: true
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: parent ? Math.min(parent.width, implicitWidth) : implicitWidth

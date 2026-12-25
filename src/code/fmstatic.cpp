@@ -435,12 +435,11 @@ bool FMStatic::createFile(const QUrl &path, const QString &name)
 {
     QFile file(path.toLocalFile() + QStringLiteral("/") + name);
 
-    if (file.open(QIODevice::ReadWrite)) {
-        file.close();
-        return true;
+    if (file.open(QIODevice::ReadWrite | QIODevice::NewOnly)) {
+        return file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
     }
 
-    return false;
+    return file.open(QIODevice::ReadWrite | QIODevice::ExistingOnly);
 }
 
 bool FMStatic::createSymlink(const QUrl &path, const QUrl &where)
