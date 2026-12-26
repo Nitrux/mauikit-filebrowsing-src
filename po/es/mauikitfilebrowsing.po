@@ -1450,3 +1450,19 @@ msgstr "«%1» es demasiado grande para la papelera. ¿Desea eliminarlo permanen
 #, kde-format
 msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
 msgstr "Uno o más elementos seleccionados son demasiado grandes para la papelera. ¿Desea eliminar permanentemente los %1 elementos seleccionados en su lugar? Esta acción no se puede deshacer."
+
+#: src/controls.6/FileBrowser.qml:536
+msgid "Restore"
+msgstr "Restaurar"
+
+#: src/controls.6/FileOperationDialog.qml:256
+#, kde-format
+msgid "Restoring “%1”"
+msgstr "Restaurando «%1»"
+
+#: src/controls.6/FileOperationDialog.qml:272
+#, kde-format
+msgid "Restoring %1 item"
+msgid_plural "Restoring %1 items"
+msgstr[0] "Restaurando %1 elemento"
+msgstr[1] "Restaurando %1 elementos"

@@ -873,3 +873,19 @@ msgstr ""
 #, kde-format
 msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
 msgstr ""
+
+#: src/controls.6/FileBrowser.qml:536
+msgid "Restore"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:256
+#, kde-format
+msgid "Restoring “%1”"
+msgstr ""
+
+#: src/controls.6/FileOperationDialog.qml:272
+#, kde-format
+msgid "Restoring %1 item"
+msgid_plural "Restoring %1 items"
+msgstr[0] ""
+msgstr[1] ""

@@ -35,6 +35,7 @@ Item
 
     property bool selectionMode: false
     property var selectionBar: null
+    property bool showThumbnails: true
     property bool showHiddenFiles: false
     property bool foldersFirst: true
     property int sortBy: FB.FMList.LABEL
@@ -110,7 +111,7 @@ Item
 
     function imageFor(item)
     {
-        if (!control.visible || !control.enabled)
+        if (!control.showThumbnails || !control.visible || !control.enabled)
             return ""
         const mime = String(item && item.mime || "")
         const thumbnail = String(item && item.thumbnail || "")
@@ -532,7 +533,7 @@ Item
                     tooltipText: model.path
                     checkable: control.selectionMode || checked
                     checked: control.selectionBar ? control.selectionBar.contains(model.path) : false
-                    draggable: true
+                    draggable: !FB.FM.isPrivateLocation(model.path, true)
 
                     template.iconContainer.opacity: model.hidden == "true" ? 0.5 : 1
 

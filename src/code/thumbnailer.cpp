@@ -151,6 +151,11 @@ public:
             revision = query.queryItemValue(QStringLiteral("revision"));
             sourceId = query.queryItemValue(QStringLiteral("url"), QUrl::FullyDecoded);
         }
+        const auto url = sourceId.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(sourceId) : QUrl(sourceId);
+        if (FMStatic::isPrivateLocation(url, true)) {
+            response->complete(QImage());
+            return;
+        }
         const QString key = (preview ? QStringLiteral("preview/") : QString()) + sourceId + QLatin1Char('|') + QString::number(size.width())
             + QLatin1Char('x') + QString::number(size.height())
             + QLatin1Char('|') + QString::number(qApp->devicePixelRatio())

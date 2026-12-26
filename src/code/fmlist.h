@@ -149,6 +149,13 @@ struct FILEBROWSING_EXPORT NavHistory {
         return this->prev_history.last();
     }
 
+    void forgetLocation(const QUrl &root)
+    {
+        const auto match = [&root](const QUrl &url) { return url == root || root.isParentOf(url); };
+        prev_history.removeIf(match);
+        post_history.removeIf(match);
+    }
+
 private:
     QVector<QUrl> prev_history;
     QVector<QUrl> post_history;
@@ -491,6 +498,7 @@ private:
     bool m_autoLoad = true;
     bool m_active = true;
     QUrl m_listingPath;
+    quint64 m_privateGeneration = 0;
     FMH::MODEL_LIST m_refreshContent;
     bool m_collectingRefresh = false;
     bool m_listingComplete = false;
@@ -623,6 +631,11 @@ public Q_SLOTS:
      * @return the path URL location
      */
     const QUrl previousPath();
+
+    Q_INVOKABLE void forgetLocation(const QUrl &root)
+    {
+        m_navHistory.forgetLocation(root);
+    }
 
     Q_INVOKABLE void navigateBack();
 

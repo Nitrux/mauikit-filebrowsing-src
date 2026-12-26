@@ -165,6 +165,7 @@ Maui.AltBrowser
         currentPath: control.path
         selectionMode: control.selectionMode
         selectionBar: control.selectionBar
+        showThumbnails: settings.showThumbnails
         showHiddenFiles: settings.showHiddenFiles
         foldersFirst: settings.foldersFirst
         sortBy: _commonFMList.sortBy
@@ -182,6 +183,8 @@ Maui.AltBrowser
         onFileRequested: (path) => control.fileRequested(path)
         onContentDropped: (drop, target) =>
         {
+            if (Array.from(drop.urls).some(url => FB.FM.isPrivateLocation(url, true)))
+                return
             _dropMenu.urls = drop.urls.join(",")
             _dropMenu.target = target
             _dropMenu.show()
@@ -394,7 +397,7 @@ Maui.AltBrowser
         property string urls
         property url target
         readonly property bool targetIsDirectory: FB.FM.isDir(target)
-        readonly property bool canMerge: !targetIsDirectory && !control.readOnly
+        readonly property bool canMerge: !targetIsDirectory && !control.readOnly && !FB.FM.isPrivateLocation(target, true)
         readonly property bool canTransfer: targetIsDirectory && !control.readOnly
 
         MenuItem
@@ -682,7 +685,8 @@ Maui.AltBrowser
 
         checked: selectionBar ? selectionBar.contains(model.path) : false
         template.iconContainer.opacity: model.hidden == "true" ? 0.5 : 1
-        draggable: true
+        draggable: !FB.FM.isPrivateLocation(model.path, true)
+                   && (!selectionBar || selectionBar.dragEnabled || !selectionBar.contains(model.path))
 
         Image
         {
@@ -698,7 +702,7 @@ Maui.AltBrowser
         }
 
         Drag.keys: ["text/uri-list"]
-        Drag.mimeData: (delegate.mouseArea.pressed || delegate.Drag.active) ? {
+        Drag.mimeData: delegate.draggable && (delegate.mouseArea.pressed || delegate.Drag.active) ? {
             "text/uri-list": filterSelection(control.path, model.path)
         } : {}
 
@@ -795,6 +799,8 @@ Maui.AltBrowser
 
         onContentDropped: function(drop)
         {
+            if (Array.from(drop.urls).some(url => FB.FM.isPrivateLocation(url, true)))
+                return
             _dropMenu.urls = drop.urls.join(",")
             _dropMenu.target = model.path
             _dropMenu.show()
@@ -894,7 +900,8 @@ Maui.AltBrowser
             contentItem.z: checked ? 1 : 0
             checkable: control.selectionMode || checked
             checked: (selectionBar ? selectionBar.contains(model.path) : false)
-            draggable: true
+            draggable: !FB.FM.isPrivateLocation(model.path, true)
+                       && (!selectionBar || selectionBar.dragEnabled || !selectionBar.contains(model.path))
             template.iconContainer.opacity: model.hidden == "true" ? 0.5 : 1
 
             Image
@@ -911,7 +918,7 @@ Maui.AltBrowser
             }
 
             Drag.keys: ["text/uri-list"]
-            Drag.mimeData: (delegate.mouseArea.pressed || delegate.Drag.active) ? {
+            Drag.mimeData: delegate.draggable && (delegate.mouseArea.pressed || delegate.Drag.active) ? {
                 "text/uri-list": filterSelection(control.path, model.path)
             } : {}
 
@@ -1004,6 +1011,8 @@ Maui.AltBrowser
 
             onContentDropped: function(drop)
             {
+                if (Array.from(drop.urls).some(url => FB.FM.isPrivateLocation(url, true)))
+                    return
                 _dropMenu.urls = drop.urls.join(",")
                 _dropMenu.target = model.path
                 _dropMenu.show()

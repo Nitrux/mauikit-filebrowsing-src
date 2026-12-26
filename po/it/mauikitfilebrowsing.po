@@ -1440,3 +1440,19 @@ msgstr "«%1» è troppo grande per il cestino. Vuoi invece eliminarlo definitiv
 #, kde-format
 msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
 msgstr "Uno o più elementi selezionati sono troppo grandi per il cestino. Vuoi invece eliminare definitivamente tutti i %1 elementi selezionati? Questa azione non può essere annullata."
+
+#: src/controls.6/FileBrowser.qml:536
+msgid "Restore"
+msgstr "Ripristina"
+
+#: src/controls.6/FileOperationDialog.qml:256
+#, kde-format
+msgid "Restoring “%1”"
+msgstr "Ripristino di «%1»"
+
+#: src/controls.6/FileOperationDialog.qml:272
+#, kde-format
+msgid "Restoring %1 item"
+msgid_plural "Restoring %1 items"
+msgstr[0] "Ripristino di %1 elemento"
+msgstr[1] "Ripristino di %1 elementi"

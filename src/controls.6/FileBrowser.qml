@@ -393,6 +393,9 @@ Maui.Page
      */
     signal fileRequested(string path)
 
+    property var fileOpenHandler: null
+    property var moveHandler: null
+
     /**
      * @brief Emitted when an item has been right clicked. On mobile devices this is translated from a long press and release.
      * @param index the index position of the item
@@ -1313,7 +1316,8 @@ Maui.Page
             onTriggered:
             {
                 const urls = _dropMenu.urls.split(",")
-                control.currentFMList.cutInto(urls)
+                if (!control.moveHandler || !control.moveHandler(urls, control.currentPath))
+                    control.currentFMList.cutInto(urls)
             }
         }
 
@@ -1372,7 +1376,7 @@ Maui.Page
 
             onDropped: (drop) =>
                        {
-                           if(drop.hasUrls)
+                           if(drop.hasUrls && !Array.from(drop.urls).some(url => FB.FM.isPrivateLocation(url, true)))
                            {
                                _dropMenu.urls = drop.urls.join(",")
                                _dropMenu.show()
@@ -1464,6 +1468,7 @@ Maui.Page
 
                 currentFMList.autoLoad: false
                 settings.viewType: control.settings.viewType
+                settings.showThumbnails: control.settings.showThumbnails
                 settings.sortBy: control.settings.sortBy
                 settings.showHiddenFiles: control.settings.showHiddenFiles
                 settings.group: control.settings.group
@@ -1483,6 +1488,9 @@ Maui.Page
      **/
     function copy(urls)
     {
+        if (Array.from(urls).some(url => FB.FM.isPrivateLocation(url, true)))
+            return
+
         if(urls.length <= 0)
         {
             return
@@ -1497,6 +1505,9 @@ Maui.Page
      **/
     function cut(urls)
     {
+        if (Array.from(urls).some(url => FB.FM.isPrivateLocation(url, true)))
+            return
+
         if(control.readOnly)
             return
 
@@ -1520,6 +1531,10 @@ Maui.Page
         const start = Date.now()
         const clipboard = Maui.Handy.getClipboard()
         const urls = clipboard.urls || []
+        if (Array.from(urls).some(url => FB.FM.isPrivateLocation(url, true)))
+            return
+        if (clipboard.cut && control.moveHandler && control.moveHandler(urls, control.currentPath))
+            return
         const trackPaste = urls.length > 0 && !FB.FileOperation.running
 
         _pasteSelection.batchMove = clipboard.cut === true && urls.length > 1
@@ -1644,7 +1659,10 @@ Maui.Page
      **/
     function openFile(path)
     {
-        FB.FM.openUrl(path)
+        if (control.fileOpenHandler)
+            control.fileOpenHandler(path)
+        else
+            FB.FM.openUrl(path)
     }
 
     /**

@@ -6,11 +6,13 @@
 #include "thumbnailer.h"
 
 #include <QDesktopServices>
+#include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QDateTime>
 #include <QDebug>
 #include <QSettings>
+#include <QReadWriteLock>
 
 #include <KLocalizedString>
 
@@ -70,6 +72,63 @@ QString FMStatic::PathTypeLabel(const FMStatic::PATHTYPE_KEY& key)
 }
 
 
+namespace
+{
+QReadWriteLock privateLocationLock;
+QString privateLocation;
+FMStatic::PrivateHandler privateHandler;
+}
+
+void FMStatic::setPrivateHandler(PrivateHandler handler)
+{
+    QWriteLocker lock(&privateLocationLock);
+    privateHandler = std::move(handler);
+}
+
+QVariantMap FMStatic::privateRequest(const QString &operation, const QUrl &url, const QVariant &argument)
+{
+    if (!isPrivateLocation(url))
+        return {};
+    QReadLocker lock(&privateLocationLock);
+    return privateHandler ? privateHandler(operation, url, argument) : QVariantMap();
+}
+
+FMH::MODEL_LIST FMStatic::privateItems(const QUrl &url, bool hidden, bool onlyDirs, const QStringList &filters)
+{
+    FMH::MODEL_LIST items;
+    const auto entries = privateRequest(QStringLiteral("list"), url).value(QStringLiteral("items")).toList();
+    for (const auto &entry : entries) {
+        const auto map = entry.toMap();
+        if (!hidden && map.value(QStringLiteral("hidden")).toBool())
+            continue;
+        if (!map.value(QStringLiteral("isdir")).toBool() && (onlyDirs || (!filters.isEmpty()
+            && !QDir::match(filters, map.value(QStringLiteral("name")).toString()))))
+            continue;
+        items.append(FMH::toModel(map));
+    }
+    return items;
+}
+
+void FMStatic::setPrivateLocation(const QUrl &root)
+{
+    QWriteLocker lock(&privateLocationLock);
+    privateLocation = root.isLocalFile() ? QDir::cleanPath(root.toLocalFile()) : QString();
+}
+
+bool FMStatic::isPrivateLocation(const QUrl &url, bool resolveLinks)
+{
+    if (!url.isLocalFile())
+        return false;
+    QReadLocker lock(&privateLocationLock);
+    if (privateLocation.isEmpty())
+        return false;
+    const auto path = QDir::cleanPath(url.toLocalFile());
+    const auto matches = [](const QString &candidate) {
+        return candidate == privateLocation || candidate.startsWith(privateLocation + QLatin1Char('/'));
+    };
+    return matches(path) || (resolveLinks && matches(QFileInfo(path).canonicalFilePath()));
+}
+
 FMStatic::FMStatic(QObject *parent)
     : QObject(parent)
 {}
@@ -98,6 +157,20 @@ FMH::MODEL_LIST FMStatic::getDefaultPaths()
 
 FMH::MODEL_LIST FMStatic::search(const QString &query, const QUrl &path, const bool &hidden, const bool &onlyDirs, const QStringList &filters, const std::function<bool()> &isCanceled)
 {
+    if (isPrivateLocation(path)) {
+        FMH::MODEL_LIST matches;
+        QList<QUrl> pending {path};
+        while (!pending.isEmpty() && !(isCanceled && isCanceled())) {
+            const auto entries = privateItems(pending.takeLast(), hidden, onlyDirs, filters);
+            for (const auto &entry : entries) {
+                if (entry.value(FMH::MODEL_KEY::IS_DIR) == QStringLiteral("true"))
+                    pending.append(QUrl(entry.value(FMH::MODEL_KEY::PATH)));
+                if (entry.value(FMH::MODEL_KEY::NAME).contains(query, Qt::CaseInsensitive))
+                    matches.append(entry);
+            }
+        }
+        return matches;
+    }
     FMH::MODEL_LIST content;
 
     if (!path.isLocalFile()) {
@@ -124,7 +197,7 @@ FMH::MODEL_LIST FMStatic::search(const QString &query, const QUrl &path, const b
             }
         }
     } else
-        qWarning() << "Search path does not exists" << path;
+        qWarning() << "Search path does not exists" << BrowsingTrace::location(path);
 
     return content;
 }
@@ -159,6 +232,8 @@ QUrl FMStatic::parentDir(const QUrl &path)
 
 bool FMStatic::isDir(const QUrl &path)
 {
+    if (isPrivateLocation(path))
+        return privateRequest(QStringLiteral("stat"), path).value(QStringLiteral("item")).toMap().value(QStringLiteral("isdir")).toBool();
     if (!path.isLocalFile()) {
         //         qWarning() << "URL recived is not a local file. FM::isDir" << path;
         return false;
@@ -175,6 +250,8 @@ bool FMStatic::isCloud(const QUrl &path)
 
 bool FMStatic::fileExists(const QUrl &path)
 {
+    if (isPrivateLocation(path))
+        return !privateRequest(QStringLiteral("stat"), path).isEmpty();
     return FMH::fileExists(path);
 }
 
@@ -236,6 +313,8 @@ static bool copyRecursively(QString sourceFolder, QString destFolder)
 
 bool FMStatic::copy(const QList<QUrl> &urls, const QUrl &destinationDir)
 {
+    if (isPrivateLocation(destinationDir))
+        return paste(urls, destinationDir, false);
 #ifdef KIO_AVAILABLE
     return FileOperation::startCopy(urls, destinationDir);
 #else
@@ -265,6 +344,9 @@ bool FMStatic::copy(const QList<QUrl> &urls, const QUrl &destinationDir)
 
 bool FMStatic::paste(const QList<QUrl> &urls, const QUrl &destinationDir, bool cut)
 {
+    if (isPrivateLocation(destinationDir))
+        return !privateRequest(cut ? QStringLiteral("move") : QStringLiteral("copy"), destinationDir,
+                               QVariant::fromValue(urls)).isEmpty();
 #ifdef KIO_AVAILABLE
     if (cut)
         return FileOperation::startPasteMoves(urls, destinationDir);
@@ -280,6 +362,8 @@ bool FMStatic::paste(const QList<QUrl> &urls, const QUrl &destinationDir, bool c
 
 bool FMStatic::group(const QList<QUrl>& urls, const QUrl& destinationDir, const QString &name)
 {
+    if (isPrivateLocation(destinationDir))
+        return false;
 
     if(!FMStatic::fileExists(QUrl(destinationDir.toString() + QStringLiteral("/") + name)))
     {
@@ -292,6 +376,8 @@ bool FMStatic::group(const QList<QUrl>& urls, const QUrl& destinationDir, const 
 
 bool FMStatic::cut(const QList<QUrl> &urls, const QUrl &where)
 {
+    if (isPrivateLocation(where))
+        return paste(urls, where, true);
     return FMStatic::cut(urls, where, QString());
 }
 
@@ -334,6 +420,17 @@ bool FMStatic::cut(const QList<QUrl> &urls, const QUrl &where, const QString &na
 
 bool FMStatic::removeFiles(const QList<QUrl> &urls)
 {
+    for (const auto &url : urls) {
+        if (!isPrivateLocation(url))
+            continue;
+        for (const auto &item : urls)
+            if (!isPrivateLocation(item))
+                return false;
+        for (const auto &item : urls)
+            if (privateRequest(QStringLiteral("remove"), item).isEmpty())
+                return false;
+        return true;
+    }
     for (const auto &url : std::as_const(urls)) {
         Tagging::getInstance()->removeUrl(url.toString());
     }
@@ -405,6 +502,8 @@ bool FMStatic::removeDir(const QUrl &path)
 
 bool FMStatic::rename(const QUrl &url, const QString &name)
 {
+    if (isPrivateLocation(url))
+        return !privateRequest(QStringLiteral("rename"), url, name).isEmpty();
     const auto parent = QUrl(url.toString().left(url.toString().lastIndexOf(QStringLiteral("/"))));
     const auto destination = QUrl(parent.toString() + QStringLiteral("/") + name);
 
@@ -421,6 +520,8 @@ bool FMStatic::rename(const QUrl &url, const QString &name)
 
 bool FMStatic::createDir(const QUrl &path, const QString &name)
 {
+    if (isPrivateLocation(path))
+        return !privateRequest(QStringLiteral("mkdir"), path, name).isEmpty();
 #ifdef KIO_AVAILABLE
     auto job = KIO::mkdir(name.isEmpty() ? path : QUrl(path.toString() + QStringLiteral("/") + name));
     disableKioUi(job);
@@ -433,6 +534,8 @@ bool FMStatic::createDir(const QUrl &path, const QString &name)
 
 bool FMStatic::createFile(const QUrl &path, const QString &name)
 {
+    if (isPrivateLocation(path))
+        return !privateRequest(QStringLiteral("create"), path, name).isEmpty();
     QFile file(path.toLocalFile() + QStringLiteral("/") + name);
 
     if (file.open(QIODevice::ReadWrite | QIODevice::NewOnly)) {
@@ -444,6 +547,8 @@ bool FMStatic::createFile(const QUrl &path, const QString &name)
 
 bool FMStatic::createSymlink(const QUrl &path, const QUrl &where)
 {
+    if (isPrivateLocation(where))
+        return false;
 #ifdef KIO_AVAILABLE
     const auto job = KIO::link({path}, where);
     disableKioUi(job);
@@ -456,6 +561,8 @@ bool FMStatic::createSymlink(const QUrl &path, const QUrl &where)
 
 void FMStatic::openUrl(const QUrl &url)
 {
+    if (isPrivateLocation(url, true))
+        return;
 #ifdef KIO_AVAILABLE
     KIO::OpenUrlJob *job = new KIO::OpenUrlJob(url);
     job->setRunExecutables(true);
@@ -568,6 +675,8 @@ const QString FMStatic::getMime(const QUrl &path)
 
 static const QUrl thumbnailUrl(const QUrl &url, const QString &mimetype, const QString &revision = QString())
 {
+    if (FMStatic::isPrivateLocation(url))
+        return {};
 #ifdef KIO_AVAILABLE
     if (FMStatic::checkFileType(FMStatic::FILTER_TYPE::FONT, mimetype) || FMStatic::checkFileType(FMStatic::FILTER_TYPE::TEXT, mimetype) || FMStatic::checkFileType(FMStatic::FILTER_TYPE::AUDIO, mimetype) || FMStatic::checkFileType(FMStatic::FILTER_TYPE::DOCUMENT, mimetype) || FMStatic::checkFileType(FMStatic::FILTER_TYPE::VIDEO, mimetype) || FMStatic::checkFileType(FMStatic::FILTER_TYPE::IMAGE, mimetype)) {
         if (!revision.isEmpty())
@@ -634,6 +743,8 @@ const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile, bool countDirecto
 
         const FMH::MODEL FMStatic::getFileInfoModel(const QUrl &path, bool countDirectory)
         {
+            if (isPrivateLocation(path))
+                return FMH::toModel(privateRequest(QStringLiteral("stat"), path).value(QStringLiteral("item")).toMap());
             FMH::MODEL res;
 #ifdef KIO_AVAILABLE
             res = FMStatic::getFileInfo(KFileItem(path, KFileItem::MimeTypeDetermination::NormalMimeTypeDetermination), countDirectory);

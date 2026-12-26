@@ -574,6 +574,25 @@ void FMList::setList()
         break; // ASYNC
 
     default: {
+        if (FMStatic::isPrivateLocation(path)) {
+            const auto types = FMStatic::FILTER_LIST[static_cast<FMStatic::FILTER_TYPE>(filterType)];
+            const auto patterns = m_mergeFilters ? filters + types : (filters.isEmpty() ? types : filters);
+            const auto requested = path;
+            const auto generation = ++m_privateGeneration;
+            auto *watcher = new QFutureWatcher<FMH::MODEL_LIST>(this);
+            connect(watcher, &QFutureWatcher<FMH::MODEL_LIST>::finished, this, [this, watcher, requested, generation] {
+                watcher->deleteLater();
+                if (!m_active || path != requested || generation != m_privateGeneration)
+                    return;
+                m_collectingRefresh = false;
+                m_listingComplete = true;
+                assignList(watcher->result());
+            });
+            watcher->setFuture(QtConcurrent::run([requested, showHidden = hidden, dirs = onlyDirs, patterns] {
+                return FMStatic::privateItems(requested, showHidden, dirs, patterns);
+            }));
+            break;
+        }
         const bool exists = this->path.isLocalFile() ? FMH::fileExists(this->path) : true;
         if (!exists)
         {
@@ -1068,7 +1087,7 @@ void FMList::paste()
     const auto pasteStart = BrowsingTrace::now();
     if(m_readOnly)
     {
-        qWarning() << "FMList::paste aborted because destination is read-only" << this->path;
+        qWarning() << "FMList::paste aborted because destination is read-only" << BrowsingTrace::location(this->path);
         return;
     }
 
@@ -1082,6 +1101,11 @@ void FMList::paste()
 
     const auto urls = clipboardUrls(mimeData);
     const auto cut = clipboardCutOperation(mimeData);
+    if (FMStatic::isPrivateLocation(path)) {
+        if (!urls.isEmpty())
+            FMStatic::paste(urls, path, cut);
+        return;
+    }
 
     if (mimeData->hasImage())
     {
@@ -1148,7 +1172,7 @@ void FMList::copyInto(const QStringList &urls)
 {
     if(m_readOnly)
     {
-        qWarning() << "FMList::copyInto aborted because destination is read-only" << this->path;
+        qWarning() << "FMList::copyInto aborted because destination is read-only" << BrowsingTrace::location(this->path);
         return;
     }
 
@@ -1159,7 +1183,7 @@ void FMList::cutInto(const QStringList &urls)
 {
     if(m_readOnly)
     {
-        qWarning() << "FMList::cutInto aborted because destination is read-only" << this->path;
+        qWarning() << "FMList::cutInto aborted because destination is read-only" << BrowsingTrace::location(this->path);
         return;
     }
 
@@ -1173,7 +1197,7 @@ void FMList::setDirIcon(const int &index, const QString &iconName)
 
     const auto path = QUrl(this->list.at(index)[FMH::MODEL_KEY::PATH]);
 
-    if (!FMStatic::isDir(path))
+    if (FMStatic::isPrivateLocation(path) || !FMStatic::isDir(path))
         return;
 
     FMStatic::setDirConf(QUrl(path.toString() + QStringLiteral("/.directory")), QStringLiteral("Desktop Entry"), QStringLiteral("Icon"), iconName);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "fmstatic.h"
 #include <QDebug>
 #include <QElapsedTimer>
 #include <QLoggingCategory>
@@ -25,6 +26,8 @@ inline qint64 now()
 
 inline QString location(const QUrl &url)
 {
+    if (FMStatic::isPrivateLocation(url))
+        return QStringLiteral("[private]");
     return url.toString(QUrl::RemoveUserInfo | QUrl::RemoveQuery | QUrl::RemoveFragment);
 }
 

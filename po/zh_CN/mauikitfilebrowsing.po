@@ -1616,3 +1616,18 @@ msgstr "“%1”太大，无法移入回收站。是否改为永久删除？此�
 #, kde-format
 msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
 msgstr "一个或多个所选项目太大，无法移入回收站。是否改为永久删除全部 %1 个所选项目？此操作无法撤销。"
+
+#: src/controls.6/FileBrowser.qml:536
+msgid "Restore"
+msgstr "还原"
+
+#: src/controls.6/FileOperationDialog.qml:256
+#, kde-format
+msgid "Restoring “%1”"
+msgstr "正在还原“%1”"
+
+#: src/controls.6/FileOperationDialog.qml:272
+#, kde-format
+msgid "Restoring %1 item"
+msgid_plural "Restoring %1 items"
+msgstr[0] "正在还原 %1 个项目"

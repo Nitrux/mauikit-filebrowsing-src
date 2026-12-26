@@ -52,6 +52,7 @@ class FILEBROWSING_EXPORT PlacesList : public MauiList
      * @endcode
      */
     Q_PROPERTY(QVariantList groups READ getGroups WRITE setGroups NOTIFY groupsChanged)
+    Q_PROPERTY(QVariantMap permanentBookmark MEMBER m_permanentBookmark NOTIFY permanentBookmarkChanged)
 
 public:
     PlacesList(QObject *parent = nullptr);
@@ -149,6 +150,7 @@ private:
     FMH::MODEL_LIST list;
     KFilePlacesModel *model;
 
+    QVariantMap m_permanentBookmark;
     QVariantList groups;
 
     QHash<QString, QPersistentModelIndex> m_devices;
@@ -157,6 +159,7 @@ private:
     FMH::MODEL_LIST getGroup(const KFilePlacesModel &model, const FMStatic::PATHTYPE_KEY &type);
 
 Q_SIGNALS:
+    void permanentBookmarkChanged();
     void groupsChanged();
 
     /**

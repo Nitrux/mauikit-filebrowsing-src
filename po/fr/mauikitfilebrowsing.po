@@ -1445,3 +1445,19 @@ msgstr "« %1 » est trop volumineux pour la corbeille. Voulez-vous plutôt le s
 #, kde-format
 msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
 msgstr "Un ou plusieurs éléments sélectionnés sont trop volumineux pour la corbeille. Voulez-vous plutôt supprimer définitivement les %1 éléments sélectionnés ? Cette action est irréversible."
+
+#: src/controls.6/FileBrowser.qml:536
+msgid "Restore"
+msgstr "Restaurer"
+
+#: src/controls.6/FileOperationDialog.qml:256
+#, kde-format
+msgid "Restoring “%1”"
+msgstr "Restauration de « %1 »"
+
+#: src/controls.6/FileOperationDialog.qml:272
+#, kde-format
+msgid "Restoring %1 item"
+msgid_plural "Restoring %1 items"
+msgstr[0] "Restauration de %1 élément"
+msgstr[1] "Restauration de %1 éléments"

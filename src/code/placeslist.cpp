@@ -134,6 +134,7 @@ PlacesList::PlacesList(QObject *parent)
 
 void PlacesList::componentComplete()
 {
+    connect(this, &PlacesList::permanentBookmarkChanged, this, &PlacesList::scheduleSetList);
     connect(this, &PlacesList::groupsChanged, this, &PlacesList::scheduleSetList);
     this->scheduleSetList();
 }
@@ -181,6 +182,9 @@ FMH::MODEL_LIST PlacesList::getGroup(const KFilePlacesModel &model, const FMStat
                            {
                                const QUrl url = model.url(index);
                                if (type == FMStatic::PATHTYPE_KEY::REMOTE_PATH && !KProtocolInfo::isKnownProtocol(url))
+                                   return list;
+
+                               if (type == FMStatic::PATHTYPE_KEY::DRIVES_PATH && FMStatic::isPrivateLocation(url))
                                    return list;
 
                                if (type == FMStatic::PATHTYPE_KEY::BOOKMARKS_PATH && FMStatic::defaultPaths.contains(url.toString()))
@@ -258,6 +262,14 @@ void PlacesList::setList()
                 break;
 
             case FMStatic::PATHTYPE_KEY::BOOKMARKS_PATH:
+                if (!m_permanentBookmark.isEmpty()) {
+                    const auto path = m_permanentBookmark.value(QStringLiteral("path")).toString();
+                    const auto label = m_permanentBookmark.value(QStringLiteral("label")).toString();
+                    updatedList << FMH::MODEL{{FMH::MODEL_KEY::PATH, path}, {FMH::MODEL_KEY::URL, path},
+                                              {FMH::MODEL_KEY::LABEL, label}, {FMH::MODEL_KEY::NAME, label},
+                                              {FMH::MODEL_KEY::ICON, m_permanentBookmark.value(QStringLiteral("icon")).toString()},
+                                              {FMH::MODEL_KEY::TYPE, FMStatic::PathTypeLabel(FMStatic::PATHTYPE_KEY::BOOKMARKS_PATH)}};
+                }
                 updatedList << getGroup(*this->model, FMStatic::PATHTYPE_KEY::BOOKMARKS_PATH);
                 break;
 
@@ -330,6 +342,9 @@ void PlacesList::setGroups(const QVariantList &value)
 void PlacesList::removePlace(const int &index)
 {
     if (index >= this->list.size() || index < 0)
+        return;
+
+    if (!m_permanentBookmark.isEmpty() && list.at(index).value(FMH::MODEL_KEY::PATH) == m_permanentBookmark.value(QStringLiteral("path")).toString())
         return;
 
 #ifdef KIO_AVAILABLE

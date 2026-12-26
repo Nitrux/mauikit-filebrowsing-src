@@ -1408,3 +1408,19 @@ msgstr "“%1” é grande demais para a Lixeira. Deseja excluí-lo permanenteme
 #, kde-format
 msgid "One or more selected items are too large for Trash. Do you want to permanently delete all %1 selected items instead? This action cannot be undone."
 msgstr "Um ou mais itens selecionados são grandes demais para a Lixeira. Deseja excluir permanentemente todos os %1 itens selecionados em vez disso? Esta ação não pode ser desfeita."
+
+#: src/controls.6/FileBrowser.qml:536
+msgid "Restore"
+msgstr "Restaurar"
+
+#: src/controls.6/FileOperationDialog.qml:256
+#, kde-format
+msgid "Restoring “%1”"
+msgstr "Restaurando “%1”"
+
+#: src/controls.6/FileOperationDialog.qml:272
+#, kde-format
+msgid "Restoring %1 item"
+msgid_plural "Restoring %1 items"
+msgstr[0] "Restaurando %1 item"
+msgstr[1] "Restaurando %1 itens"

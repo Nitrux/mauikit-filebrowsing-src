@@ -36,6 +36,11 @@ class FILEBROWSING_EXPORT FMStatic : public QObject
     Q_DISABLE_COPY_MOVE(FMStatic)
 
 public:
+    static void setPrivateLocation(const QUrl &root);
+    using PrivateHandler = std::function<QVariantMap(const QString &, const QUrl &, const QVariant &)>;
+    static void setPrivateHandler(PrivateHandler handler);
+    static QVariantMap privateRequest(const QString &operation, const QUrl &url, const QVariant &argument = {});
+    static FMH::MODEL_LIST privateItems(const QUrl &url, bool hidden, bool onlyDirs, const QStringList &filters);
     /**
      * @private
      */
@@ -489,6 +494,8 @@ public:
                                                           {RootPath, QStringLiteral("folder-root")}};
 
 public Q_SLOTS:
+    static bool isPrivateLocation(const QUrl &url, bool resolveLinks = false);
+
     /**
      * @brief Search for files in a path using name filters
      * @param query the term query to be searched, such as `".qml"` or `"music"`

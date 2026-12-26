@@ -15,6 +15,7 @@ Loader
     focus: false
 
     readonly property var list: item && item.list ? item.list : null
+    property var permanentBookmark: ({})
     property var groups: [
         FB.FMList.BOOKMARKS_PATH,
         FB.FMList.REMOTE_PATH,
@@ -218,6 +219,7 @@ Loader
                 list: FB.PlacesList
                 {
                     id: placesList
+                    permanentBookmark: control.permanentBookmark
                     groups: control.groups
                 }
             }
