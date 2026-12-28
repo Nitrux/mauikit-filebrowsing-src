@@ -439,6 +439,9 @@ Item
 
                         function onUriRemoved(uri)
                         {
+                            if (uri !== model.path)
+                                return
+
                             _parentDelegate.checked = Qt.binding(function() { return control.selectionBar ? control.selectionBar.contains(model.path) : false })
                         }
 
@@ -585,6 +588,9 @@ Item
 
                         function onUriRemoved(uri)
                         {
+                            if (uri !== model.path)
+                                return
+
                             _currentDelegate.checked = Qt.binding(function() { return control.selectionBar ? control.selectionBar.contains(model.path) : false })
                         }
 
@@ -722,6 +728,9 @@ Item
 
                         function onUriRemoved(uri)
                         {
+                            if (uri !== model.path)
+                                return
+
                             _previewDelegate.checked = Qt.binding(function() { return control.selectionBar ? control.selectionBar.contains(model.path) : false })
                         }
 

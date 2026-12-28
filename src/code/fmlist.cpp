@@ -40,6 +40,8 @@
 #include <QDebug>
 #include <QDirIterator>
 #include <QFuture>
+#include <QMetaEnum>
+#include <QScopeGuard>
 #include <QThread>
 #include <QtConcurrent/QtConcurrentRun>
 #include <QtConcurrent>
@@ -130,21 +132,25 @@ QString localFolderCount(const QString &path, const QAtomicInt &cancel)
 
 #ifdef KIO_AVAILABLE
 // Measure the logical size used by KIO's Trash limit without following symlinks.
-qint64 trashEntrySize(const QString &path)
+qint64 trashEntrySize(const QString &path, qint64 &files, qint64 &directories)
 {
     const QFileInfo info(path);
     if (!info.exists())
         return 0;
     if (info.isSymLink())
     {
+        ++files;
         struct stat entry;
         return ::lstat(QFile::encodeName(path).constData(), &entry) == 0 ? entry.st_size : -1;
     }
-    if (info.isFile())
+    if (info.isFile()) {
+        ++files;
         return info.size();
+    }
     if (!info.isDir())
         return 0;
 
+    ++directories;
     qint64 size = 0;
     QDirIterator entries(path, QDirIterator::NoIteratorFlags);
     while (entries.hasNext())
@@ -152,7 +158,7 @@ qint64 trashEntrySize(const QString &path)
         entries.next();
         if (entries.fileName() == QLatin1String(".") || entries.fileName() == QLatin1String(".."))
             continue;
-        const qint64 entrySize = trashEntrySize(entries.filePath());
+        const qint64 entrySize = trashEntrySize(entries.filePath(), files, directories);
         if (entrySize < 0)
             return -1;
         size += entrySize;
@@ -172,6 +178,96 @@ QList<QUrl> normalizeUrls(const QStringList &urls)
 
     return normalizedUrls;
 }
+
+#ifdef KIO_AVAILABLE
+struct TrashEntry
+{
+    QString path;
+    qint64 size;
+};
+
+using TrashGroups = QList<QList<TrashEntry>>;
+
+TrashGroups measureTrashEntries(const QStringList &urls)
+{
+    TrashGroups groups;
+    QHash<QPair<QString, quint64>, qsizetype> locations;
+    QByteArray measurements;
+    const auto sources = normalizeUrls(urls);
+    for (const auto &source : sources)
+    {
+        if (!source.isLocalFile())
+            continue;
+
+        const auto path = source.toLocalFile();
+        qint64 files = 0;
+        qint64 directories = 0;
+        const auto size = trashEntrySize(path, files, directories);
+        if (size < 0)
+            continue;
+
+        if (BrowsingTrace::fileLoggingEnabled)
+            measurements += "\n" + QByteArray::number(BrowsingTrace::now()) + "ms trash_source recursive_files=" + QByteArray::number(files)
+                + " directories=" + QByteArray::number(directories) + " total_bytes=" + QByteArray::number(size);
+
+        // Siblings share a trash limit unless they cross a mount boundary.
+        // Keep links and unknown devices separate for KIO to resolve.
+        struct stat info;
+        qsizetype group = groups.size();
+        if (::lstat(QFile::encodeName(path).constData(), &info) == 0 && !S_ISLNK(info.st_mode))
+        {
+            const QPair<QString, quint64> key{QFileInfo(path).absolutePath(), quint64(info.st_dev)};
+            group = locations.value(key, group);
+            if (group == groups.size())
+                locations.insert(key, group);
+        }
+        if (group == groups.size())
+            groups.append(QList<TrashEntry>());
+        groups[group].append(TrashEntry{path, size});
+    }
+    if (!measurements.isEmpty())
+        BrowsingTrace::record("trash_check groups=" + QByteArray::number(groups.size()) + measurements);
+    return groups;
+}
+
+void checkTrashCapacity(FMList *list, const QStringList &urls, const QSharedPointer<TrashGroups> &groups)
+{
+    if (groups->isEmpty())
+    {
+        Q_EMIT list->trashSizeChecked(urls, false);
+        return;
+    }
+
+    QUrl trashUrl;
+    trashUrl.setScheme(QStringLiteral("trash"));
+    trashUrl.setPath(groups->constLast().constLast().path);
+    auto *job = KIO::fileSystemFreeSpace(trashUrl);
+    job->setUiDelegate(nullptr);
+    job->setUiDelegateExtension(nullptr);
+    QObject::connect(job, &KJob::result, list, [list, urls, groups, job]() {
+        auto &entries = groups->last();
+        if (job->error())
+        {
+            // Skip only the failed source and retry with another sibling.
+            entries.removeLast();
+            if (entries.isEmpty())
+                groups->removeLast();
+        }
+        else
+        {
+            const auto capacity = job->size();
+            for (const auto &entry : std::as_const(entries))
+                if (static_cast<quint64>(entry.size) >= capacity)
+                {
+                    Q_EMIT list->trashSizeChecked(urls, true);
+                    return;
+                }
+            groups->removeLast();
+        }
+        checkTrashCapacity(list, urls, groups);
+    });
+}
+#endif
 
 QList<QUrl> parseClipboardUrlList(const QString &data)
 {
@@ -244,23 +340,24 @@ QUrl normalizedPath(QUrl path)
     return path.adjusted(QUrl::NormalizePathSegments | QUrl::StripTrailingSlash);
 }
 
-bool belongsToPath(const FMH::MODEL &item, const QUrl &path)
+bool belongsToPath(const FMH::MODEL &item, const QUrl &normalizedDirectory)
 {
     const auto itemPath = QUrl(item.value(FMH::MODEL_KEY::PATH));
     if (!itemPath.isValid() || itemPath.isEmpty())
         return false;
 
     const auto itemParent = itemPath.adjusted(QUrl::RemoveFilename | QUrl::NormalizePathSegments | QUrl::StripTrailingSlash);
-    return normalizedPath(itemParent) == normalizedPath(path);
+    return normalizedPath(itemParent) == normalizedDirectory;
 }
 
 FMH::MODEL_LIST contentForPath(const FMH::MODEL_LIST &content, const QUrl &path)
 {
     FMH::MODEL_LIST filtered;
     filtered.reserve(content.size());
+    const auto directory = normalizedPath(path);
 
     for (const auto &item : content) {
-        if (belongsToPath(item, path))
+        if (belongsToPath(item, directory))
             filtered << item;
     }
 
@@ -274,7 +371,10 @@ FMList::FMList(QObject *parent)
 {
     m_tagging = Tagging::getInstance();
     qRegisterMetaType<FMList *>("const FMList*"); // this is needed for QML to know of FMList in the search method
-    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, &FMList::clipboardChanged);
+    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, [this] {
+        BrowsingTrace::Stage stage("clipboardChanged", this, {});
+        Q_EMIT clipboardChanged();
+    });
     connect(this->fm, &FM::cloudServerContentReady, [this](FMStatic::PATH_CONTENT res) {
         if (!m_active)
             return;
@@ -296,8 +396,16 @@ FMList::FMList(QObject *parent)
             assignList(contentForPath(m_refreshContent, this->path));
             m_refreshContent.clear();
         }
-        else
+        else if (!m_listingComplete || m_listingNeedsSort)
+        {
+            m_listingNeedsSort = false;
             assignList(contentForPath(this->list, this->path), m_listingComplete);
+        }
+        else
+        {
+            // Live batches were filtered and inserted in order before KIO completed.
+            setStatus(emptyStateStatus());
+        }
         m_listingComplete = true;
     });
 
@@ -324,6 +432,11 @@ FMList::FMList(QObject *parent)
                 continue;
 
             ++m_folderCountRevisions[item.second.value(FMH::MODEL_KEY::PATH)];
+            const auto key = static_cast<FMH::MODEL_KEY>(sort);
+            if (current.value(key) != item.second.value(key)
+                || current.value(FMH::MODEL_KEY::PATH) != item.second.value(FMH::MODEL_KEY::PATH)
+                || (foldersFirst && current.value(FMH::MODEL_KEY::MIME) != item.second.value(FMH::MODEL_KEY::MIME)))
+                m_listingNeedsSort = true;
             current = item.second;
             Q_EMIT this->updateModel(index, changedRoles);
         }
@@ -359,9 +472,40 @@ FMList::FMList(QObject *parent)
             return;
         }
 
-        for (const auto &item : std::as_const(res.content)) {
-            const auto index = this->indexOf(FMH::MODEL_KEY::PATH, item[FMH::MODEL_KEY::PATH]);
-            this->remove(index);
+        if (res.content.size() == 1)
+        {
+            remove(indexOf(FMH::MODEL_KEY::PATH, res.content.constFirst().value(FMH::MODEL_KEY::PATH)));
+        }
+        else if (!res.content.isEmpty())
+        {
+            // Removing one row invalidates the path index. Match the entire batch
+            // once, then remove contiguous ranges backwards to keep row numbers valid.
+            QHash<QString, int> removed;
+            removed.reserve(res.content.size());
+            for (const auto &item : std::as_const(res.content))
+                ++removed[item.value(FMH::MODEL_KEY::PATH)];
+
+            QList<QPair<int, int>> ranges;
+            for (int row = 0; row < list.size(); ++row)
+            {
+                auto it = removed.find(list.at(row).value(FMH::MODEL_KEY::PATH));
+                if (it == removed.end() || it.value() == 0)
+                    continue;
+                --it.value();
+                if (!ranges.isEmpty() && ranges.last().second == row - 1)
+                    ranges.last().second = row;
+                else
+                    ranges.append(qMakePair(row, row));
+            }
+
+            for (auto it = ranges.crbegin(); it != ranges.crend(); ++it)
+            {
+                Q_EMIT preItemsRemoved(it->first, it->second);
+                list.remove(it->first, it->second - it->first + 1);
+                Q_EMIT postItemRemoved();
+            }
+            if (!ranges.isEmpty())
+                Q_EMIT countChanged();
         }
 
         this->setStatus(this->emptyStateStatus());
@@ -391,6 +535,7 @@ FMList::FMList(QObject *parent)
         if (this->path == url) {
             Q_EMIT this->preItemAppended();
             this->list << item;
+            m_listingNeedsSort = true;
             Q_EMIT this->postItemAppended();
             Q_EMIT this->countChanged();
         }
@@ -444,8 +589,46 @@ void FMList::assignList(const FMH::MODEL_LIST &list, bool preserveRows)
         return;
     }
     BrowsingTrace::Stage stage("assignList", this, path, list.size());
-    auto sorted = list;
-    sortItems(sorted, static_cast<FMH::MODEL_KEY>(this->sort), foldersFirst);
+    const QByteArray key = QMetaEnum::fromType<SORTBY>().valueToKey(sort);
+    BrowsingTrace::record("sort_begin key=" + key + " rows=" + QByteArray::number(list.size()));
+    QElapsedTimer timer;
+    timer.start();
+    const auto order = sortedRows(list, static_cast<FMH::MODEL_KEY>(sort), foldersFirst);
+    const auto compute = timer.nsecsElapsed();
+    BrowsingTrace::record("sort_order_ready key=" + key + " compute_us=" + QByteArray::number(compute / 1000));
+    const auto report = qScopeGuard([&] {
+        const auto total = timer.nsecsElapsed();
+        BrowsingTrace::record("sort_end key=" + key + " rows=" + QByteArray::number(order.size())
+                              + " compute_us=" + QByteArray::number(compute / 1000)
+                              + " apply_us=" + QByteArray::number((total - compute) / 1000)
+                              + " total_us=" + QByteArray::number(total / 1000));
+    });
+    if (&list == &this->list && preserveRows)
+    {
+        if (!std::is_sorted(order.cbegin(), order.cend()))
+        {
+            FMH::MODEL_LIST sorted;
+            sorted.reserve(order.size());
+            QVector<int> newRows(order.size());
+            for (int row = 0; row < order.size(); ++row)
+            {
+                const int original = order.at(row);
+                sorted.append(list.at(original));
+                newRows[original] = row;
+            }
+            Q_EMIT preItemsReordered();
+            this->list.swap(sorted);
+            invalidateLookupIndexes();
+            Q_EMIT postItemsReordered(newRows);
+        }
+        setStatus(emptyStateStatus());
+        return;
+    }
+
+    FMH::MODEL_LIST sorted;
+    sorted.reserve(order.size());
+    for (int index : order)
+        sorted.append(list.at(index));
     qCInfo(BrowsingTrace::category) << BrowsingTrace::now() << "sorted" << this << "sortBy" << sort << "preserveRows" << preserveRows;
     if (sorted == this->list)
     {
@@ -491,9 +674,40 @@ PathStatus FMList::emptyStateStatus() const
 void FMList::appendToList(const FMH::MODEL_LIST &list)
 {
     BrowsingTrace::Stage stage("appendToList", this, path, list.size());
-    Q_EMIT this->preItemsAppended(list.size());
-    this->list << list;
-    Q_EMIT this->postItemAppended();
+    if (m_listingComplete)
+    {
+        // Live additions arrive in filesystem order. Insert each contiguous run at
+        // its sorted position before the view creates delegates for the new rows.
+        const int existing = this->list.size();
+        const auto order = sortedRows(this->list + list, static_cast<FMH::MODEL_KEY>(sort), foldersFirst);
+        for (int first = 0; first < order.size();)
+        {
+            if (order.at(first) < existing)
+            {
+                ++first;
+                continue;
+            }
+
+            int end = first + 1;
+            while (end < order.size() && order.at(end) >= existing)
+                ++end;
+            if (first == this->list.size())
+                Q_EMIT preItemsAppended(end - first);
+            else
+                Q_EMIT preItemsInserted(first, end - 1);
+            this->list.insert(first, end - first, FMH::MODEL());
+            for (int row = first; row < end; ++row)
+                this->list[row] = list.at(order.at(row) - existing);
+            Q_EMIT postItemAppended();
+            first = end;
+        }
+    }
+    else
+    {
+        Q_EMIT this->preItemsAppended(list.size());
+        this->list << list;
+        Q_EMIT this->postItemAppended();
+    }
     Q_EMIT this->countChanged();
 }
 
@@ -551,6 +765,7 @@ void FMList::setList()
     m_refreshContent.clear();
     m_collectingRefresh = refresh;
     m_listingComplete = false;
+    m_listingNeedsSort = false;
     m_listingPath = path;
     if (refresh)
     {
@@ -651,76 +866,54 @@ void FMList::setSortBy(const FMList::SORTBY &key)
 void FMList::sortList()
 {
     invalidateLookupIndexes();
-    sortItems(list, static_cast<FMH::MODEL_KEY>(sort), foldersFirst);
+    const auto order = sortedRows(list, static_cast<FMH::MODEL_KEY>(sort), foldersFirst);
+    FMH::MODEL_LIST sorted;
+    sorted.reserve(order.size());
+    for (int index : order)
+        sorted.append(list.at(index));
+    list.swap(sorted);
 }
 
-void FMList::sortItems(FMH::MODEL_LIST &items, FMH::MODEL_KEY key, bool foldersFirst)
+QVector<int> FMList::sortedRows(const FMH::MODEL_LIST &items, FMH::MODEL_KEY key, bool foldersFirst)
 {
-    auto it = items.begin();
-
-    // Parse each distinct timestamp once, using the same reference time for every comparison.
+    QVector<int> order;
+    order.reserve(items.size());
+    QVector<QString> strings;
+    QVector<double> numbers;
+    const bool date = key == FMH::MODEL_KEY::ADDDATE || key == FMH::MODEL_KEY::MODIFIED || key == FMH::MODEL_KEY::DATE;
+    const auto now = date ? QDateTime::currentDateTime() : QDateTime();
     QHash<QString, qint64> ages;
-    if (key == FMH::MODEL_KEY::ADDDATE || key == FMH::MODEL_KEY::MODIFIED || key == FMH::MODEL_KEY::DATE)
+    for (int i = 0; i < items.size(); ++i)
     {
-        const auto now = QDateTime::currentDateTime();
-        for (const auto &item : std::as_const(items))
+        order.append(i);
+        const auto value = items.at(i).value(key);
+        if (date)
         {
-            const auto date = item.value(key);
-            if (!ages.contains(date))
-                ages.insert(date, QDateTime::fromString(date, Qt::TextDate).secsTo(now));
+            auto age = ages.constFind(value);
+            if (age == ages.cend())
+                age = ages.insert(value, QDateTime::fromString(value, Qt::TextDate).secsTo(now));
+            numbers.append(age.value());
         }
+        else if (key == FMH::MODEL_KEY::SIZE)
+            numbers.append(-value.toDouble());
+        else
+            strings.append(key == FMH::MODEL_KEY::LABEL || key == FMH::MODEL_KEY::MIME ? value.toLower() : value);
     }
 
-    const auto sortFunc = [key, &ages](const FMH::MODEL &e1, const FMH::MODEL &e2) -> bool
-    {
-        switch (key) {
-        case FMH::MODEL_KEY::SIZE: {
-            if (e1[key].toDouble() > e2[key].toDouble())
-                return true;
-            break;
-        }
-
-        case FMH::MODEL_KEY::ADDDATE:
-        case FMH::MODEL_KEY::MODIFIED:
-        case FMH::MODEL_KEY::DATE:
-            return ages.value(e1[key]) < ages.value(e2[key]);
-
-        case FMH::MODEL_KEY::MIME:
-        case FMH::MODEL_KEY::LABEL: {
-            const auto str1 = QString(e1[key]).toLower();
-            const auto str2 = QString(e2[key]).toLower();
-
-            if (str1 < str2)
-                return true;
-            break;
-        }
-
-        default:
-            if (e1[key] < e2[key])
-                return true;
-        }
-
-        return false;
+    const auto less = [&](int left, int right) {
+        return numbers.isEmpty() ? strings.at(left) < strings.at(right) : numbers.at(left) < numbers.at(right);
     };
-
-    if (foldersFirst) {
-
-        it = std::partition(items.begin(),
-                            items.end(),
-                            [](const FMH::MODEL &e1) -> bool {
-            return e1[FMH::MODEL_KEY::MIME] == QStringLiteral("inode/directory");
-        });
-
-        if(items.begin() != it)
-        {
-            std::sort(items.begin(), it, sortFunc);
-        }
-    }
-
-    if(it != items.end())
+    // Keep equal keys in listing order so a new file cannot reshuffle existing rows.
+    auto files = order.begin();
+    if (foldersFirst)
     {
-        std::sort(it, items.end(), sortFunc);
+        files = std::stable_partition(order.begin(), order.end(), [&](int index) {
+            return items.at(index).value(FMH::MODEL_KEY::MIME) == QStringLiteral("inode/directory");
+        });
+        std::stable_sort(order.begin(), files, less);
     }
+    std::stable_sort(files, order.end(), less);
+    return order;
 }
 
 QString FMList::getPathName() const
@@ -974,50 +1167,17 @@ void FMList::moveToTrash(const QStringList& urls)
 
 void FMList::checkTrashSize(const QStringList &urls)
 {
-    checkTrashSizeAt(urls, 0);
-}
-
-void FMList::checkTrashSizeAt(const QStringList &urls, int index)
-{
 #ifdef KIO_AVAILABLE
-    const auto sources = normalizeUrls(urls);
-    while (index < sources.size() && !sources.at(index).isLocalFile())
-        ++index;
-    if (index < sources.size())
-    {
-        const QString path = sources.at(index).toLocalFile();
-        QUrl trashUrl;
-        trashUrl.setScheme(QStringLiteral("trash"));
-        // The Trash worker resolves the appropriate Trash and its configured limit
-        // from the original local path, including files on removable drives.
-        trashUrl.setPath(path);
-        auto *spaceJob = KIO::fileSystemFreeSpace(trashUrl);
-        spaceJob->setUiDelegate(nullptr);
-        spaceJob->setUiDelegateExtension(nullptr);
-        connect(spaceJob, &KJob::result, this, [this, urls, index, path, spaceJob]() {
-            if (spaceJob->error())
-            {
-                checkTrashSizeAt(urls, index + 1);
-                return;
-            }
-            const auto capacity = spaceJob->size();
-            auto *watcher = new QFutureWatcher<qint64>(this);
-            connect(watcher, &QFutureWatcher<qint64>::finished, this, [this, urls, index, capacity, watcher]() {
-                const qint64 size = watcher->result();
-                watcher->deleteLater();
-                if (size >= 0 && static_cast<quint64>(size) >= capacity)
-                    Q_EMIT trashSizeChecked(urls, true);
-                else
-                    checkTrashSizeAt(urls, index + 1);
-            });
-            watcher->setFuture(QtConcurrent::run([path]() { return trashEntrySize(path); }));
-        });
-        return;
-    }
+    auto *watcher = new QFutureWatcher<TrashGroups>(this);
+    connect(watcher, &QFutureWatcher<TrashGroups>::finished, this, [this, urls, watcher] {
+        auto groups = QSharedPointer<TrashGroups>::create(watcher->result());
+        watcher->deleteLater();
+        checkTrashCapacity(this, urls, groups);
+    });
+    watcher->setFuture(QtConcurrent::run(measureTrashEntries, urls));
 #else
-    Q_UNUSED(index)
-#endif
     Q_EMIT trashSizeChecked(urls, false);
+#endif
 }
 
 void FMList::restoreFromTrash(const QStringList &urls)
@@ -1084,6 +1244,7 @@ bool FMList::saveTextFile(const QString& data, const QString &format)
 
 void FMList::paste()
 {
+    BrowsingTrace::Stage stage("paste", this, {});
     const auto pasteStart = BrowsingTrace::now();
     if(m_readOnly)
     {
@@ -1432,6 +1593,8 @@ void FMList::startFolderCount()
             {
                 if (m_folderCountRevisions.value(url.toString()) == revision)
                 {
+                    if (!watcher->result().isEmpty())
+                        BrowsingTrace::record("directory visible_entries=" + QByteArray::number(watcher->result().toULongLong()));
                     list[index][FMH::MODEL_KEY::COUNT] = watcher->result();
                     Q_EMIT updateModel(index, {FMH::MODEL_KEY::COUNT});
                 }

@@ -820,6 +820,9 @@ Maui.AltBrowser
 
             function onUriRemoved(uri)
             {
+                if (uri !== model.path)
+                    return
+
                 delegate.checked = Qt.binding(function() { return selectionBar ? selectionBar.contains(model.path) : false })
             }
 
@@ -1024,6 +1027,9 @@ Maui.AltBrowser
 
                 function onUriRemoved(uri)
                 {
+                    if (uri !== model.path)
+                        return
+
                     delegate.checked = Qt.binding(function() { return selectionBar ? selectionBar.contains(model.path) : false })
                 }
 

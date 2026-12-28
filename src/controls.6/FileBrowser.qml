@@ -256,6 +256,13 @@ Maui.Page
     {
         target: FB.FileOperation
 
+        function onRemovalFinished(urls)
+        {
+            // Other panes can add to the shared selection while the job runs.
+            if (control.selectionBar && control.selectionBar.count)
+                control.selectionBar.removeMany(urls)
+        }
+
         function onItemFinished(operation, source, destination)
         {
             if (!_pasteSelection.pending || operation !== "paste" || control.currentFMList !== _pasteSelection.list)

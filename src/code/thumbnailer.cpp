@@ -86,6 +86,7 @@ struct PreparedSource
 
 struct ThumbnailRequest
 {
+    qint64 started = BrowsingTrace::now();
     QString key;
     QString id;
     QSize size;
@@ -530,6 +531,9 @@ private:
         // A generated image can be followed by the job's terminal result.
         if (m_requests.value(request->key) != request)
             return;
+        BrowsingTrace::record(QByteArray(request->preview ? "preview" : "thumbnail")
+                              + " elapsed_ms=" + QByteArray::number(BrowsingTrace::now() - request->started)
+                              + (image.isNull() ? " success=false" : " success=true"));
         if (!image.isNull())
         {
             const auto cost = std::max<qint64>(1, (image.sizeInBytes() + 1023) / 1024);

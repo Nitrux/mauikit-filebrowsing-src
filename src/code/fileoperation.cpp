@@ -18,6 +18,7 @@
 #include <KIO/RestoreJob>
 #include <KJob>
 #include <QDirIterator>
+#include <QSet>
 #include <QFileInfo>
 #include <QTimer>
 #include <QFutureWatcher>
@@ -26,6 +27,7 @@
 
 #include <QVariantMap>
 #include <utility>
+#include <optional>
 
 namespace
 {
@@ -57,6 +59,70 @@ QString sourceNameForUrls(const QList<QUrl> &urls)
 }
 
 #ifdef KIO_AVAILABLE
+// Scan independently of KIO. A move or deletion can finish before the scan.
+QByteArray sourceCounts(const QList<QUrl> &urls, int id, bool batch)
+{
+    qint64 files = 0;
+    qint64 directories = 0;
+    qint64 bytes = 0;
+    bool partial = false;
+    const auto count = [&](const QFileInfo &entry) {
+        if (entry.isSymLink())
+            ++files;
+        else if (entry.isFile())
+        {
+            ++files;
+            bytes += entry.size();
+        }
+        else if (entry.isDir())
+        {
+            ++directories;
+            if (!entry.isReadable())
+                partial = true;
+        }
+        else
+            partial = true;
+    };
+
+    for (const auto &url : urls)
+    {
+        if (!url.isLocalFile())
+        {
+            partial = true;
+            continue;
+        }
+        QFileInfo root(url.toLocalFile());
+        count(root);
+        if (root.isSymLink() || !root.isDir())
+            continue;
+        QDirIterator entries(root.filePath(), QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot,
+                             QDirIterator::Subdirectories);
+        while (entries.hasNext())
+        {
+            entries.next();
+            count(entries.fileInfo());
+        }
+        root.refresh();
+        if (!root.isDir())
+            partial = true;
+    }
+    return QByteArray(batch ? "source_counts batch=" : "source_counts id=") + QByteArray::number(id) + " recursive_files=" + QByteArray::number(files)
+        + " directories=" + QByteArray::number(directories) + " total_bytes=" + QByteArray::number(bytes)
+        + (partial ? " partial=true" : " partial=false");
+}
+
+void measureSources(QObject *owner, const QList<QUrl> &urls, int id, bool batch = false)
+{
+    if (!BrowsingTrace::fileLoggingEnabled)
+        return;
+    auto *counts = new QFutureWatcher<QByteArray>(owner);
+    QObject::connect(counts, &QFutureWatcher<QByteArray>::finished, owner, [counts] {
+        BrowsingTrace::record(counts->result());
+        counts->deleteLater();
+    });
+    counts->setFuture(QtConcurrent::run(sourceCounts, urls, id, batch));
+}
+
 struct LocalCopyChunk
 {
     qint64 bytes = 0;
@@ -132,6 +198,57 @@ struct FileOperation::Operation
         return kind == QStringLiteral("move") && operation == QStringLiteral("paste");
     }
 
+    const qint64 queuedAt = BrowsingTrace::now();
+    QElapsedTimer transfer;
+    qint64 sampleUs = 0;
+    qulonglong sampleBytes = 0;
+    qulonglong resumedBytes = 0;
+    std::optional<BrowsingTrace::ProcessIo> ioBaseline;
+    std::optional<BrowsingTrace::ProcessIo> previousIo;
+
+    void sampleTransfer(const BrowsingTrace::ProcessIo &current)
+    {
+        if (!transfer.isValid() || processedBytes < resumedBytes || !previousIo)
+            return;
+        const auto elapsed = transfer.nsecsElapsed() / 1000;
+        const auto interval = elapsed - sampleUs;
+        const auto bytes = processedBytes - resumedBytes;
+        if (interval <= 0 || bytes < sampleBytes)
+            return;
+        BrowsingTrace::record("transfer id=" + QByteArray::number(id)
+                              + " interval_us=" + QByteArray::number(interval)
+                              + " bytes_per_second=" + QByteArray::number((bytes - sampleBytes) * 1e6 / interval, 'f', 0)
+                              + current.ratesSince(*previousIo, interval));
+        previousIo = current;
+        sampleUs = elapsed;
+        sampleBytes = bytes;
+    }
+
+    void measure(const char *state) const
+    {
+        if (!BrowsingTrace::fileLoggingEnabled)
+            return;
+        // Only kind comes from the fixed operation dispatch table. Never log caller labels.
+        const QByteArray action = operation == QStringLiteral("rename") ? QByteArray("rename") : kind.toLatin1();
+        QByteArray rates;
+        if (pasteId)
+            rates = " batch=" + QByteArray::number(pasteId);
+        if (transfer.isValid())
+        {
+            const auto us = transfer.nsecsElapsed() / 1000;
+            rates += " transfer_us=" + QByteArray::number(us);
+            if (!active && ioBaseline && previousIo)
+                rates += previousIo->ratesSince(*ioBaseline, sampleUs);
+            if (!active && us > 0 && processedBytes >= resumedBytes)
+                rates += " average_bytes_per_second=" + QByteArray::number((processedBytes - resumedBytes) * 1000000.0 / us, 'f', 0);
+        }
+        BrowsingTrace::record("operation=" + action + " state=" + state
+                              + " id=" + QByteArray::number(id) + " items=" + QByteArray::number(itemCount)
+                              + " processed_bytes=" + QByteArray::number(processedBytes)
+                              + " total_bytes=" + QByteArray::number(totalBytes)
+                              + " elapsed_ms=" + QByteArray::number(BrowsingTrace::now() - queuedAt) + rates);
+    }
+
     int id = 0;
     int pasteId = 0;
     QString kind;
@@ -172,7 +289,9 @@ struct FileOperation::Operation
     QList<QString> localCopyDestinations;
     int localSourceIndex = 0;
     qulonglong localCompletedBytes = 0;
+    QElapsedTimer sourceTimer;
     qulonglong localCurrentSourceSize = 0;
+    qulonglong sourceResumedBytes = 0;
     QString localDestinationPath;
     QString localTemporaryPath;
     bool localCopyActive = false;
@@ -186,6 +305,25 @@ FileOperation::FileOperation(QObject *parent)
 {
     s_instance = this;
 #ifdef KIO_AVAILABLE
+    auto *samples = new QTimer(this);
+    samples->setInterval(250);
+    connect(this, &FileOperation::started, samples, [samples] {
+        if (BrowsingTrace::fileLoggingEnabled && !samples->isActive())
+            samples->start();
+    });
+    connect(samples, &QTimer::timeout, this, [this, samples] {
+        const BrowsingTrace::ProcessIo current;
+        bool running = false;
+        for (auto *operation : std::as_const(m_operations))
+            if (operation->active)
+            {
+                running = true;
+                operation->sampleTransfer(current);
+            }
+        if (!running)
+            samples->stop();
+    });
+
     m_pasteNotificationTimer = new QTimer(this);
     m_pasteNotificationTimer->setSingleShot(true);
     connect(m_pasteNotificationTimer, &QTimer::timeout, this, [this] {
@@ -239,6 +377,10 @@ bool FileOperation::startPasteMoves(const QList<QUrl> &urls, const QUrl &destina
 {
     auto *manager = instance();
     const int pasteId = urls.size() > 1 ? manager->m_nextId : 0;
+#ifdef KIO_AVAILABLE
+    if (pasteId && urls.constFirst().isLocalFile())
+        measureSources(manager, urls, pasteId, true);
+#endif
     BrowsingTrace::PasteStats stats;
     QScopedValueRollback<BrowsingTrace::PasteStats *> scope(BrowsingTrace::pasteStats, &stats);
     const auto start = BrowsingTrace::now();
@@ -322,6 +464,10 @@ bool FileOperation::enqueueOperation(const QString &kind, const QString &operati
     operation->destinationUrl = destination;
     operation->destination = destination.isEmpty() ? QString() : displayUrl(destination);
     operation->itemCount = urls.count();
+    operation->measure("queued");
+    if (!pasteId && (kind == QStringLiteral("delete") || kind == QStringLiteral("move"))
+        && operationName != QStringLiteral("rename") && urls.constFirst().isLocalFile())
+        measureSources(this, urls, operation->id);
     operation->sourceName = sourceNameForUrls(urls);
     const auto first = operation->isPasteMove() ? m_operations.size() : 0;
     m_operations.append(operation);
@@ -363,11 +509,14 @@ void FileOperation::startPendingOperations(qsizetype first)
             return;
 
         QString errorMessage;
+        pending->transfer.invalidate();
+        pending->measure("starting");
         if (startOperation(pending, &errorMessage))
             continue;
 
         if (pending->conflictPending)
         {
+            pending->measure("conflict");
             if (auto *stats = BrowsingTrace::pasteStats)
                 ++stats->conflicts;
             notifyOperationsChanged(pending->isPasteMove());
@@ -377,6 +526,7 @@ void FileOperation::startPendingOperations(qsizetype first)
         pending->started = true;
         pending->finished = true;
         pending->failed = true;
+        pending->measure("failed");
         pending->errorMessage = errorMessage.isEmpty() ? QStringLiteral("Could not start the operation") : errorMessage;
         const bool pasteMove = pending->isPasteMove();
         Q_EMIT finished(false, pending->errorMessage);
@@ -468,13 +618,13 @@ bool FileOperation::startOperation(Operation *operation, QString *errorMessage)
 
     operation->job = job;
     operation->started = true;
-    setOperationActive(operation, true);
     operation->paused = false;
     operation->pauseSupported = true;
     operation->progress = 0;
     operation->processedBytes = 0;
     operation->totalBytes = 0;
     operation->speed = 0;
+    setOperationActive(operation, true);
 
     const bool pasteMove = operation->isPasteMove();
     Q_EMIT started(operation->operation, operation->itemCount, operation->destination);
@@ -622,11 +772,15 @@ bool FileOperation::startLocalCopy(Operation *operation)
     QList<QUrl> localSources;
     QList<QString> localDestinations;
     QList<QString> localDirectories;
+    QSet<QString> destinations;
+    QSet<QString> directories;
     qulonglong totalBytes = 0;
 
-    const auto addDirectory = [&localDirectories](const QString &path) {
-        if (!localDirectories.contains(path))
-            localDirectories.append(path);
+    const auto addDirectory = [&localDirectories, &directories](const QString &path) {
+        if (directories.contains(path))
+            return;
+        directories.insert(path);
+        localDirectories.append(path);
     };
 
     const auto requestConflict = [operation](const QString &destination) {
@@ -662,7 +816,9 @@ bool FileOperation::startLocalCopy(Operation *operation)
             if (destinationRootInfo.exists() && !destinationRootInfo.isDir())
                 return false;
 
+            const auto firstFile = localSources.size();
             addDirectory(destinationRoot);
+            const auto firstDirectory = localDirectories.size();
             const QDir sourceDir(sourceInfo.filePath());
             QDirIterator iterator(sourceInfo.filePath(), QDir::AllEntries | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
             while (iterator.hasNext())
@@ -679,7 +835,7 @@ bool FileOperation::startLocalCopy(Operation *operation)
                     continue;
                 }
 
-                if (localDestinations.contains(destinationPath))
+                if (destinations.contains(destinationPath))
                     return false;
 
                 const QFileInfo destinationInfo(destinationPath);
@@ -693,13 +849,17 @@ bool FileOperation::startLocalCopy(Operation *operation)
                 }
 
                 localSources.append(QUrl::fromLocalFile(info.filePath()));
+                destinations.insert(destinationPath);
                 localDestinations.append(destinationPath);
                 totalBytes += static_cast<qulonglong>(info.size());
             }
+            BrowsingTrace::record("copy_directory id=" + QByteArray::number(operation->id)
+                                  + " recursive_files=" + QByteArray::number(localSources.size() - firstFile)
+                                  + " subdirectories=" + QByteArray::number(localDirectories.size() - firstDirectory));
             continue;
         }
 
-        if (localDestinations.contains(destinationRoot))
+        if (destinations.contains(destinationRoot))
             return false;
 
         const bool temporaryExists = QFileInfo::exists(destinationRoot + QStringLiteral(".part"));
@@ -712,6 +872,7 @@ bool FileOperation::startLocalCopy(Operation *operation)
         }
 
         localSources.append(url);
+        destinations.insert(destinationRoot);
         localDestinations.append(destinationRoot);
         totalBytes += static_cast<qulonglong>(sourceInfo.size());
     }
@@ -722,6 +883,9 @@ bool FileOperation::startLocalCopy(Operation *operation)
             return false;
     }
 
+    BrowsingTrace::record("copy_plan id=" + QByteArray::number(operation->id)
+                          + " files=" + QByteArray::number(localSources.size())
+                          + " directories=" + QByteArray::number(localDirectories.size()));
     operation->localCopySources = localSources;
     operation->localCopyDestinations = localDestinations;
     operation->localSourceIndex = 0;
@@ -759,6 +923,7 @@ bool FileOperation::prepareLocalCopySource(Operation *operation)
     if (operation->localSourceIndex < 0 || operation->localSourceIndex >= operation->localCopySources.size())
         return false;
 
+    operation->sourceTimer.start();
     const QUrl source = operation->localCopySources.at(operation->localSourceIndex);
     const QFileInfo sourceInfo(source.toLocalFile());
     const QString destinationPath = operation->localCopyDestinations.at(operation->localSourceIndex);
@@ -814,6 +979,8 @@ bool FileOperation::prepareLocalCopySource(Operation *operation)
         return false;
     }
 
+    operation->sourceResumedBytes = static_cast<qulonglong>(partialSize);
+    operation->resumedBytes += operation->sourceResumedBytes;
     operation->localSourceUrl = source;
     operation->localCurrentSourceSize = static_cast<qulonglong>(sourceInfo.size());
     operation->processedBytes = operation->localCompletedBytes + static_cast<qulonglong>(partialSize);
@@ -861,6 +1028,12 @@ void FileOperation::processLocalCopy(Operation *operation)
                 return;
             }
 
+            const auto us = operation->sourceTimer.nsecsElapsed() / 1000;
+            const auto copied = operation->localCurrentSourceSize - operation->sourceResumedBytes;
+            BrowsingTrace::record("copy_file id=" + QByteArray::number(operation->id)
+                                  + " size_bytes=" + QByteArray::number(operation->localCurrentSourceSize)
+                                  + " elapsed_us=" + QByteArray::number(us)
+                                  + " average_bytes_per_second=" + QByteArray::number(us > 0 ? copied * 1e6 / us : 0, 'f', 0));
             Q_EMIT itemFinished(operation->operation, displayUrl(operation->localSourceUrl), displayUrl(QUrl::fromLocalFile(operation->localDestinationPath)));
             operation->localCompletedBytes += operation->localCurrentSourceSize;
             ++operation->localSourceIndex;
@@ -941,6 +1114,15 @@ void FileOperation::finishKioOperation(Operation *operation, KJob *job)
         return;
 
     BrowsingTrace::Stage stage("KIO result", this, {}, m_operations.size());
+    if (job)
+    {
+        const auto files = job->totalAmount(KJob::Files);
+        const auto directories = job->totalAmount(KJob::Directories);
+        if (files || directories)
+            BrowsingTrace::record("job_counts id=" + QByteArray::number(operation->id)
+                                  + " files=" + QByteArray::number(files)
+                                  + " directories=" + QByteArray::number(directories));
+    }
     operation->job = nullptr;
     const bool conflict = !operation->cancelRequested && operation->kind != QStringLiteral("delete")
             && operation->kind != QStringLiteral("trash")
@@ -955,6 +1137,7 @@ void FileOperation::finishKioOperation(Operation *operation, KJob *job)
         operation->paused = false;
         operation->pauseSupported = false;
         operation->conflictPending = true;
+        operation->measure("conflict");
         operation->errorMessage.clear();
 
         if (operation->operation == QStringLiteral("rename"))
@@ -1001,6 +1184,7 @@ void FileOperation::finishOperation(Operation *operation, bool success, const QS
     operation->paused = false;
     operation->pauseSupported = false;
     operation->failed = !success && !operation->cancelRequested;
+    operation->measure(operation->cancelRequested ? "cancelled" : success ? "completed" : "failed");
     operation->errorMessage = operation->failed ? errorMessage : QString();
 
     const bool pasteMove = operation->isPasteMove();
@@ -1009,10 +1193,15 @@ void FileOperation::finishOperation(Operation *operation, bool success, const QS
         for (const auto &source : std::as_const(operation->urls))
             Q_EMIT pasteMoveFinished(source);
     }
+    QStringList removedUrls;
+    if (success && (operation->kind == QStringLiteral("trash") || operation->kind == QStringLiteral("delete")))
+        removedUrls = QUrl::toStringList(operation->urls);
     const bool remove = success || operation->cancelRequested;
     if (remove)
         removeOperation(operation);
 
+    if (!removedUrls.isEmpty())
+        Q_EMIT removalFinished(removedUrls);
     notifyOperationsChanged(pasteMove);
     Q_EMIT finished(success, errorMessage);
     startPendingOperations();
@@ -1188,7 +1377,18 @@ void FileOperation::setOperationActive(Operation *operation, bool active)
                 m_activeTargets.erase(it);
         }
     }
+    if (BrowsingTrace::fileLoggingEnabled && !active)
+        operation->sampleTransfer(BrowsingTrace::ProcessIo());
     operation->active = active;
+    if (BrowsingTrace::fileLoggingEnabled && active)
+    {
+        operation->ioBaseline.emplace();
+        operation->previousIo = operation->ioBaseline;
+        operation->sampleUs = 0;
+        operation->sampleBytes = 0;
+        operation->transfer.start();
+        operation->measure("running");
+    }
 }
 
 bool FileOperation::hasActiveConflict(const Operation *operation) const
@@ -1414,6 +1614,8 @@ void FileOperation::cancelOperation(int id)
 
     if (!operation->active)
     {
+        if (!operation->finished)
+            operation->measure("cancelled");
         removeOperation(operation);
         notifyOperationsChanged();
         startPendingOperations();
@@ -1746,6 +1948,8 @@ void FileOperation::onSpeed(KJob *job, unsigned long speed)
         if (operation->job == job)
         {
             operation->speed = speed;
+            BrowsingTrace::record("job_speed id=" + QByteArray::number(operation->id)
+                                  + " bytes_per_second=" + QByteArray::number(static_cast<qulonglong>(speed)));
             notifyOperationsChanged(operation->isPasteMove());
             return;
         }

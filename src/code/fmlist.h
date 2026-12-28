@@ -462,7 +462,6 @@ private:
     QSharedPointer<QAtomicInt> m_searchCancel;
     QFutureWatcher<FMStatic::PATH_CONTENT> *m_searchWatcher = nullptr;
 
-    void checkTrashSizeAt(const QStringList &urls, int index);
     void startFolderCount();
     QList<QUrl> m_folderCountQueue;
     QHash<QString, quint64> m_folderCountRevisions;
@@ -477,7 +476,7 @@ private:
     void assignList(const FMH::MODEL_LIST &list, bool preserveRows = true);
     void appendToList(const FMH::MODEL_LIST &list);
     void sortList();
-    static void sortItems(FMH::MODEL_LIST &items, FMH::MODEL_KEY key, bool foldersFirst);
+    static QVector<int> sortedRows(const FMH::MODEL_LIST &items, FMH::MODEL_KEY key, bool foldersFirst);
     void filterContent(const QString &query, const QUrl &path);
     void setStatus(const PathStatus &status);
     PathStatus emptyStateStatus() const;
@@ -502,6 +501,7 @@ private:
     FMH::MODEL_LIST m_refreshContent;
     bool m_collectingRefresh = false;
     bool m_listingComplete = false;
+    bool m_listingNeedsSort = false;
     bool m_suppressReload = false;
     QUrl path;
     QString pathName = QString();

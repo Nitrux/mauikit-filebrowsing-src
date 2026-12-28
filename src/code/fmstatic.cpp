@@ -518,31 +518,53 @@ bool FMStatic::rename(const QUrl &url, const QString &name)
 #endif
 }
 
+static bool recordCreation(const char *kind, const QElapsedTimer &timer, const BrowsingTrace::ProcessIo &baseline, bool success)
+{
+    const auto us = timer.nsecsElapsed() / 1000;
+    BrowsingTrace::record(QByteArray("operation=") + kind + (success ? " state=completed" : " state=failed")
+                          + " elapsed_us=" + QByteArray::number(us) + BrowsingTrace::ProcessIo().ratesSince(baseline, us));
+    return success;
+}
+
 bool FMStatic::createDir(const QUrl &path, const QString &name)
 {
+    const BrowsingTrace::ProcessIo baseline;
+    QElapsedTimer timer;
+    timer.start();
+    BrowsingTrace::record("operation=create_directory state=starting");
     if (isPrivateLocation(path))
-        return !privateRequest(QStringLiteral("mkdir"), path, name).isEmpty();
+        return recordCreation("create_directory", timer, baseline, !privateRequest(QStringLiteral("mkdir"), path, name).isEmpty());
 #ifdef KIO_AVAILABLE
     auto job = KIO::mkdir(name.isEmpty() ? path : QUrl(path.toString() + QStringLiteral("/") + name));
     disableKioUi(job);
+    QObject::connect(job, &KJob::result, job, [timer, baseline](KJob *result) {
+        recordCreation("create_directory", timer, baseline, result->error() == 0);
+    });
     job->start();
     return true;
 #else
-    return QDir(path.toLocalFile()).mkdir(name);
+    return recordCreation("create_directory", timer, baseline, QDir(path.toLocalFile()).mkdir(name));
 #endif
 }
 
 bool FMStatic::createFile(const QUrl &path, const QString &name)
 {
-    if (isPrivateLocation(path))
-        return !privateRequest(QStringLiteral("create"), path, name).isEmpty();
-    QFile file(path.toLocalFile() + QStringLiteral("/") + name);
+    const BrowsingTrace::ProcessIo baseline;
+    QElapsedTimer timer;
+    timer.start();
+    BrowsingTrace::record("operation=create_file state=starting");
+    const auto create = [&]() {
+        if (isPrivateLocation(path))
+            return !privateRequest(QStringLiteral("create"), path, name).isEmpty();
+        QFile file(path.toLocalFile() + QStringLiteral("/") + name);
 
-    if (file.open(QIODevice::ReadWrite | QIODevice::NewOnly)) {
-        return file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
-    }
+        if (file.open(QIODevice::ReadWrite | QIODevice::NewOnly)) {
+            return file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+        }
 
-    return file.open(QIODevice::ReadWrite | QIODevice::ExistingOnly);
+        return file.open(QIODevice::ReadWrite | QIODevice::ExistingOnly);
+    };
+    return recordCreation("create_file", timer, baseline, create());
 }
 
 bool FMStatic::createSymlink(const QUrl &path, const QUrl &where)
@@ -710,23 +732,28 @@ const FMH::MODEL FMStatic::getFileInfo(const KFileItem &kfile, bool countDirecto
         itemUrl.setPassword(QString());
     }
 
+    const auto name = kfile.name();
+    const auto path = itemUrl.toString();
+    const auto modified = kfile.time(KFileItem::FileTimes::ModificationTime);
+    const auto mime = kfile.mimetype();
+    const auto size = QString::number(kfile.size());
     const FMH::MODEL result {
-        {FMH::MODEL_KEY::LABEL, kfile.name()},
-        {FMH::MODEL_KEY::NAME, kfile.name()},
+        {FMH::MODEL_KEY::LABEL, name},
+        {FMH::MODEL_KEY::NAME, name},
         {FMH::MODEL_KEY::DATE, kfile.time(KFileItem::FileTimes::CreationTime).toString(Qt::TextDate)},
-        {FMH::MODEL_KEY::MODIFIED, kfile.time(KFileItem::FileTimes::ModificationTime).toString(Qt::TextDate)},
+        {FMH::MODEL_KEY::MODIFIED, modified.toString(Qt::TextDate)},
         {FMH::MODEL_KEY::LAST_READ, kfile.time(KFileItem::FileTimes::AccessTime).toString(Qt::TextDate)},
-        {FMH::MODEL_KEY::PATH, itemUrl.toString()},
-        {FMH::MODEL_KEY::URL, itemUrl.toString()},
-        {FMH::MODEL_KEY::THUMBNAIL, thumbnailUrl(kfile.mostLocalUrl(), kfile.mimetype(), QString::number(kfile.time(KFileItem::ModificationTime).toMSecsSinceEpoch()) + QLatin1Char('-') + QString::number(kfile.size())).toString()},
+        {FMH::MODEL_KEY::PATH, path},
+        {FMH::MODEL_KEY::URL, path},
+        {FMH::MODEL_KEY::THUMBNAIL, thumbnailUrl(kfile.mostLocalUrl(), mime, QString::number(modified.toMSecsSinceEpoch()) + QLatin1Char('-') + size).toString()},
         {FMH::MODEL_KEY::SYMLINK, kfile.linkDest()},
         {FMH::MODEL_KEY::IS_SYMLINK, QVariant(kfile.isLink()).toString()},
         {FMH::MODEL_KEY::HIDDEN, QVariant(kfile.isHidden()).toString()},
         {FMH::MODEL_KEY::IS_DIR, QVariant(kfile.isDir()).toString()},
         {FMH::MODEL_KEY::IS_FILE, QVariant(kfile.isFile()).toString()},
-        {FMH::MODEL_KEY::MIME, kfile.mimetype()},
+        {FMH::MODEL_KEY::MIME, mime},
         {FMH::MODEL_KEY::ICON, kfile.iconName()},
-        {FMH::MODEL_KEY::SIZE, QString::number(kfile.size())},
+        {FMH::MODEL_KEY::SIZE, size},
         {FMH::MODEL_KEY::COUNT, kfile.isLocalFile() && kfile.isDir() ? (countDirectory ? QString::number(QDir(kfile.localPath()).count()-2) : QString()) : QStringLiteral("0")}};
     Thumbnailer::rememberItem(kfile);
     if (started >= 0 && BrowsingTrace::now() - started >= 100)

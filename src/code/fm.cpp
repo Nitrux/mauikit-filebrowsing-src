@@ -308,10 +308,28 @@ FM::FM(QObject *parent)
         if (directoryUrl.scheme() == QStringLiteral("remote"))
             return {};
 
-        return std::accumulate(items.constBegin(), items.constEnd(), FMH::MODEL_LIST(), [](FMH::MODEL_LIST &res, const KFileItem &item) -> FMH::MODEL_LIST {
-            res << FMStatic::getFileInfo(item, false);
-            return res;
-        });
+        FMH::MODEL_LIST result;
+        result.reserve(items.size());
+        QByteArray measurements;
+        QElapsedTimer timer;
+        timer.start();
+        for (const auto &item : items)
+        {
+            const auto start = BrowsingTrace::fileLoggingEnabled ? timer.nsecsElapsed() : 0;
+            result.append(FMStatic::getFileInfo(item, false));
+            if (!BrowsingTrace::fileLoggingEnabled)
+                continue;
+            const auto elapsed = timer.nsecsElapsed() - start;
+            const auto &row = result.constLast();
+            if (row.value(FMH::MODEL_KEY::IS_FILE) == QStringLiteral("true"))
+            {
+                measurements += "\nfile size_bytes=" + QByteArray::number(row.value(FMH::MODEL_KEY::SIZE).toLongLong());
+                measurements += row.value(FMH::MODEL_KEY::THUMBNAIL).isEmpty() ? " previewable=false" : " previewable=true";
+                measurements += " elapsed_us=" + QByteArray::number(elapsed / 1000);
+            }
+        }
+        BrowsingTrace::record("pack elapsed_us=" + QByteArray::number(timer.nsecsElapsed() / 1000) + measurements);
+        return result;
     };
 
     connect(dirLister, static_cast<void (KCoreDirLister::*)(const QUrl &)>(&KCoreDirLister::listingDirCompleted), this, [&](QUrl url) {

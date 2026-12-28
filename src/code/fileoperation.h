@@ -116,6 +116,7 @@ Q_SIGNALS:
     void sourceNameChanged();
     void pausedChanged();
     void pauseSupportedChanged();
+    void removalFinished(const QStringList &urls);
 
 private:
     struct Operation;
