@@ -134,6 +134,8 @@ PlacesList::PlacesList(QObject *parent)
 
 void PlacesList::componentComplete()
 {
+    connect(this, &PlacesList::showStoragePartitionsChanged, this, &PlacesList::scheduleSetList);
+    connect(this, &PlacesList::permanentTrashChanged, this, &PlacesList::scheduleSetList);
     connect(this, &PlacesList::permanentBookmarkChanged, this, &PlacesList::scheduleSetList);
     connect(this, &PlacesList::groupsChanged, this, &PlacesList::scheduleSetList);
     this->scheduleSetList();
@@ -229,6 +231,14 @@ FMH::MODEL_LIST PlacesList::getGroup(const KFilePlacesModel &model, const FMStat
 
 #endif
     
+    // Zero-height delegates still contribute ListView spacing.
+    if (!m_showStoragePartitions && type == FMStatic::PATHTYPE_KEY::DRIVES_PATH) {
+        res.removeIf([](const FMH::MODEL &place) {
+            const auto path = place.value(FMH::MODEL_KEY::PATH);
+            return path != QStringLiteral("/") && path != QStringLiteral("file:///") && path != QStringLiteral("file:/");
+        });
+    }
+
     return res;
 }
 
@@ -243,6 +253,13 @@ void PlacesList::scheduleSetList()
         this->listUpdatePending = false;
         this->setList();
     });
+}
+
+static bool isTrashRoot(const FMH::MODEL &item)
+{
+    const QUrl url(item.value(FMH::MODEL_KEY::PATH));
+    return url.scheme() == QStringLiteral("trash") && url.authority().isEmpty()
+        && (url.path().isEmpty() || url.path() == QStringLiteral("/")) && !url.hasQuery() && !url.hasFragment();
 }
 
 void PlacesList::setList()
@@ -261,7 +278,7 @@ void PlacesList::setList()
                 updatedList << getGroup(*this->model, FMStatic::PATHTYPE_KEY::PLACES_PATH);
                 break;
 
-            case FMStatic::PATHTYPE_KEY::BOOKMARKS_PATH:
+            case FMStatic::PATHTYPE_KEY::BOOKMARKS_PATH: {
                 if (!m_permanentBookmark.isEmpty()) {
                     const auto path = m_permanentBookmark.value(QStringLiteral("path")).toString();
                     const auto label = m_permanentBookmark.value(QStringLiteral("label")).toString();
@@ -270,8 +287,21 @@ void PlacesList::setList()
                                               {FMH::MODEL_KEY::ICON, m_permanentBookmark.value(QStringLiteral("icon")).toString()},
                                               {FMH::MODEL_KEY::TYPE, FMStatic::PathTypeLabel(FMStatic::PATHTYPE_KEY::BOOKMARKS_PATH)}};
                 }
-                updatedList << getGroup(*this->model, FMStatic::PATHTYPE_KEY::BOOKMARKS_PATH);
+                auto bookmarks = getGroup(*this->model, FMStatic::PATHTYPE_KEY::BOOKMARKS_PATH);
+                if (m_permanentTrash) {
+                    const auto path = QStringLiteral("trash:/");
+                    const auto label = FMStatic::PathTypeLabel(FMStatic::PATHTYPE_KEY::TRASH_PATH);
+                    const auto existing = std::find_if(bookmarks.cbegin(), bookmarks.cend(), isTrashRoot);
+                    const auto icon = existing == bookmarks.cend() ? QString() : existing->value(FMH::MODEL_KEY::ICON);
+                    bookmarks.removeIf(isTrashRoot);
+                    updatedList << FMH::MODEL{{FMH::MODEL_KEY::PATH, path}, {FMH::MODEL_KEY::URL, path},
+                                              {FMH::MODEL_KEY::LABEL, label}, {FMH::MODEL_KEY::NAME, label},
+                                              {FMH::MODEL_KEY::ICON, icon.isEmpty() ? QStringLiteral("user-trash") : icon},
+                                              {FMH::MODEL_KEY::TYPE, FMStatic::PathTypeLabel(FMStatic::PATHTYPE_KEY::BOOKMARKS_PATH)}};
+                }
+                updatedList << bookmarks;
                 break;
+            }
 
             case FMStatic::PATHTYPE_KEY::QUICK_PATH:
                 updatedList << getGroup(*this->model, FMStatic::PATHTYPE_KEY::QUICK_PATH);
@@ -342,6 +372,9 @@ void PlacesList::setGroups(const QVariantList &value)
 void PlacesList::removePlace(const int &index)
 {
     if (index >= this->list.size() || index < 0)
+        return;
+
+    if (m_permanentTrash && isTrashRoot(list.at(index)))
         return;
 
     if (!m_permanentBookmark.isEmpty() && list.at(index).value(FMH::MODEL_KEY::PATH) == m_permanentBookmark.value(QStringLiteral("path")).toString())

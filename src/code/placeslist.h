@@ -52,6 +52,8 @@ class FILEBROWSING_EXPORT PlacesList : public MauiList
      * @endcode
      */
     Q_PROPERTY(QVariantList groups READ getGroups WRITE setGroups NOTIFY groupsChanged)
+    Q_PROPERTY(bool showStoragePartitions MEMBER m_showStoragePartitions NOTIFY showStoragePartitionsChanged)
+    Q_PROPERTY(bool permanentTrash MEMBER m_permanentTrash NOTIFY permanentTrashChanged)
     Q_PROPERTY(QVariantMap permanentBookmark MEMBER m_permanentBookmark NOTIFY permanentBookmarkChanged)
 
 public:
@@ -155,11 +157,15 @@ private:
 
     QHash<QString, QPersistentModelIndex> m_devices;
     bool listUpdatePending = false;
+    bool m_permanentTrash = false;
+    bool m_showStoragePartitions = true;
 
     FMH::MODEL_LIST getGroup(const KFilePlacesModel &model, const FMStatic::PATHTYPE_KEY &type);
 
 Q_SIGNALS:
     void permanentBookmarkChanged();
+    void permanentTrashChanged();
+    void showStoragePartitionsChanged();
     void groupsChanged();
 
     /**

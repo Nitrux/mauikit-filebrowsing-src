@@ -17,6 +17,8 @@
  */
 
 #include "fmlist.h"
+#include <QPointer>
+#include <QDir>
 #include "browsingtrace_p.h"
 #include "fm.h"
 #include "tagging.h"
@@ -744,6 +746,16 @@ FMH::MODEL_LIST FMList::getTagContent(const QString &tag, const QStringList &fil
     }
 }
 
+static QHash<QString, FMList::ListingHandler> listingHandlers;
+
+void FMList::setListingHandler(const QString &scheme, ListingHandler handler)
+{
+    if (handler)
+        listingHandlers.insert(scheme, std::move(handler));
+    else
+        listingHandlers.remove(scheme);
+}
+
 void FMList::setList()
 {
     if(this->path.isEmpty() || !m_active || !m_autoLoad || m_suppressReload)
@@ -777,6 +789,35 @@ void FMList::setList()
     }
     else
         this->clear();
+
+    if (const auto handler = listingHandlers.value(path.scheme())) {
+        const auto requested = path;
+        const auto generation = ++m_privateGeneration;
+        handler(requested, [self = QPointer<FMList>(this), requested, generation](const FMH::MODEL_LIST &rows, const QString &error) {
+            if (!self || !self->m_active || self->path != requested || self->m_privateGeneration != generation)
+                return;
+            self->m_collectingRefresh = false;
+            self->m_listingComplete = true;
+            if (!error.isEmpty()) {
+                self->clear();
+                self->setStatus({PathStatus::STATUS_CODE::ERROR, i18n("Error"), error, QStringLiteral("dialog-error"), true, false});
+                return;
+            }
+            const auto types = FMStatic::FILTER_LIST[static_cast<FMStatic::FILTER_TYPE>(self->filterType)];
+            const auto patterns = self->m_mergeFilters ? self->filters + types : (self->filters.isEmpty() ? types : self->filters);
+            FMH::MODEL_LIST filtered;
+            for (const auto &row : rows) {
+                if (!self->hidden && row.value(FMH::MODEL_KEY::HIDDEN) == QStringLiteral("true"))
+                    continue;
+                if (row.value(FMH::MODEL_KEY::IS_DIR) != QStringLiteral("true")
+                    && (self->onlyDirs || (!patterns.isEmpty() && !QDir::match(patterns, row.value(FMH::MODEL_KEY::LABEL)))))
+                    continue;
+                filtered.append(row);
+            }
+            self->assignList(filtered);
+        });
+        return;
+    }
 
     switch (this->pathType)
     {
@@ -949,7 +990,9 @@ void FMList::applyPath(const QUrl &path_, bool addToHistory, bool emitPathChange
             this->pathName = this->path.host();
     }
 
-    if (__scheme == FMStatic::PATHTYPE_SCHEME[FMStatic::PATHTYPE_KEY::CLOUD_PATH]) {
+    if (listingHandlers.contains(__scheme)) {
+        this->pathType = FMList::PATHTYPE::REMOTE_PATH;
+    } else if (__scheme == FMStatic::PATHTYPE_SCHEME[FMStatic::PATHTYPE_KEY::CLOUD_PATH]) {
         this->pathType = FMList::PATHTYPE::CLOUD_PATH;
 
     } else if (__scheme == FMStatic::PATHTYPE_SCHEME[FMStatic::PATHTYPE_KEY::APPS_PATH]) {
@@ -1007,7 +1050,11 @@ void FMList::applyPath(const QUrl &path_, bool addToHistory, bool emitPathChange
 
 void FMList::setPath(const QString &path)
 {
-    QUrl path_ = QUrl::fromUserInput(path.simplified(), QStringLiteral("/"), QUrl::AssumeLocalFile).adjusted(QUrl::PreferLocalFile | QUrl::StripTrailingSlash | QUrl::NormalizePathSegments);
+    QUrl path_;
+    if (!listingHandlers.isEmpty() && listingHandlers.contains(QUrl(path).scheme()))
+        path_ = QUrl(path).adjusted(QUrl::StripTrailingSlash | QUrl::NormalizePathSegments);
+    else
+        path_ = QUrl::fromUserInput(path.simplified(), QStringLiteral("/"), QUrl::AssumeLocalFile).adjusted(QUrl::PreferLocalFile | QUrl::StripTrailingSlash | QUrl::NormalizePathSegments);
     if (!path_.isLocalFile())
     {
         path_.setUserName(QString());
@@ -1384,6 +1431,8 @@ const QUrl FMList::getParentPath()
                 return parent;
 
             const auto separator = parentPath.lastIndexOf(QLatin1Char('/'));
+            if (separator <= 0 && listingHandlers.contains(parent.scheme()))
+                return parent;
             parent.setPath(separator <= 0 ? QStringLiteral("/") : parentPath.left(separator));
             return parent;
         }

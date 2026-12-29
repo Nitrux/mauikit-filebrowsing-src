@@ -25,6 +25,7 @@
 #include <QSharedPointer>
 #include <QFutureWatcher>
 #include <QQmlEngine>
+#include <functional>
 
 #include <MauiKit4/Core/mauilist.h>
 
@@ -265,6 +266,12 @@ class FILEBROWSING_EXPORT FMList : public MauiList
     Q_PROPERTY(bool clipboardHasContent READ clipboardHasContent NOTIFY clipboardChanged)
 
 public:
+    // Application-owned schemes return listings on the GUI thread. Pass an empty
+    // handler to unregister a scheme when its owner goes away.
+    using ListingResult = std::function<void(const FMH::MODEL_LIST &, const QString &error)>;
+    using ListingHandler = std::function<void(const QUrl &, ListingResult)>;
+    static void setListingHandler(const QString &scheme, ListingHandler handler);
+
     /**
      * @brief The possible values to sort the location contents
      */

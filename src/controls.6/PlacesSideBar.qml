@@ -16,6 +16,7 @@ Loader
 
     readonly property var list: item && item.list ? item.list : null
     property var permanentBookmark: ({})
+    property bool permanentTrash: false
     property var groups: [
         FB.FMList.BOOKMARKS_PATH,
         FB.FMList.REMOTE_PATH,
@@ -220,6 +221,8 @@ Loader
                 {
                     id: placesList
                     permanentBookmark: control.permanentBookmark
+                    permanentTrash: control.permanentTrash
+                    showStoragePartitions: control.showStoragePartitions
                     groups: control.groups
                 }
             }
