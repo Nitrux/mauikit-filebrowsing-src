@@ -7,10 +7,51 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+class TransferOwner : public QObject
+{
+    Q_OBJECT
+public:
+    bool cancelled = false;
+    Q_INVOKABLE void cancel() { cancelled = true; }
+};
+
 class FileOperationTest : public QObject
 {
     Q_OBJECT
 private Q_SLOTS:
+    void externalTransferLifecycle()
+    {
+        FileOperation operations;
+        TransferOwner first, second;
+        const int a = operations.trackTransfer(&first, QStringLiteral("Send"), QStringLiteral("a"), 1, 100);
+        const int b = operations.trackTransfer(&second, QStringLiteral("Receive"), QStringLiteral("b"), 1, 200);
+        QCOMPARE(operations.activeCount(), 2);
+        operations.updateTransfer(b, 50, 200);
+        QCOMPARE(operations.operationById(b).value(QStringLiteral("progress")).toInt(), 25);
+        operations.cancelOperation(a);
+        QVERIFY(first.cancelled);
+        QVERIFY(!second.cancelled);
+        operations.finishTransfer(a, false, {});
+        QCOMPARE(operations.operationCount(), 1);
+        operations.finishTransfer(b, true, {});
+        QCOMPARE(operations.operationCount(), 0);
+
+        int failed = 0;
+        {
+            TransferOwner owner;
+            failed = operations.trackTransfer(&owner, QStringLiteral("Send"), {}, 1, 0);
+            operations.finishTransfer(failed, false, QStringLiteral("Transfer failed."));
+        }
+        QCOMPARE(operations.activeCount(), 0);
+        QCOMPARE(operations.operationById(failed).value(QStringLiteral("error")).toString(), QStringLiteral("Transfer failed."));
+        operations.clearOperation(failed);
+        {
+            TransferOwner owner;
+            operations.trackTransfer(&owner, QStringLiteral("Receive"), {}, 1, 100);
+        }
+        QCOMPARE(operations.operationCount(), 0);
+    }
+
     void multiplePastedFilesShareOneSequentialCopy()
     {
         QTemporaryDir directory;

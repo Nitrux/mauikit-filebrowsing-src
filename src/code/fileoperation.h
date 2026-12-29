@@ -76,6 +76,11 @@ public:
     Q_INVOKABLE QVariantMap operationSnapshot() const;
     Q_INVOKABLE QVariantMap operationById(int id) const;
 
+    // The owner keeps running independently and provides an invokable cancel().
+    Q_INVOKABLE int trackTransfer(QObject *owner, const QString &title, const QString &sourceName, int itemCount, qulonglong total);
+    Q_INVOKABLE void updateTransfer(int id, qulonglong processed, qulonglong total);
+    Q_INVOKABLE void finishTransfer(int id, bool success, const QString &error);
+
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void cancelOperation(int id);
     Q_INVOKABLE void clearOperation(int id);

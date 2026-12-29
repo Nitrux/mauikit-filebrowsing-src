@@ -2,6 +2,7 @@
 #include "browsingtrace_p.h"
 
 #include <QDir>
+#include <QPointer>
 #include <QRegularExpression>
 #include <QScopedValueRollback>
 
@@ -252,6 +253,7 @@ struct FileOperation::Operation
     int id = 0;
     int pasteId = 0;
     QString kind;
+    QPointer<QObject> transferOwner;
     QString operation;
     QList<QUrl> urls;
     QUrl destinationUrl;
@@ -1606,6 +1608,54 @@ void FileOperation::cancel()
         cancelOperation(primary->id);
 }
 
+int FileOperation::trackTransfer(QObject *owner, const QString &title, const QString &sourceName, int itemCount, qulonglong total)
+{
+    if (!owner || owner->metaObject()->indexOfMethod("cancel()") < 0)
+        return 0;
+
+    auto *operation = new Operation;
+    const int id = m_nextId++;
+    operation->id = id;
+    operation->kind = QStringLiteral("external");
+    operation->transferOwner = owner;
+    operation->operation = title;
+    operation->sourceName = sourceName;
+    operation->itemCount = itemCount;
+    operation->totalBytes = total;
+    operation->started = true;
+    m_operations.append(operation);
+    setOperationActive(operation, true);
+    connect(owner, &QObject::destroyed, this, [this, id] {
+        finishTransfer(id, false, {});
+    });
+    notifyOperationsChanged();
+    Q_EMIT operationAdded(id);
+    return id;
+}
+
+void FileOperation::updateTransfer(int id, qulonglong processed, qulonglong total)
+{
+    auto *operation = findOperation(id);
+    if (!operation || !operation->active || !operation->transferOwner)
+        return;
+
+    operation->totalBytes = total;
+    operation->processedBytes = qMin(processed, total);
+    operation->progress = total ? int(100.0 * operation->processedBytes / total) : 0;
+    notifyOperationsChanged();
+}
+
+void FileOperation::finishTransfer(int id, bool success, const QString &error)
+{
+    auto *operation = findOperation(id);
+    if (!operation || !operation->active || operation->kind != QStringLiteral("external"))
+        return;
+
+    if (!success && error.isEmpty())
+        operation->cancelRequested = true;
+    finishOperation(operation, success, error);
+}
+
 void FileOperation::cancelOperation(int id)
 {
     Operation *operation = findOperation(id);
@@ -1623,6 +1673,11 @@ void FileOperation::cancelOperation(int id)
     }
 
     operation->cancelRequested = true;
+    if (operation->transferOwner)
+    {
+        QMetaObject::invokeMethod(operation->transferOwner.data(), "cancel");
+        return;
+    }
 #ifdef KIO_AVAILABLE
     if (operation->localCopyActive)
     {

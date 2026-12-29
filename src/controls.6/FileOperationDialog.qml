@@ -230,6 +230,9 @@ Maui.PopupPage
         const count = item.itemCount
         const operation = item.operation
 
+        if (item.kind === "external")
+            return operation
+
         if (item.status === "failed")
             return source.length > 0 && count === 1
                     ? i18nd("mauikitfilebrowsing", "Failed: %1", source)
@@ -279,6 +282,8 @@ Maui.PopupPage
     {
         if (item.status === "paused")
             return i18nd("mauikitfilebrowsing", "Paused")
+        if (item.kind === "external" && item.active && item.totalBytes > 0)
+            return item.progress + "%"
         if (item.status === "running" || item.status === "queued")
             return ""
         if (item.status === "failed")
@@ -314,6 +319,8 @@ Maui.PopupPage
 
     function operationDestination(item)
     {
+        if (item.kind === "external")
+            return item.sourceName
         return item.destination && item.destination.length > 0
                 ? i18nd("mauikitfilebrowsing", "Destination: %1", item.destination)
                 : ""
