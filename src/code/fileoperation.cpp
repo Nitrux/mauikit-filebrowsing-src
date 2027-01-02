@@ -1641,6 +1641,7 @@ void FileOperation::updateTransfer(int id, qulonglong processed, qulonglong tota
 
     operation->totalBytes = total;
     operation->processedBytes = qMin(processed, total);
+    operation->speed = operation->transferOwner->property("bytesPerSecond").toULongLong();
     operation->progress = total ? int(100.0 * operation->processedBytes / total) : 0;
     notifyOperationsChanged();
 }
